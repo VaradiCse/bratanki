@@ -1370,6 +1370,10 @@ a.nyk-row b{display:block;font-family:var(--f-pl);font-size:17px}
 .hl-err b{font-weight:600;font-size:16px}
 .hl-err span:not(.go){grid-column:1;font-size:14px;color:var(--muted)}
 .hl-err .go{grid-column:2;grid-row:1 / span 2;align-self:center;color:var(--muted)}
+/* ===== v20: Lingua Libre ===== */
+.ll-cr{margin-top:10px}
+.ll-cr a{color:inherit}
+.ll-list{margin:6px 0 0;padding-left:18px;display:grid;gap:2px}
 
 </style>
 </head>
@@ -1605,7 +1609,7 @@ var cur = 'ma';
 
 function defaults() {
   return { v: 1, t: 0, xp: 0, days: {}, goal: 30, done: {}, srs: {}, miss: [], seen: {}, lvl: 'A1', own: [], ownx: {}, rec: {}, q: {}, bad: {}, kn: {}, exam: {}, oe: {}, story: {}, storyc: {}, tp: {}, vh: {}, ut: {}, vzs: {}, nap: {}, hist: {}, day: null,
-    set: { audio: 'auto', resp: 1, auto: 1, g: 'm', type: 0, snd: 1, fast: 1, napi: 60, vib: 1, fs: 0 } };
+    set: { audio: 'auto', llh: 1, resp: 1, auto: 1, g: 'm', type: 0, snd: 1, fast: 1, napi: 60, vib: 1, fs: 0 } };
 }
 var S = defaults();
 function loadLocal() {
@@ -1754,6 +1758,8 @@ function audioChanged() {
 function speak(text, slow) {
   text = plain(text || '').replace(/_{3,}/g, ' ').trim();
   if (!text || AU.blocked || S.set.audio === 'off') return false;
+  /* v20: ahol van, az emberi felvétel (Lingua Libre) szól; tartalék a beépített gépi felvétel */
+  if (typeof llRef === 'function') { var L = llRef(text); if (L) { stopTts(); llPlay(L, { slow: slow, refs: typeof audOn === 'function' && audOn() ? audRefs(text) : null }); return true; } }
   if (typeof audOn === 'function' && audOn()) { var refs = audRefs(text); if (refs) { stopTts(); audPlay(refs, { slow: slow }); return true; } }
   var m = audioMode();
   if (!m) return false;
@@ -1848,6 +1854,7 @@ function plSheet(text, ctx) {
     + '<button class="btn sm quiet aionly" data-a="explain" data-t="' + a + '"' + (ctx && ctx.sent ? ' data-c="' + esc(ctx.sent) + '"' : '') + '>Mit jelent, miért így?</button>'
     + '<button class="btn sm quiet" data-a="closesheet">Bezár</button></div>'
     + '<p class="repline" style="margin-top:10px"><button class="linkbtn" data-a="rep" data-h="szo:' + a + '" data-m="' + a + '">' + I.flag + 'Hibás a jelentés vagy a ragozás? Jelezd</button></p>'
+    + (typeof llCredit === 'function' ? llCredit(text) : '')
     + (canSay(text) ? '' : '<p class="tiny muted" style="margin-top:10px">' + (hasAudio() ? 'Ehhez a szóalakhoz nincs hangfelvétel.' : 'Ezen az eszközön most nincs lengyel hang.') + ' A szürke sor a magyaros kiejtést mutatja, a vastag piros szótag a hangsúlyos.</p>')
     + '<div id="sheet-x" class="small" style="margin-top:12px"></div>');
   speak(text);
@@ -1956,7 +1963,7 @@ function audRefs(text) {
   return out.length ? out : null;
 }
 function hasClip(text) { return !!audRefs(text); }
-function canSay(text) { return !!audioMode() || (audOn() && hasClip(text)); }
+function canSay(text) { return !!audioMode() || (audOn() && hasClip(text)) || (typeof llRef === 'function' && !!llRef(text)); }
 function audPack(pi) {
   if (AUD.buf[pi]) { var k = AUD.lru.indexOf(pi); if (k >= 0) AUD.lru.splice(k, 1); AUD.lru.push(pi); return Promise.resolve(AUD.buf[pi]); }
   if (AUD.pend[pi]) return AUD.pend[pi];
@@ -3052,6 +3059,7 @@ ROUTES.beallitasok = function () {
   h += '<section class="card col"><div class="eyebrow">Hang</div>' + seg('audio', [['auto', 'Beépített'], ['dev', 'Eszköz'], ['claude', 'Claude'], ['off', 'Ki']], S.set.audio)
     + '<p class="small">' + st + '</p><p class="tiny muted">Eszköz lengyel hangja: ' + (AU.dev ? 'van' : 'nincs') + ' · Claude-hang: ' + (AU.tts ? 'van' : 'ebben a nézetben nincs') + ' · Beépített felvétel: ' + (AUD.ix ? 'van, kb. 14 000 szó és mondat' : 'nem töltődött be') + '.</p>' + more('A beépített hangról', '<p class="tiny muted">Gépi felolvasás (Piper, két lengyel neurális hang, egy női és egy férfi), előre elkészítve, ezért a telefonos Claude alkalmazásban is szól. Minden szókártya, lecke, olvasmány, a történet és a vizsga hallásanyaga megvan; a szabadon írt szöveghez nincs. Egy-egy pakk néhány száz kilobájt, csak akkor töltődik le, amikor meghallgatod. Gépi hang: tiszta, de nem anyanyelvi színész, a hangsúly néha csúszik.</p>')
     + '<div class="row"><button class="btn sm aud" data-a="say" data-t="Dzień dobry! Miło mi cię poznać.">' + I.play + 'Próba</button></div>'
+    + (typeof llSettings === 'function' ? llSettings() : '')
     + '<div class="field"><span class="lab">Automatikus felolvasás válasz után</span>' + seg('auto', [[1, 'Be'], [0, 'Ki']], S.set.auto) + '</div>'
     + '<div class="field"><span class="lab">Magyaros kiejtési átírás</span>' + seg('resp', [[1, 'Mutasd'], [0, 'Rejtsd']], S.set.resp) + '</div>'
     + '<div class="field"><span class="lab">Hangjelzés jó és rossz válasznál</span>' + seg('snd', [[1, 'Be'], [0, 'Ki']], S.set.snd) + '</div></section>';
@@ -3084,7 +3092,7 @@ function boot() {
   indexTables(); indexWords(); plusInit(); if (typeof stInit === 'function') stInit();
   document.body.classList.toggle('audio', hasAudio());
   route();
-  initAudio(); audInit(); initAI(); cloudInit(); if (typeof pwaBoot === 'function') pwaBoot();
+  initAudio(); audInit(); if (typeof llInit === 'function') llInit(); initAI(); cloudInit(); if (typeof pwaBoot === 'function') pwaBoot();
   window.addEventListener('pagehide', function () { saveLocal(); });
   document.addEventListener('visibilitychange', function () { if (document.hidden) { saveLocal(); if (CL.db && CL.ready) saveCloud(); } });
 }
@@ -7532,6 +7540,80 @@ ROUTES.haladas = function () {
   view.innerHTML = h + '</div>';
 };
 function npDateHu(k) { var p = k.split('-'), M = ['jan.', 'febr.', 'márc.', 'ápr.', 'máj.', 'jún.', 'júl.', 'aug.', 'szept.', 'okt.', 'nov.', 'dec.']; return M[+p[1] - 1] + ' ' + (+p[2]) + '.'; }
+
+/* ================= v20: emberi hang a szavakhoz – Lingua Libre =================
+   Kb. 6500 szóhoz lengyel anyanyelvű önkéntes felvétele (Lingua Libre, Wikimedia Commons, CC0 / CC BY / CC BY-SA).
+   Az index (a/ll.json: kulcs → [felvevő, md5-előtag, fájlnév]) a tools/audio/ll.py-ból jön; a hangfájlt a telepített app
+   a felhasználó eszközén tölti le lejátszáskor (az upload.wikimedia.org a fejlesztői környezetből nem érhető el, és a Claude-os
+   nézet biztonsági szabályai sem engednek külső hangot). Ha a letöltés nem sikerül vagy lassú, a gépi felvétel szól helyette.
+   A service worker a meghallgatott felvételeket megőrzi (bratanki-ll), így azok net nélkül is szólnak. */
+var LL = { ix: null, buf: {}, lru: [], bad: {}, url: '' };
+function llAvail() { return typeof pwaAlone === 'function' && pwaAlone() && location.protocol !== 'file:'; }
+function llInit() {
+  if (!llAvail()) return;
+  try { fetch('a/ll.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && j.h && j.s) { LL.ix = j; if (typeof audMarkSoon === 'function') audMarkSoon(); } }, function () {}); } catch (e) {}
+}
+function llOn() { return !!LL.ix && S.set.llh !== 0 && S.set.audio !== 'off' && !AU.blocked; }
+function llRef(text) {
+  if (!llOn()) return null;
+  var k = fnv(akey(text)), r = LL.ix.h[k];
+  return r && !LL.bad[k] ? { k: k, r: r } : null;
+}
+function llName(r) { return r[3] || ('LL-Q809_(pol)-' + String(LL.ix.s[r[0]]).replace(/ /g, '_') + '-' + String(r[2]).replace(/ /g, '_') + '.wav'); }
+function llUrl(r) { return 'https://upload.wikimedia.org/wikipedia/commons/' + r[1].charAt(0) + '/' + r[1] + '/' + encodeURIComponent(llName(r)); }
+function llPage(r) { return 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(llName(r)); }
+function llFetch(u) {
+  if (LL.buf[u]) return Promise.resolve(LL.buf[u]);
+  return fetch(u, { mode: 'cors', credentials: 'omit' }).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.blob(); }).then(function (b) {
+    LL.buf[u] = b; LL.lru.push(u); while (LL.lru.length > 60) delete LL.buf[LL.lru.shift()];
+    return b;
+  });
+}
+/* lejátszás a közös <audio> elemben; o: { slow, refs (a gépi tartalék), onend } */
+function llPlay(L, o) {
+  o = o || {};
+  audStop();
+  var my = AUD.seq, a = AUD.el, got = false, u = llUrl(L.r);
+  if (!a) return false;
+  AUD.busy = true; AUD.stopCb = o.onend || null;
+  function fin() { if (my !== AUD.seq) return; AUD.busy = false; var c = AUD.stopCb; AUD.stopCb = null; if (c) c(); }
+  function fallback(slow) {
+    if (my !== AUD.seq) return;
+    if (!slow) LL.bad[L.k] = 1; /* hibánál erre a munkamenetre a gépi hang marad; lassú netnél csak most */
+    AUD.stopCb = null; AUD.busy = false;
+    if (o.refs) audPlay(o.refs, { slow: o.slow, onend: o.onend }); else if (o.onend) o.onend();
+  }
+  function start(src) {
+    a.onended = fin; a.onerror = function () { fallback(); }; a.src = src;
+    var rate = o.slow ? 0.75 : 1;
+    try { a.defaultPlaybackRate = rate; a.playbackRate = rate; a.preservesPitch = true; } catch (e) {}
+    var p = a.play(); if (p && p.catch) p.catch(function (e) { if (my !== AUD.seq) return; if (e && e.name === 'NotAllowedError') { AUD.busy = false; toast('Koppints még egyszer a lejátszáshoz.'); } else fallback(); });
+  }
+  /* iOS: a koppintás alatt elindítjuk az elemet, hogy a letöltés után is lejátszhassa */
+  if (!LL.buf[u]) { try { a.src = SILENT; var p0 = a.play(); if (p0 && p0.catch) p0.catch(function () {}); } catch (e) {} }
+  var t = setTimeout(function () { if (!got) fallback(true); }, 3500);
+  llFetch(u).then(function (b) {
+    got = true; clearTimeout(t); if (my !== AUD.seq) return;
+    if (LL.url) { try { URL.revokeObjectURL(LL.url); } catch (e) {} }
+    LL.url = URL.createObjectURL(b); start(LL.url);
+  }, function () { got = true; clearTimeout(t); if (my !== AUD.seq) return; start(u); });
+  return true;
+}
+/* a szólap alján: ki mondja, milyen licenccel */
+function llCredit(text) {
+  var L = llRef(text); if (!L) return '';
+  var s = LL.ix.s[L.r[0]], l = LL.ix.l[L.r[0]];
+  return '<p class="tiny muted ll-cr">Emberi hang: <a href="' + esc(llPage(L.r)) + '" target="_blank" rel="noopener">' + esc(s) + '</a> · Lingua Libre · ' + esc(l) + '</p>';
+}
+function llSettings() {
+  if (!llAvail()) return '<p class="tiny muted">A telepített appban több ezer szónál lengyel anyanyelvű önkéntes felvétele szól a gépi hang helyett (Lingua Libre). Itt, a Claude-ban futó nézetben a biztonsági szabályok nem engednek külső hangfájlt, ezért ez itt nem érhető el.</p>';
+  if (!LL.ix) return '<p class="tiny muted">Az emberi hangok listája még töltődik (netkapcsolat kell hozzá).</p>';
+  var n = Object.keys(LL.ix.h).length;
+  return '<div class="field"><span class="lab">Emberi hang a szavakhoz</span>' + seg('llh', [[1, 'Be'], [0, 'Ki']], S.set.llh === 0 ? 0 : 1)
+    + '<p class="tiny muted">' + n + ' szónál lengyel anyanyelvű önkéntes felvétele szól a gépi hang helyett. A felvételt lejátszáskor a Wikimedia Commonsról tölti le; amit egyszer meghallgattál, net nélkül is megmarad. Ha nincs net, a gépi hang szól.</p></div>'
+    + more('Kik a felvevők?', '<p class="tiny muted">A Lingua Libre a Wikimédia France szabad hanggyűjteménye: önkéntesek a saját anyanyelvük szavait veszik fel. A szólapon minden felvételnél ott a felvevő neve és a licenc, a linkre koppintva a Commons-oldala.</p><ul class="tiny ll-list">'
+      + LL.ix.s.map(function (s, i) { return { s: s, l: LL.ix.l[i], n: (LL.ix.n || [])[i] || 0 }; }).sort(function (a, b) { return b.n - a.n; }).map(function (x) { return '<li><b>' + esc(x.s) + '</b> · ' + x.n + ' szó · ' + esc(x.l) + '</li>'; }).join('') + '</ul>');
+}
 
 /* ================= Kapocs (v14): rokon szavak, hamis barátok, magyar csapdák =================
    Adat: src/data/40.js (KAP_SRC, tools/gen_kap.py). Egy bejegyzés: pl[@jelentés]=nyelv:szó,…[~megjegyzés];
