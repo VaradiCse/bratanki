@@ -7546,19 +7546,23 @@ function npDateHu(k) { var p = k.split('-'), M = ['jan.', 'febr.', 'márc.', 'á
    Az index (a/ll.json: kulcs → [felvevő, md5-előtag, fájlnév]) a tools/audio/ll.py-ból jön; a hangfájlt a telepített app
    a felhasználó eszközén tölti le lejátszáskor (az upload.wikimedia.org a fejlesztői környezetből nem érhető el, és a Claude-os
    nézet biztonsági szabályai sem engednek külső hangot). Ha a letöltés nem sikerül vagy lassú, a gépi felvétel szól helyette.
-   A service worker a meghallgatott felvételeket megőrzi (bratanki-ll), így azok net nélkül is szólnak. */
-var LL = { ix: null, buf: {}, lru: [], bad: {}, url: '' };
+   A service worker a meghallgatott felvételeket megőrzi (bratanki-ll), így azok net nélkül is szólnak.
+   v20.1: amit sikerült letölteni, az vágva, szintezve a hangpakkokba kerül (az index 'b' listája): ezek mindenhol szólnak,
+   a Claude-os nézetben is, net nélkül is; a stream csak a még be nem épített szavakra kell. */
+var LL = { ix: null, b: {}, buf: {}, lru: [], bad: {}, url: '' };
 function llAvail() { return typeof pwaAlone === 'function' && pwaAlone() && location.protocol !== 'file:'; }
 function llInit() {
-  if (!llAvail()) return;
-  try { fetch('a/ll.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && j.h && j.s) { LL.ix = j; if (typeof audMarkSoon === 'function') audMarkSoon(); } }, function () {}); } catch (e) {}
+  if (location.protocol === 'file:') return;
+  try { fetch('a/ll.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && j.h && j.s) { LL.ix = j; LL.b = {}; (j.b || []).forEach(function (k) { LL.b[k] = 1; }); } }, function () {}); } catch (e) {}
 }
-function llOn() { return !!LL.ix && S.set.llh !== 0 && S.set.audio !== 'off' && !AU.blocked; }
+function llOn() { return !!LL.ix && llAvail() && S.set.audio !== 'off' && !AU.blocked; }
+/* stream: csak a telepített appban, és csak a még be nem épített szavakra */
 function llRef(text) {
   if (!llOn()) return null;
   var k = fnv(akey(text)), r = LL.ix.h[k];
-  return r && !LL.bad[k] ? { k: k, r: r } : null;
+  return r && !LL.b[k] && !LL.bad[k] ? { k: k, r: r } : null;
 }
+function llBaked(text) { if (!LL.ix) return false; var k = fnv(akey(text)); return !!LL.b[k] && !!LL.ix.h[k] && typeof hasClip === 'function' && hasClip(text); }
 function llName(r) { return r[3] || ('LL-Q809_(pol)-' + String(LL.ix.s[r[0]]).replace(/ /g, '_') + '-' + String(r[2]).replace(/ /g, '_') + '.wav'); }
 function llUrl(r) { return 'https://upload.wikimedia.org/wikipedia/commons/' + r[1].charAt(0) + '/' + r[1] + '/' + encodeURIComponent(llName(r)); }
 function llPage(r) { return 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(llName(r)); }
@@ -7601,18 +7605,22 @@ function llPlay(L, o) {
 }
 /* a szólap alján: ki mondja, milyen licenccel */
 function llCredit(text) {
-  var L = llRef(text); if (!L) return '';
-  var s = LL.ix.s[L.r[0]], l = LL.ix.l[L.r[0]];
-  return '<p class="tiny muted ll-cr">Emberi hang: <a href="' + esc(llPage(L.r)) + '" target="_blank" rel="noopener">' + esc(s) + '</a> · Lingua Libre · ' + esc(l) + '</p>';
+  if (!LL.ix) return '';
+  var k = fnv(akey(text)), r = LL.ix.h[k];
+  if (!r || !(llBaked(text) || llRef(text))) return '';
+  var s = LL.ix.s[r[0]], l = LL.ix.l[r[0]];
+  return '<p class="tiny muted ll-cr">Emberi hang: <a href="' + esc(llPage(r)) + '" target="_blank" rel="noopener">' + esc(s) + '</a> · Lingua Libre · ' + esc(l) + '</p>';
 }
 function llSettings() {
-  if (!llAvail()) return '<p class="tiny muted">A telepített appban több ezer szónál lengyel anyanyelvű önkéntes felvétele szól a gépi hang helyett (Lingua Libre). Itt, a Claude-ban futó nézetben a biztonsági szabályok nem engednek külső hangfájlt, ezért ez itt nem érhető el.</p>';
-  if (!LL.ix) return '<p class="tiny muted">Az emberi hangok listája még töltődik (netkapcsolat kell hozzá).</p>';
-  var n = Object.keys(LL.ix.h).length;
-  return '<div class="field"><span class="lab">Emberi hang a szavakhoz</span>' + seg('llh', [[1, 'Be'], [0, 'Ki']], S.set.llh === 0 ? 0 : 1)
-    + '<p class="tiny muted">' + n + ' szónál lengyel anyanyelvű önkéntes felvétele szól a gépi hang helyett. A felvételt lejátszáskor a Wikimedia Commonsról tölti le; amit egyszer meghallgattál, net nélkül is megmarad. Ha nincs net, a gépi hang szól.</p></div>'
-    + more('Kik a felvevők?', '<p class="tiny muted">A Lingua Libre a Wikimédia France szabad hanggyűjteménye: önkéntesek a saját anyanyelvük szavait veszik fel. A szólapon minden felvételnél ott a felvevő neve és a licenc, a linkre koppintva a Commons-oldala.</p><ul class="tiny ll-list">'
-      + LL.ix.s.map(function (s, i) { return { s: s, l: LL.ix.l[i], n: (LL.ix.n || [])[i] || 0 }; }).sort(function (a, b) { return b.n - a.n; }).map(function (x) { return '<li><b>' + esc(x.s) + '</b> · ' + x.n + ' szó · ' + esc(x.l) + '</li>'; }).join('') + '</ul>');
+  var nb = LL.ix ? Object.keys(LL.b).length : 0, n = LL.ix ? Object.keys(LL.ix.h).length : 0;
+  var intro = 'A Lingua Libre a Wikimédia France szabad hanggyűjteménye: lengyel anyanyelvű önkéntesek a saját szavaikat veszik fel. ';
+  var h;
+  if (!LL.ix) h = '<p class="tiny muted">' + intro + (llAvail() ? 'A felvételek listája még töltődik (netkapcsolat kell hozzá).' : 'Ebben a nézetben most nem érhető el a listájuk.') + '</p>';
+  else if (llAvail()) h = '<p class="tiny muted">' + intro + n + ' szónál emberi hang szól a gépi helyett. Ebből ' + nb + ' már beépítve, net nélkül is megy; a többit lejátszáskor a Wikimedia Commonsról tölti le, és amit egyszer meghallgattál, az utána net nélkül is megmarad. Ha nincs net, a gépi hang szól.</p>';
+  else h = '<p class="tiny muted">' + intro + nb + ' szónál már itt is emberi hang szól (beépítve). A telepített appban ' + n + ' szónál, mert ott a többit a Wikimedia Commonsról tölti le; ebben a nézetben a biztonsági szabályok nem engednek külső hangfájlt. A beépítés folyamatos, ahogy a Wikimedia engedi.</p>';
+  if (!LL.ix) return h;
+  return h + more('Kik a felvevők?', '<p class="tiny muted">A szólapon minden felvételnél ott a felvevő neve és a licenc, a névre koppintva a Commons-oldala.</p><ul class="tiny ll-list">'
+    + LL.ix.s.map(function (s, i) { return { s: s, l: LL.ix.l[i], n: (LL.ix.n || [])[i] || 0 }; }).sort(function (a, b) { return b.n - a.n; }).map(function (x) { return '<li><b>' + esc(x.s) + '</b> · ' + x.n + ' szó · ' + esc(x.l) + '</li>'; }).join('') + '</ul>');
 }
 
 /* ================= Kapocs (v14): rokon szavak, hamis barátok, magyar csapdák =================
