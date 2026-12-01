@@ -1,6 +1,6 @@
 /* Bratanki service worker (v13, v16: képek). Az alkalmazás héja hálózat-először, tartalék a gyorsítótár;
    a hangcsomagok (az a/ mappa verziózott csomagjai) változatlanok, ezért gyorsítótár-először; a betűtípusok a háttérben frissülnek. */
-var V = '3de1a8af7b', SHELL = 'bratanki-shell-' + V, AUDIO = 'bratanki-audio', FONTS = 'bratanki-fonts', IMG = 'bratanki-img', LLC = 'bratanki-ll';
+var V = 'e028cae2ae', SHELL = 'bratanki-shell-' + V, AUDIO = 'bratanki-audio', FONTS = 'bratanki-fonts', IMG = 'bratanki-img', LLC = 'bratanki-ll';
 var CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'a/index.json'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(SHELL).then(function (c) { return c.addAll(CORE); }).then(function () { return self.skipWaiting(); }));
@@ -49,6 +49,6 @@ self.addEventListener('fetch', function (e) {
     e.respondWith(netFirst(req, SHELL)); return;
   }
   if (u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com') { e.respondWith(swr(req, FONTS)); return; }
-  if (u.hostname === 'upload.wikimedia.org' && /\/LL-Q809/.test(u.pathname) && !req.headers.get('range')) { e.respondWith(llCache(req)); return; }
+  if (u.hostname === 'upload.wikimedia.org' && /\/(LL-Q809|Pl-)/.test(u.pathname) && !req.headers.get('range')) { e.respondWith(llCache(req)); return; }
   if (u.hostname === 'upload.wikimedia.org' && u.pathname.indexOf('/thumb/') >= 0) { e.respondWith(cacheFirst(req, IMG)); return; } // v16.1: a Kánon távoli képei
 });
