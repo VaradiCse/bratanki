@@ -12,6 +12,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bratanki">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="color-scheme" content="light dark">
+<script>try{var s=(JSON.parse(localStorage.getItem("bratanki.v1")||"{}").set)||{},t=s.theme||"auto",d=t==="dark"||(t==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches),r=document.documentElement;r.setAttribute("data-theme",d?"dark":"light");r.setAttribute("data-pal",s.pal||"bor");}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poltawski+Nowy:ital,wght@0,400..700;1,400..700&amp;family=Signika:wght@300..700&amp;display=swap" rel="stylesheet">
@@ -1517,6 +1519,114 @@ details.stseason .st-desc{padding-top:10px}
 .scn.ph figcaption span{font-size:13px;color:var(--ink)}
 .scn.ph figcaption a{color:var(--muted);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:2px;word-break:break-word}
 
+/* ================= v24: megjelenés =================
+   Színszerepek: egy kiemelő szín mindenre, amire koppintani kell (világosban zöld, sötétben arany),
+   a lengyel szöveg saját meleg vöröse, a zöld sötétben csak a „kész” jelzése. Keretvonal helyett mélység.
+   A sötét módnak három színvilága van (data-pal): erdő (alap), borpince, éjszakai vonat. */
+:root{--paper:#F5F4EE;--edge:rgba(24,34,28,.08);--tile:#E8F0E9;--tile-ink:#2F6D48;--act-ink:#FFFFFF;
+  --shadow-1:0 1px 2px rgba(24,34,28,.05),0 10px 26px -18px rgba(24,34,28,.28);--tab-sh:0 10px 30px -14px rgba(24,34,28,.35)}
+:root[data-theme="dark"]{
+  --paper:#0D1512;--card:#15201C;--soft:#1D2B26;--line:#27372F;--line-soft:#1F2D27;--ink:#ECF0E8;--muted:#9DB0A5;
+  --indigo:#F0B648;--indigo-soft:rgba(240,182,72,.14);--green-dk:#B4801D;--on-indigo:#FFFFFF;--act-ink:#2E2004;
+  --pl:#F6A893;--karm:#F08372;--karm-soft:rgba(240,131,114,.15);--indigo-deep:#B93A2C;
+  --good:#86CFA0;--good-soft:rgba(134,207,160,.14);--tokaj:#F0B648;--tokaj-fill:#E0A12B;--tokaj-soft:rgba(240,182,72,.14);
+  --board:#1A4533;--board-hi:#25604A;--board-ink:#F2F6F0;--board-mute:#AFC9BB;--board-line:rgba(255,255,255,.09);
+  --gold:#F0B648;--gold-pl:#F3CF8A;--gold-ink:#2E2004;
+  --edge:transparent;--tile:rgba(255,255,255,.06);--tile-ink:#F3CF8A;
+  --shadow-1:inset 0 1px 0 rgba(255,255,255,.05),0 14px 30px -24px rgba(0,0,0,.95);--tab-sh:0 12px 34px -12px rgba(0,0,0,.8);--shadow:none;
+  --map-out:#101A16;--map-land:#1F3029;--map-edge:#3C5348;--map-sea1:#14324A;--map-sea2:#172A38;--map-mt:#5F6966;--map-mt2:#2B3432;--map-snow:#CAD6D2;--map-for:#3F7556;--map-for2:#4E8866;--map-hill:#2A3F36;--map-halo:#0D1512;--water:#6FA3CC;
+  color-scheme:dark}
+:root[data-theme="dark"][data-pal="bor"]{
+  --paper:#150E0D;--card:#211716;--soft:#2D201E;--line:#3B2A27;--line-soft:#30221F;--ink:#F5EDE5;--muted:#BBA99E;
+  --indigo:#EDB04A;--indigo-soft:rgba(237,176,74,.14);--green-dk:#AE7A1C;--pl:#F7B59D;--karm:#EE7D6D;--karm-soft:rgba(238,125,109,.15);
+  --good:#9FCC9B;--good-soft:rgba(159,204,155,.14);
+  --board:#571422;--board-hi:#7C1E32;--board-ink:#FCF0EB;--board-mute:#E3BDC0;--gold:#EDB04A;--gold-pl:#F5D69A;
+  --tile-ink:#F5D69A;
+  --map-out:#1A1210;--map-land:#2B211A;--map-edge:#54432F;--map-sea1:#1C3246;--map-sea2:#1A2832;--map-mt:#6B625C;--map-mt2:#352D29;--map-for:#4F7350;--map-for2:#5F8560;--map-hill:#3A2E22;--map-halo:#150E0D}
+:root[data-theme="dark"][data-pal="vonat"]{
+  --paper:#0B111B;--card:#131C2B;--soft:#1B2638;--line:#28354A;--line-soft:#1F2A3D;--ink:#EAF0F8;--muted:#9AAAC0;
+  --indigo:#FFCF5C;--indigo-soft:rgba(255,207,92,.14);--green-dk:#BF922A;--pl:#FFAA97;--karm:#F28170;--karm-soft:rgba(242,129,112,.15);
+  --good:#7FD3A6;--good-soft:rgba(127,211,166,.14);
+  --board:#182D5A;--board-hi:#24437F;--board-ink:#F2F6FF;--board-mute:#B6C5E2;--gold:#FFCF5C;--gold-pl:#FFE19A;
+  --tile-ink:#FFE19A;
+  --map-out:#0E1622;--map-land:#1B2738;--map-edge:#374A64;--map-sea1:#102C46;--map-sea2:#12243A;--map-mt:#5C6677;--map-mt2:#2A3342;--map-for:#3C7460;--map-for2:#4A8670;--map-hill:#243248;--map-halo:#0B111B}
+
+/* ---- mélység keretek helyett ---- */
+.card,.items,.tg-l,.stn,.mtile,.ticket{border-color:var(--edge);box-shadow:var(--shadow-1)}
+.stn-b .items,.card .items{box-shadow:none;border-color:var(--line-soft)}
+.item,.trow,.prov,.c2row,.lv,.dep{border-bottom-color:var(--line-soft)}
+.cloth.slim{border-bottom-color:var(--line-soft)}
+.stn.cur{border-color:var(--karm)}
+.stage-h .cnt,.mt-chip{border-color:var(--edge);box-shadow:var(--shadow-1)}
+.seg{border-color:var(--line)}
+.inp{border-color:var(--line)}
+:root[data-theme="dark"] .card.key{background:linear-gradient(180deg,var(--soft),var(--card))}
+/* ---- levegő és tipográfia ---- */
+#view{padding:0 16px 34px}
+.stack{gap:16px}
+.card{padding:18px;border-radius:20px}
+.items,.tg-l,.stn{border-radius:20px}
+.crumb h2{font-size:23px}
+.crumb .sub{font-size:13.5px;margin-top:3px}
+.card h3{font-size:20px;font-family:var(--f-pl);letter-spacing:.005em}
+.board-h h3{font-size:20px}
+.tg-h{font-size:21px;margin-bottom:10px}
+.tgrp{margin-top:24px}
+.eyebrow{font-size:13px;letter-spacing:.035em}
+.small{line-height:1.5}
+.tiny{line-height:1.45}
+.item .t{font-size:17px}
+.item .s,.tr-t span{font-size:13.5px;line-height:1.35}
+.btn{border-radius:14px;color:var(--act-ink)}
+.btn.alt{color:var(--indigo)} .btn.gold{color:var(--indigo)} .btn.quiet{color:var(--ink)}
+.seg button[aria-pressed="true"]{color:var(--act-ink)}
+:root[data-theme="dark"] .btn.sm.big.sayck{color:var(--act-ink)}
+:root[data-theme="dark"] .btn.alt{background:transparent;box-shadow:none}
+:root[data-theme="dark"] .btn.quiet{background:var(--soft);border-color:transparent}
+:root[data-theme="dark"] .pl{border-bottom-color:rgba(246,168,147,.4)}
+:root[data-theme="dark"] .ladder .past .num,:root[data-theme="dark"] .lv.past .lv-i,:root[data-theme="dark"] .lvchip.top,:root[data-theme="dark"] .sw-t.s2,:root[data-theme="dark"] .sw-k.s2{color:#0D1512}
+:root[data-theme="dark"] .lv.cur .lv-i,:root[data-theme="dark"] .tr-b,:root[data-theme="dark"] .ladder .cur .num{color:#1B0A07}
+/* ---- egyszínű ikoncsempék ---- */
+.g,.r,.y,.o,.k{--gc:var(--tile-ink);--gs:var(--tile)}
+.tgrp .tr-i,.tgrp.r .tr-i,.tgrp.g .tr-i,.tgrp.y .tr-i,.tgrp.o .tr-i,.mtile .tr-i,.c2row .c2i{background:var(--tile);color:var(--tile-ink)}
+.kind,.kind.N,.kind.S,.kind.O,.kind.T,.kind.st-k,.st-em{background:var(--tile);color:var(--tile-ink)}
+.kind.X{background:var(--tokaj-fill);color:#1A1C1E}
+.tg-h::before{background:var(--indigo)}
+.stats.ic i{color:var(--tile-ink)}
+.badge.ok .bm{background:var(--indigo-soft);color:var(--indigo)}
+/* ---- tábla: színátmenet és hímzett szegély ---- */
+.board{background:linear-gradient(165deg,var(--board-hi),var(--board) 62%) var(--board);box-shadow:0 18px 36px -24px rgba(0,0,0,.7);border-radius:22px;position:relative}
+.board::before{content:"";display:block;height:9px;background:var(--gold);opacity:.55;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='9' viewBox='0 0 18 9'%3E%3Cpath d='M9 1.2l3.3 3.300L9 7.800 5.700 4.500z M1.500 3.500h2v2h-2z M14.500 3.500h2v2h-2z'/%3E%3C/svg%3E") repeat-x 0 0/18px 9px;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='9' viewBox='0 0 18 9'%3E%3Cpath d='M9 1.2l3.3 3.300L9 7.800 5.700 4.500z M1.500 3.500h2v2h-2z M14.500 3.500h2v2h-2z'/%3E%3C/svg%3E") repeat-x 0 0/18px 9px}
+.board-go{border-radius:15px}
+/* ---- lebegő alsó sáv ---- */
+#tabs{margin:0 10px calc(8px + env(safe-area-inset-bottom,0px));padding:5px;border:1px solid var(--edge);border-radius:26px;background:var(--card);box-shadow:var(--tab-sh)}
+#tabs a{min-height:52px;border-radius:20px;justify-content:center}
+#tabs a[aria-current="page"]{color:var(--indigo)}
+#tabs a[aria-current="page"] svg{background:var(--indigo-soft)}
+:root[data-theme="dark"] #tabs{background:var(--soft)}
+/* ---- Főtér: állomáskép ---- */
+.mhero{position:relative;margin:10px 0 0;border-radius:24px;overflow:hidden;aspect-ratio:16/10;background:var(--soft);box-shadow:var(--shadow-1)}
+.mhero svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.mhero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,14,12,0) 36%,rgba(8,14,12,.46) 68%,rgba(8,14,12,.82) 100%);pointer-events:none}
+.mh-b{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:16px 18px 16px;color:#fff}
+.mh-st{display:inline-block;font-size:12.5px;font-weight:600;letter-spacing:.04em;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.16);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);margin-bottom:8px}
+.mhero .hello{font:600 34px/1.05 var(--f-pl);color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.45)}
+.mhero .hello .pl{color:inherit;border-bottom:0;font-size:1em;font-weight:600}
+.mhero .hello .pl:hover{background:rgba(255,255,255,.12)}
+.mhero .hello-hu{margin-top:5px;font-size:15px;color:rgba(255,255,255,.9);opacity:1}
+/* ---- képek sötétben: tompítva (a napszak a szöveghez igazodik, ezért nem cseréljük) ---- */
+:root[data-theme="dark"] .scn svg{filter:brightness(.86) saturate(.94)}
+:root[data-theme="dark"] .scn.ph img,:root[data-theme="dark"] .kn-hero img,:root[data-theme="dark"] .knr-i img{filter:brightness(.86)}
+:root[data-theme="dark"] .scn{border-color:transparent;background:var(--soft)}
+/* ---- kevés, célzott mozgás ---- */
+@keyframes ringin{from{transform:rotate(-70deg) scale(.82);opacity:0}}
+@keyframes stampin{from{transform:scale(1.7) rotate(-14deg);opacity:0}60%{opacity:1}}
+.nring{animation:ringin .7s var(--ease) both;transform-origin:50% 50%}
+.pass-slot.done .stamp{animation:stampin .45s cubic-bezier(.2,1.3,.4,1) both}
+@media (prefers-reduced-motion:reduce){.nring,.pass-slot.done .stamp{animation:none}}
+
 </style>
 </head>
 <body>
@@ -1751,7 +1861,7 @@ var cur = 'ma';
 
 function defaults() {
   return { v: 1, t: 0, xp: 0, days: {}, goal: 30, done: {}, srs: {}, miss: [], seen: {}, lvl: 'A1', own: [], ownx: {}, rec: {}, q: {}, bad: {}, kn: {}, exam: {}, oe: {}, story: {}, storyc: {}, tp: {}, vh: {}, ut: {}, vzs: {}, nap: {}, hist: {}, day: null,
-    set: { audio: 'auto', vox: 'f', hum: 0, resp: 0, auto: 1, g: 'm', type: 0, snd: 1, fast: 1, napi: 60, vib: 1, fs: 0 } };
+    set: { audio: 'auto', vox: 'f', hum: 0, resp: 0, auto: 1, g: 'm', type: 0, snd: 1, fast: 1, napi: 60, vib: 1, fs: 0, theme: 'auto', pal: 'bor' } };
 }
 var S = defaults();
 function loadLocal() {
@@ -3264,7 +3374,9 @@ ROUTES.beallitasok = function () {
   var h = topBar('Beállítások', '', 'ma') + '<div class="stack">';
   h += '<section class="card key col"><div class="eyebrow">Napi idő</div>' + seg('napi', [[15, '15 perc'], [30, '30 perc'], [60, '60 perc']], napiLen()) + '<p class="tiny muted">A Főtér napi terve: 15 percnél ismétlés és új anyag, 30 percnél még egy naponta váltakozó blokk (hallás, olvasás, beszéd vagy a történet), 60 percnél mind a hat.</p>'
     + '<div class="field"><span class="lab">Napi cél kortyban</span>' + seg('goal', [[15, '15 korty'], [30, '30 korty'], [50, '50 korty'], [80, '80 korty']], S.goal) + '<p class="tiny muted">Egy korty egy elsőre jó válasz. 30 korty nagyjából tíz perc.</p></div></section>';
-  h += '<section class="card col"><div class="eyebrow">Megjelenés</div><div class="field"><span class="lab">Betűméret</span>' + seg('fs', [[0, 'Normál'], [1, 'Nagy'], [2, 'Nagyon nagy']], S.set.fs || 0) + '</div>'
+  h += '<section class="card col"><div class="eyebrow">Megjelenés</div><div class="field"><span class="lab">Világos vagy sötét</span>' + seg('theme', [['auto', 'Rendszer szerint'], ['light', 'Világos'], ['dark', 'Sötét']], S.set.theme || 'auto') + '</div>'
+    + '<div class="field"><span class="lab">A sötét mód színvilága</span>' + seg('pal', TH_PAL, S.set.pal || 'bor') + '<p class="tiny muted">' + (thDark() ? 'Koppints rá, és rögtön látod.' : 'Sötét módban látszik; most világos módban vagy.') + '</p></div>'
+    + '<div class="field"><span class="lab">Betűméret</span>' + seg('fs', [[0, 'Normál'], [1, 'Nagy'], [2, 'Nagyon nagy']], S.set.fs || 0) + '</div>'
     + '<div class="field"><span class="lab">Rezgés jó és rossz válasznál</span>' + seg('vib', [[1, 'Be'], [0, 'Ki']], S.set.vib) + '<p class="tiny muted">' + (navigator.vibrate ? 'Androidon működik.' : 'Ez a böngésző nem enged rezgést (iPhone-on ez a szokásos).') + '</p></div></section>';
   h += '<section class="card col"><div class="eyebrow">Hogyan beszélsz magadról?</div>' + seg('g', [['m', 'byłem (férfi)'], ['f', 'byłam (nő)']], S.set.g) + '<p class="tiny muted">A lengyel múlt idő a beszélő nemét is jelöli; a feladatok ehhez igazodnak, és mindkét alakot gyakoroltatják.</p></section>';
   h += '<section class="card col"><div class="eyebrow">Hang</div><div class="field"><span class="lab">Ki olvasson fel?</span>' + seg('vox', [['f', 'Női hang'], ['m', 'Férfi hang']], S.set.vox === 'm' ? 'm' : 'f') + '<p class="tiny muted">Mindenhol ugyanaz a gépi hang szól. A párbeszédekben a két szereplő két hangon beszél.</p></div><div class="field"><span class="lab">Hangforrás</span>' + seg('audio', [['auto', 'Beépített'], ['dev', 'Eszköz'], ['claude', 'Claude'], ['off', 'Ki']], S.set.audio) + '</div>'
@@ -3290,9 +3402,9 @@ ROUTES.beallitasok = function () {
 };
 ACT.set = function (a) {
   var k = a.getAttribute('data-k'), v = a.getAttribute('data-v');
-  if (k === 'goal') S.goal = +v; else if (k === 'g' || k === 'audio' || k === 'vox') S.set[k] = v; else S.set[k] = +v;
+  if (k === 'goal') S.goal = +v; else if (k === 'g' || k === 'audio' || k === 'vox' || k === 'theme' || k === 'pal') S.set[k] = v; else S.set[k] = +v;
   if (k === 'vox' && v === 'm' && typeof audAlt === 'function') audAlt();
-  touch(); audioChanged(); if (k === 'fs' && typeof fsApply === 'function') fsApply();
+  touch(); audioChanged(); if ((k === 'fs' || k === 'theme' || k === 'pal') && typeof fsApply === 'function') fsApply();
   if (cur === 'beallitasok') { var y = view.scrollTop; ROUTES.beallitasok(); view.scrollTop = y; }
 };
 ACT.reset = function () { el('reset-x').innerHTML = '<p class="small" style="color:var(--karm)">Biztos? Minden megtanult szó, lecke és korty elvész, ezen az eszközön és a fiókodban is.</p><div class="row"><button class="btn sm" style="background:var(--karm);border-color:var(--karm)" data-a="reset2">Igen, törlöm</button><button class="btn sm quiet" data-a="go" data-h="beallitasok">Mégsem</button></div>'; };
@@ -6830,7 +6942,7 @@ ROUTES.ma = function () {
   var st = streak(), td = today(), g = greet(), goal = S.goal || 30, did = td > 0;
   var line = !S.xp ? 'Az első lecke öt perc. Kezdjük.' : st > 1 ? (did ? st + '. napja tanulsz egyhuzamban.' : st + ' napos a sorozatod, ma még nem tanultál.') : did ? 'Ma már tanultál. Szép munka.' : 'Ma még nem tanultál.';
   var h = '<div class="mtop">' + MARK + '<span class="mt-brand">Bratanki</span>' + goalChip(st, td, goal) + '<button class="iconbtn" data-a="go" data-h="beallitasok" aria-label="Beállítások">' + I.gear + '</button></div>'
-    + '<div class="mgreet"><p class="hello"><span class="pl" lang="pl" role="button" tabindex="0">' + g[0] + '</span></p><p class="hello-hu">' + g[1] + ' ' + line + '</p></div><div class="stack">';
+    + maHero(g, line) + '<div class="stack">';
   if (typeof onbCard === 'function' && onbNeeded()) h += onbCard();
   if (typeof napiCard === 'function') h += napiCard();
   h += '<div id="bkwarn">' + bkWarn() + '</div>';
@@ -6848,6 +6960,15 @@ ROUTES.ma = function () {
   if (typeof knDayCard === 'function') h += knDayCard();
   view.innerHTML = h + '</div>';
 };
+/* v24: a Főtér arca: az aktuális állomás képe, az órához igazodó napszakkal; rajta a köszönés */
+var MA_SET = { 'Budapest': 'keleti', 'Zakopane': 'tatry', 'Kraków': 'rynek', 'Częstochowa': 'jasna', 'Wrocław': 'wroclaw', 'Poznań': 'ulica', 'Szczecin': 'morze', 'Gdańsk': 'morze', 'Vilnius': 'ulica', 'Lublin': 'ulica', 'Czarnolas': 'ogrod', 'Warszawa': 'most' };
+function maTod() { var h = new Date().getHours(); return h >= 5 && h < 8 ? 'dawn' : h >= 8 && h < 16 ? 'day' : h >= 16 && h < 20 ? 'dusk' : 'night'; }
+function maHero(g, line) {
+  var ci = curStage(), st = STAGES[ci], svg = typeof scnSvg === 'function' ? scnSvg((MA_SET[st.name] || 'ulica') + '|' + maTod()) : '';
+  var txt = '<div class="mh-b"><span class="mh-st">' + (ci + 1) + '. állomás · ' + esc(st.name) + '</span><p class="hello"><span class="pl" lang="pl" role="button" tabindex="0">' + g[0] + '</span></p><p class="hello-hu">' + g[1] + ' ' + line + '</p></div>';
+  if (!svg) return '<div class="mgreet">' + txt + '</div>';
+  return '<section class="mhero"><svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + svg + '</svg>' + txt + '</section>';
+}
 function maTiles() {
   var due = dueCards().length, ri = rankIdx(S.xp), td = typeof stToday === 'function' ? stToday() : null;
   var t = [
@@ -7178,7 +7299,18 @@ function vibe(k) {
 
 /* ---------- betűméret: a tartalom nagyítása (a fülsor marad) ---------- */
 var FS_Z = [1, 1.12, 1.25];
-function fsApply() { var z = FS_Z[+S.set.fs || 0] || 1; view.style.zoom = z === 1 ? '' : String(z); document.documentElement.classList.toggle('fs-big', z > 1); }
+/* v24: megjelenés. theme: 'auto' (a rendszer szerint) | 'light' | 'dark'; pal: a sötét mód színvilága ('bor' az alap | 'erdo' | 'vonat') */
+var TH_PAL = [['bor', 'Borpince'], ['erdo', 'Erdő'], ['vonat', 'Éjszakai vonat']];
+function thDark() { var t = S.set.theme || 'auto'; return t === 'dark' || (t !== 'light' && !!window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); }
+function thApply() {
+  var r = document.documentElement, p = S.set.pal;
+  r.setAttribute('data-theme', thDark() ? 'dark' : 'light');
+  r.setAttribute('data-pal', TH_PAL.some(function (x) { return x[0] === p; }) ? p : 'bor');
+  try { var m = document.querySelector('meta[name="theme-color"]'), c = getComputedStyle(r).getPropertyValue('--paper').trim(); if (m && c) m.setAttribute('content', c); } catch (e) {}
+}
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { thApply(); if (typeof cur !== 'undefined' && cur === 'ma' && ROUTES.ma) ROUTES.ma(); }); } catch (e) {}
+function fsApply() { thApply(); fsApply0(); }
+function fsApply0() { var z = FS_Z[+S.set.fs || 0] || 1; view.style.zoom = z === 1 ? '' : String(z); document.documentElement.classList.toggle('fs-big', z > 1); }
 
 /* ---------- a lebegő gomb (Gyakorlás, Tovább) görgetés közben félrehúzódik, felfelé görgetve és az oldal alján visszajön ---------- */
 var CTA_Y = 0;
