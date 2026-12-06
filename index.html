@@ -1403,6 +1403,13 @@ a.nyk-row b{display:block;font-family:var(--f-pl);font-size:17px}
 .st-city{padding:12px 4px 4px;font:600 12.5px/1 var(--f-ui);letter-spacing:.02em;color:var(--muted)}
 .st-city:first-child{padding-top:2px}
 
+/* v21.1: Zsebszótár */
+#zs-res:empty{display:none}
+#zs-grp .tgrp:first-child{margin-top:6px}
+.zs-in{color:var(--muted);opacity:.8;font-size:13px;white-space:nowrap}
+.zs-hits{padding-top:4px;padding-bottom:4px}
+p.kn-cal{margin-bottom:0}
+
 </style>
 </head>
 <body>
@@ -1411,7 +1418,7 @@ a.nyk-row b{display:block;font-family:var(--f-pl);font-size:17px}
 <nav id="tabs" aria-label="Fő nézetek">
 <a href="#ma"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg><span>Ma</span></a>
 <a href="#ut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 17c7-1 0-9 7-10" stroke-dasharray="2 3"/></svg><span>Út</span></a>
-<a href="#zseb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v-3a8 8 0 0116 0v3"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.8"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.8"/></svg><span>Zseb</span></a>
+<a href="#zseb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h11.5A1.5 1.5 0 0119 5v14a1.5 1.5 0 01-1.5 1.5H6z"/><path d="M6 3.5v17M9.5 8.5h6M9.5 12h6"/></svg><span>Zsebszótár</span></a>
 <a href="#konyvtar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h3.5v16H4zM9.5 4H13v16H9.5zM15.2 5.4l3.4-.9 3.3 14.9-3.4.9z"/></svg><span>Könyvtár</span></a>
 </nav>
 <div id="sess" hidden></div>
@@ -1637,15 +1644,18 @@ var cur = 'ma';
 
 function defaults() {
   return { v: 1, t: 0, xp: 0, days: {}, goal: 30, done: {}, srs: {}, miss: [], seen: {}, lvl: 'A1', own: [], ownx: {}, rec: {}, q: {}, bad: {}, kn: {}, exam: {}, oe: {}, story: {}, storyc: {}, tp: {}, vh: {}, ut: {}, vzs: {}, nap: {}, hist: {}, day: null,
-    set: { audio: 'auto', vox: 'f', hum: 0, resp: 1, auto: 1, g: 'm', type: 0, snd: 1, fast: 1, napi: 60, vib: 1, fs: 0 } };
+    set: { audio: 'auto', vox: 'f', hum: 0, resp: 0, auto: 1, g: 'm', type: 0, snd: 1, fast: 1, napi: 60, vib: 1, fs: 0 } };
 }
 var S = defaults();
 function loadLocal() {
   try {
     var r = localStorage.getItem(LS_KEY);
-    if (r) { var o = JSON.parse(r); if (o && o.v === 1) { var d = defaults(); S = Object.assign(d, o); S.set = Object.assign(defaults().set, o.set || {}); } }
+    if (r) { var o = JSON.parse(r); if (o && o.v === 1) { var d = defaults(); S = Object.assign(d, o); S.set = Object.assign(defaults().set, o.set || {}); setFix(o.set); } }
   } catch (e) {}
+  if (!S.set.r211) setFix(null);
 }
+/* v21.1: a magyaros átírás (ręka → REN-ká) alapból ki; a korábban mentett beállítást egyszer átállítjuk, utána a kapcsoló dönt */
+function setFix(src) { if (!src || !src.r211) S.set.resp = 0; S.set.r211 = 1; }
 var saveT = null, cloudT = null;
 function touch() {
   S.t = Date.now();
@@ -2891,13 +2901,14 @@ ACT.missgo = function () {
 /* ---------- Kiejtés-labor ---------- */
 ROUTES.labor = function () {
   var h = topBar('Kiejtés-labor', 'Lengyel hangok magyar füllel', 'konyvtar') + '<div class="stack">';
-  h += '<section class="card key"><div class="eyebrow">Átíró</div><p class="small muted" style="margin:6px 0 10px">Írj vagy másolj be lengyel szöveget. A piros szótag a hangsúlyos; az á mindig rövid.</p><input class="inp" id="lab-in" lang="pl" value="Dzień dobry, jestem z Węgier." autocomplete="off" autocapitalize="off" spellcheck="false">' + keysHtml()
-    + '<div class="resp" id="lab-out" style="font-size:19px;margin-top:12px;line-height:1.5"></div><div class="row" style="margin-top:12px"><button class="btn sm aud" data-a="labsay">' + I.play + 'Hallgasd</button><button class="btn sm alt aud" data-a="labsay" data-slow="1">Lassan</button></div></section>';
+  /* v21.1: az átírás csak akkor látszik, ha a Beállításokban bekapcsoltad; alapból csak meghallgatni lehet */
+  h += '<section class="card key"><div class="eyebrow">' + (S.set.resp ? 'Átíró' : 'Hallgasd meg') + '</div><p class="small muted" style="margin:6px 0 10px">' + (S.set.resp ? 'Írj vagy másolj be lengyel szöveget. A piros szótag a hangsúlyos; az á mindig rövid.' : 'Írj vagy másolj be lengyel szöveget, és hallgasd meg rendes tempóban vagy lassan.') + '</p><input class="inp" id="lab-in" lang="pl" value="Dzień dobry, jestem z Węgier." autocomplete="off" autocapitalize="off" spellcheck="false">' + keysHtml()
+    + (S.set.resp ? '<div class="resp" id="lab-out" style="font-size:19px;margin-top:12px;line-height:1.5"></div>' : '') + '<div class="row" style="margin-top:12px"><button class="btn sm aud" data-a="labsay">' + I.play + 'Hallgasd</button><button class="btn sm alt aud" data-a="labsay" data-slow="1">Lassan</button></div></section>';
   h += '<section class="card"><div class="eyebrow">Kvízek</div><div class="col" style="margin-top:10px"><button class="btn wide aud" data-a="labq" data-k="pron">Melyiket hallod? · 10 szó</button><button class="btn wide alt" data-a="labq" data-k="stress">Hangsúlyvadászat · 10 szó</button>'
     + '<button class="btn wide alt aud" data-a="labq" data-k="minp">Minimális párok hallás után</button><button class="btn wide alt aud" data-a="labq" data-k="dict">Diktálás · 8 szó</button><button class="btn wide alt aud" data-a="labq" data-k="dict2">Diktálás · 6 mondat az olvasmányokból</button></div>'
     + (hasAudio() ? '' : '<p class="tiny muted" style="margin-top:10px">A hallás utáni feladatokhoz lengyel beszédhang kell az eszközön. Részletek a Beállításokban.</p>') + '</section>';
   h += '<section class="card"><div class="eyebrow">Hangtérkép</div><div class="tw"><table class="soundmap"><thead><tr><th>Betű</th><th>Magyarul</th><th>Példa és mankó</th></tr></thead><tbody>' + SOUNDS.map(function (s) { return '<tr><td>' + s[0] + '</td><td>' + s[1] + '</td><td>' + fmt(s[2]) + '</td></tr>'; }).join('') + '</tbody></table></div></section>';
-  h += '<section class="card"><div class="eyebrow">Nyelvtörők</div>' + TWIST.map(function (t) { return '<div class="prov"><div><span class="pl" lang="pl" role="button" tabindex="0">' + t[0] + '</span></div><div class="resp">' + HU.resp(t[0]).html + '</div><div class="small muted">' + t[1] + '</div></div>'; }).join('') + '</section>';
+  h += '<section class="card"><div class="eyebrow">Nyelvtörők</div>' + TWIST.map(function (t) { return '<div class="prov"><div><span class="pl" lang="pl" role="button" tabindex="0">' + t[0] + '</span></div>' + (S.set.resp ? '<div class="resp">' + HU.resp(t[0]).html + '</div>' : '') + '<div class="small muted">' + t[1] + '</div></div>'; }).join('') + '</section>';
   view.innerHTML = h + '</div>';
   ACT['lab-type']();
   el('lab-in').addEventListener('input', ACT['lab-type']);
@@ -2951,7 +2962,7 @@ ROUTES.tanar = function () {
     h += '<section class="card key"><h3>A Tanárhoz Claude kell</h3><p class="small" style="margin-top:6px">A Claude alkalmazásban magától működik. Az önálló appban a Beállításokban megadhatsz saját Claude-kulcsot.</p>'
       + '<div class="row" style="margin-top:12px"><a class="btn sm alt" href="#beallitasok">Beállítások</a></div>'
       + more('Mit tud a Tanár?', '<p class="small">Beszélget veled lengyelül, kijavítja az írásodat, és új feladatokat gyárt bármelyik témához, a te Claude-fiókodon keresztül. Ha a Claude alkalmazásban is ezt látod, a nézet még tölt vagy nem kapott engedélyt: nyisd meg újra, bejelentkezve.</p>')
-      + '<p class="tiny muted" style="margin-top:10px">Az Út, a Könyvtár és a Zseb ettől függetlenül teljesen működik.</p></section></div>';
+      + '<p class="tiny muted" style="margin-top:10px">Az Út, a Könyvtár és a Zsebszótár ettől függetlenül teljesen működik.</p></section></div>';
     view.innerHTML = h; return;
   }
   h += '<div class="seg" role="tablist">' + [['chat', 'Beszélgetés'], ['write', 'Írás'], ['more', 'Gyár'], ['ask', 'Kérdezz']].map(function (t) { return '<button data-a="tctab" data-t="' + t[0] + '" aria-pressed="' + (TC.tab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>';
@@ -3114,7 +3125,7 @@ ROUTES.beallitasok = function () {
     + '<div class="row"><button class="btn sm aud" data-a="say" data-t="Dzień dobry! Miło mi cię poznać.">' + I.play + 'Próba</button></div>'
     + (typeof micRow === 'function' ? micRow() : '') + (typeof llSettings === 'function' ? llSettings() : '')
     + '<div class="field"><span class="lab">Automatikus felolvasás válasz után</span>' + seg('auto', [[1, 'Be'], [0, 'Ki']], S.set.auto) + '</div>'
-    + '<div class="field"><span class="lab">Magyaros kiejtési átírás</span>' + seg('resp', [[1, 'Mutasd'], [0, 'Rejtsd']], S.set.resp) + '</div>'
+    + '<div class="field"><span class="lab">Magyaros kiejtési átírás <span class="tiny muted">(ręka → REN-ká)</span></span>' + seg('resp', [[0, 'Rejtsd'], [1, 'Mutasd']], S.set.resp) + '</div>'
     + '<div class="field"><span class="lab">Hangjelzés jó és rossz válasznál</span>' + seg('snd', [[1, 'Be'], [0, 'Ki']], S.set.snd) + '</div></section>';
   h += '<section class="card col"><div class="eyebrow">Tempó</div><div class="field"><span class="lab">Jó válasz után, ha nincs mit magyarázni</span>' + seg('fast', [[1, 'Magától lép tovább'], [0, 'Megvár']], S.set.fast) + '</div></section>';
   h += '<section class="card col"><div class="eyebrow">Szókártyák</div><div class="field"><span class="lab">Magyar → lengyel irányban</span>' + seg('type', [[0, 'Fejben, önértékelés'], [1, 'Be kell gépelni']], S.set.type) + '</div></section>';
@@ -3686,7 +3697,7 @@ function swKeysHtml() {
 function swEndHtml() {
   var g = SW.g; dictInit();
   var hu = DICT[g.a] || '';
-  return '<section class="card key" style="margin-top:14px"><div class="eyebrow">' + (g.w === 1 ? 'Megvan' + (g.free ? '' : ' · ' + g.g.length + '. próbára') : 'Ez volt a szó') + '</div><div class="row" style="margin-top:6px"><div class="grow"><div class="word pl" role="button" tabindex="0" lang="pl">' + g.a + '</div><div class="resp">' + HU.resp(g.a).html + '</div><div style="margin-top:4px">' + esc(hu) + '</div></div><button class="round sm aud" data-a="say" data-t="' + g.a + '" aria-label="Hallgasd">' + I.play + '</button></div>'
+  return '<section class="card key" style="margin-top:14px"><div class="eyebrow">' + (g.w === 1 ? 'Megvan' + (g.free ? '' : ' · ' + g.g.length + '. próbára') : 'Ez volt a szó') + '</div><div class="row" style="margin-top:6px"><div class="grow"><div class="word pl" role="button" tabindex="0" lang="pl">' + g.a + '</div>' + (S.set.resp ? '<div class="resp">' + HU.resp(g.a).html + '</div>' : '') + '<div style="margin-top:4px">' + esc(hu) + '</div></div><button class="round sm aud" data-a="say" data-t="' + g.a + '" aria-label="Hallgasd">' + I.play + '</button></div>'
     + '<button class="btn wide alt" style="margin-top:14px" data-a="swfree">Még egy szó · szabad játék</button>' + (g.free ? '' : '<p class="tiny muted" style="margin-top:8px">Holnap új napi szó jön. Eddig ' + (S.rec.swn || 0) + ' napi szót fejtettél meg.</p>') + '</section>';
 }
 function swDraw() {
@@ -4522,7 +4533,7 @@ ROUTES.kanon = function () {
   var list = knList(KN.cat), seen = S.kn ? Object.keys(S.kn).length : 0;
   var h = topBar('Kánon', KANON.length + ' név, mű és hely, amit minden lengyel tud', 'konyvtar') + '<div class="stack"><section class="card kn-intro"><p>' + fmt('A felsőfokú nyelvtudás fele utalás. Ha egy lengyel azt mondja, «jak pod Grunwaldem» vagy «Cud nad Wisłą», nem a szavakat kell értened, hanem azt, amire céloz. Minden tételnek saját oldala van: kép, történet, a lengyel utalások és ahol van, a magyar szál.') + '</p>'
     + '<div class="kn-prog"><b>' + seen + '</b> / ' + KANON.length + ' oldalt nyitottál meg</div>'
-    + '<div class="kn-qz"><button class="btn" data-a="knquiz">Ki ez, mi ez? · 10 kérdés</button><button class="btn alt" data-a="knref">Mit jelent az utalás?</button><a class="btn alt" href="#naptar">Kánonnaptár</a></div></section>'
+    + '<div class="kn-qz"><button class="btn" data-a="knquiz">Ki ez, mi ez? · 10 kérdés</button><button class="btn alt" data-a="knref">Mit jelent az utalás?</button></div></section>'
     + '<label class="tsearch">' + I.search + '<input id="kn-q" type="search" placeholder="Keresés az összes tétel között" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Keresés a kánonban" value="' + esc(KNQ) + '"></label>'
     + '<div class="chips" id="kn-chips">' + KCAT.map(function (c) { return '<button class="chip' + (c[0] === KN.cat ? ' on' : '') + '" data-a="kncat" data-c="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div>'
     + '<section class="card knl" id="kn-list">' + list.map(knRow).join('') + '</section><section class="card knl" id="kn-res" hidden></section><p class="small muted" id="kn-none" hidden>Nincs ilyen tétel. Próbáld lengyelül vagy magyarul, ékezet nélkül is jó.</p>';
@@ -4557,10 +4568,11 @@ PARAM.kn = function (s) {
   view.innerHTML = h + '</article>';
 };
 function knCalLine(e) {
+  /* v21.1: naptároldal nincs; csak azt jelezzük, ha ez a mai nap tétele */
   if (typeof kncWhere !== 'function') return '';
-  var w = kncWhere(e[1]); if (!w) return '';
-  var md = kncDate(w.y, w.i), td = kncToday().i === w.i, tx = td ? kncText(w.c, w.y) : (w.c.y ? 'évforduló' : (w.c.t ? 'ünnep, szokás' : ''));
-  return '<a class="kn-cal" href="#naptar-' + md[0] + '">' + I.cal + '<span>' + (td ? 'Ma ez a nap tétele' : 'A naptárban: ' + esc(kncHu(w.y, w.i))) + (tx ? ' · ' + fmt(tx) : '') + '</span></a>';
+  var w = kncWhere(e[1]); if (!w || kncToday().i !== w.i) return '';
+  var tx = kncText(w.c, w.y);
+  return '<p class="kn-cal">' + I.cal + '<span>Ma ez a nap tétele' + (tx ? ' · ' + fmt(tx) : '') + '</span></p>';
 }
 ACT.knquiz = function () {
   var list = KANON.filter(function (e) { return e[0] === KN.cat; });
@@ -4603,6 +4615,261 @@ ACT.wgo = function (a) {
   for (var i = 0; i < WTASK.length; i++) if (WTASK[i][1] === r.wt) WSEL = i;
   TC.tab = 'write'; go('tanar');
 };
+
+/* ================= v16.11: Kánonnaptár — az év minden napjára egy tétel =================
+   Évfordulók a saját napjukon (KNC_FIX), mozgó ünnepek a húsvéthoz és az adventhez igazítva (KNC_MOV),
+   évszakhoz illő tételek a hónapjukban (KNC_MO), a többi egyenletesen elosztva, körönként keverve.
+   Egy közönséges évben minden tétel pontosan egyszer kerül sorra; szökőévben egy ráadásnap is van. */
+I.cal = svg('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>');
+var KNC_FIX = [
+  ['01-01', 'Plan Balcerowicza', 1990, 'Ma {n} éve lépett életbe a Balcerowicz-terv (1990).'],
+  ['01-07', 'Chodzenie po kolędzie', 0, 'Ezekben a hetekben, karácsony után járja a pap a házakat a kolędával.'],
+  ['01-09', 'Legiony Dąbrowskiego', 1797, 'Ma {n} éve írták alá a lengyel légiók megalakításáról szóló szerződést (1797).'],
+  ['01-21', 'Dzień Babci i Dziadka', 0, 'Ma van a nagymamák napja, holnap a nagyapáké.'],
+  ['01-22', 'Powstanie styczniowe', 1863, 'Ma {n} éve tört ki a januári felkelés (1863).'],
+  ['01-24', 'Studniówka', 0, 'Ezekben a hetekben, száz nappal az érettségi előtt tartják a studniówkát.'],
+  ['01-27', 'Auschwitz-Birkenau', 1945, 'Ma {n} éve szabadították fel a tábort (1945), ez a holokauszt nemzetközi emléknapja.'],
+  ['01-28', 'Jan Heweliusz', 1611, 'Ma {n} éve született (1611).'],
+  ['01-30', 'Dziady', 1968, 'Ma {n} éve volt a «Dziady» utolsó előadása, mielőtt betiltották (1968).'],
+  ['02-06', 'Okrągły Stół', 1989, 'Ma {n} éve kezdődtek a kerekasztal-tárgyalások (1989).'],
+  ['02-10', 'Bałtyk i Hel', 1920, 'Ma {n} éve „jegyezte el” Lengyelország a tengert Puckban (1920).'],
+  ['02-14', 'Armia Krajowa', 1942, 'Ma {n} éve kapta meg a nevét a Honi Hadsereg (1942).'],
+  ['02-17', 'Zimowy himalaizm', 1980, 'Ma {n} éve álltak lengyelek elsőként télen az Everesten (1980).'],
+  ['02-19', 'Mikołaj Kopernik', 1473, 'Ma {n} éve született Toruńban (1473).'],
+  ['02-22', 'Ida', 2015, 'Ma {n} éve kapta meg az Oscar-díjat (2015).'],
+  ['02-24', 'Pomoc dla Ukrainy', 2022, 'Ma {n} éve indult a teljes orosz támadás Ukrajna ellen (2022).'],
+  ['02-26', 'Mazurek Dąbrowskiego', 1927, 'Ma {n} éve lett hivatalosan is a nemzeti himnusz (1927).'],
+  ['02-29', 'Konfederacja barska', 1768, 'Ma {n} éve, egy szökőnapon alakult meg a bari konföderáció (1768).'],
+  ['03-01', 'Fryderyk Chopin', 1810, 'Ma {n} éve született, a család szerint ezen a napon (1810).'],
+  ['03-06', 'Andrzej Wajda', 1926, 'Ma {n} éve született (1926).'],
+  ['03-08', 'Dzień Kobiet', 0, 'Ma van a nőnap.'],
+  ['03-09', 'Marzec 1968', 1968, 'Ezekben a napokban {n} éve tüntettek a varsói diákok (1968).'],
+  ['03-14', 'Józef Bem', 1794, 'Ma {n} éve született Tarnówban (1794).'],
+  ['03-15', 'Pomnik Sándora Petőfiego', 0, 'Ma van a magyar nemzeti ünnep, március 15.'],
+  ['03-16', 'Wesele', 1901, 'Ma {n} éve mutatták be Krakkóban (1901).'],
+  ['03-17', 'Wspólna granica', 1939, 'Ezekben a napokban {n} éve lett újra közös a lengyel–magyar határ (1939).'],
+  ['03-21', 'Topienie Marzanny', 0, 'Ma van a tavasz első napja, ilyenkor fojtják vízbe a Marzannát.'],
+  ['03-23', 'Dzień Przyjaźni Polsko-Węgierskiej', 0, 'Ma van a lengyel–magyar barátság napja.'],
+  ['03-24', 'Tadeusz Kościuszko', 1794, 'Ma {n} éve tette le az esküt a krakkói főtéren (1794).'],
+  ['03-26', 'Kamienie na szaniec', 1943, 'Ma {n} éve volt az Arzenál melletti akció (1943).'],
+  ['04-01', '800 plus', 2016, 'Ma {n} éve indult a családi pótlék, akkor még «500 plus» néven (2016).'],
+  ['04-02', 'Godzina papieska', 2005, 'Ma {n} éve, 21:37-kor halt meg II. János Pál (2005).'],
+  ['04-04', 'Panorama Racławicka', 1794, 'Ma {n} éve volt a racławicei csata (1794).'],
+  ['04-10', 'Katastrofa smoleńska', 2010, 'Ma {n} éve zuhant le az elnöki gép Szmolenszknél (2010).'],
+  ['04-13', 'Katyń', 0, 'Ma van a katyńi áldozatok emléknapja.'],
+  ['04-19', 'Powstanie w getcie warszawskim', 1943, 'Ma {n} éve tört ki a gettófelkelés (1943).'],
+  ['04-24', 'Lista Przebojów Trójki', 1982, 'Ma {n} éve szólt először a Trójka slágerlistája (1982).'],
+  ['04-30', 'Majówka', 0, 'Ma kezdődik a majówka, a május eleji hosszú hétvége.'],
+  ['05-01', 'Polska w NATO i UE', 2004, 'Ma {n} éve lett Lengyelország az Európai Unió tagja (2004).'],
+  ['05-02', 'Biało-czerwona', 0, 'Ma van a zászló napja.'],
+  ['05-03', 'Konstytucja 3 maja', 1791, 'Ma {n} éve fogadták el az alkotmányt (1791).'],
+  ['05-05', 'Stanisław Moniuszko', 1819, 'Ma {n} éve született (1819).'],
+  ['05-10', 'Pierwsza Komunia', 0, 'Ezekben a hetekben, májusban tartják az elsőáldozást.'],
+  ['05-15', 'Kapliczki przydrożne', 0, 'Ezekben a hetekben, májusban litániát énekelnek a kápolnáknál.'],
+  ['05-18', 'Monte Cassino', 1944, 'Ma {n} éve tűzték ki a lengyel zászlót a kolostor romjain (1944).'],
+  ['05-19', 'CD Projekt i Wiedźmin', 2015, 'Ma {n} éve jelent meg a «Wiedźmin 3» (2015).'],
+  ['05-24', 'Irena Szewińska', 1946, 'Ma {n} éve született (1946).'],
+  ['05-31', 'Iga Świątek', 2001, 'Ma {n} éve született (2001).'],
+  ['06-01', 'Bolek i Lolek', 0, 'Ma van a gyereknap.'],
+  ['06-04', 'Wybory 4 czerwca 1989', 1989, 'Ma {n} éve voltak a részben szabad választások (1989).'],
+  ['06-06', 'Maluch', 1973, 'Ezekben a napokban {n} éve indult a gyártása (1973).'],
+  ['06-08', 'Święta Jadwiga', 0, 'Ma van Szent Hedvig királynő emléknapja.'],
+  ['06-23', 'Noc Kupały', 0, 'Ma van a Kupała-éj, az év legrövidebb éjszakája körül.'],
+  ['06-24', 'Jan Matejko', 1838, 'Ma {n} éve született Krakkóban (1838).'],
+  ['06-27', 'Święty Władysław', 0, 'Ma van Szent László napja.'],
+  ['06-28', 'Poznański Czerwiec', 1956, 'Ma {n} éve vonultak utcára a poznańi munkások (1956).'],
+  ['06-30', 'Czesław Miłosz', 1911, 'Ma {n} éve született (1911).'],
+  ['07-01', 'Unia lubelska', 1569, 'Ma {n} éve írták alá a lublini uniót (1569).'],
+  ['07-02', 'Wisława Szymborska', 1923, 'Ma {n} éve született (1923).'],
+  ['07-06', 'Elżbieta Łokietkówna', 1320, 'Ma {n} éve volt az esküvője Károly Róberttel (1320).'],
+  ['07-07', 'Agnieszka Radwańska', 2012, 'Ma {n} éve játszotta a wimbledoni döntőt (2012).'],
+  ['07-08', 'Powódź 1997', 1997, 'Ezekben a napokban {n} éve öntötte el az Odera a vidéket (1997).'],
+  ['07-10', 'Mundial 1982', 1982, 'Ma {n} éve nyerte meg a csapat a bronzmeccset (1982).'],
+  ['07-15', 'Grunwald', 1410, 'Ma {n} éve volt a grünwaldi csata (1410).'],
+  ['07-17', 'Władysław Warneńczyk', 1440, 'Ma {n} éve koronázták magyar királlyá Székesfehérvárott (1440).'],
+  ['07-22', 'PRL', 1944, 'Ma {n} éve hirdették ki a PKWN kiáltványát, ez lett a népköztársaság fő ünnepe (1944).'],
+  ['07-24', 'Święta Kinga', 0, 'Ma van Szent Kinga napja.'],
+  ['07-31', 'Ignacy Łukasiewicz', 1853, 'Ma {n} éve gyulladt fel a petróleumlámpája egy lembergi kórházban (1853).'],
+  ['08-01', 'Powstanie warszawskie', 1944, 'Ma {n} éve, 17 órakor tört ki a varsói felkelés (1944).'],
+  ['08-04', 'Krzysztof Kamil Baczyński', 1944, 'Ma {n} éve esett el a felkelésben (1944).'],
+  ['08-05', 'Rozbiory', 1772, 'Ma {n} éve írták alá az első felosztást (1772).'],
+  ['08-06', 'Janusz Korczak', 1942, 'Ezekben a napokban {n} éve vitték el árváival a gettóból (1942).'],
+  ['08-10', 'Pielgrzymka piesza', 0, 'Ezekben a napokban gyalogolnak a zarándokok Częstochowába.'],
+  ['08-14', 'Stocznia Gdańska', 1980, 'Ma {n} éve kezdődött a sztrájk a hajógyárban (1980).'],
+  ['08-15', 'Bitwa Warszawska', 1920, 'Ma {n} éve volt a „csoda a Visztulánál” (1920), ma a hadsereg napja.'],
+  ['08-19', 'Grabarka', 0, 'Ezekben a napokban, az ortodox Színeváltozás ünnepén zarándokolnak a Szent Hegyre.'],
+  ['08-21', 'Robert Lewandowski', 1988, 'Ma {n} éve született (1988).'],
+  ['08-23', 'Henryk Sławik', 1944, 'Ma {n} éve halt meg Mauthausenben (1944).'],
+  ['08-26', 'Jasna Góra', 0, 'Ma van a Częstochowai Szűzanya ünnepe.'],
+  ['08-27', 'Mecz Polska–Węgry 1939', 1939, 'Ma {n} éve játszották a háború előtti utolsó meccset (1939).'],
+  ['08-28', 'Anita Włodarczyk', 2016, 'Ma {n} éve dobta a máig élő világcsúcsot (2016).'],
+  ['08-29', 'Dożynki', 0, 'Ezekben a hetekben, nyár végén tartják az aratóünnepeket.'],
+  ['08-31', 'Solidarność', 1980, 'Ma {n} éve írták alá a gdański megállapodást (1980).'],
+  ['09-01', '1 września 1939', 1939, 'Ma {n} éve kezdődött a második világháború (1939).'],
+  ['09-02', 'Węgierska Górka', 1939, 'Ma {n} éve harcoltak a bunkerekben (1939).'],
+  ['09-04', 'Juliusz Słowacki', 1809, 'Ma {n} éve született (1809).'],
+  ['09-07', 'Westerplatte', 1939, 'Ma {n} éve adta fel a védősereg Westerplattét (1939).'],
+  ['09-10', 'Kazimierz Górski', 1972, 'Ma {n} éve nyerte a csapata az olimpiai döntőt, épp Magyarország ellen (1972).'],
+  ['09-12', 'Jan III Sobieski', 1683, 'Ma {n} éve volt a bécsi csata (1683).'],
+  ['09-15', 'Dywizjon 303', 1940, 'Ma {n} éve volt a brit csata nagy napja (1940).'],
+  ['09-17', 'Kresy', 1939, 'Ma {n} éve támadta meg keletről Lengyelországot a Szovjetunió (1939).'],
+  ['09-18', 'Uchodźcy 1939', 1939, 'Ezekben a napokban {n} éve léptek át a menekültek a magyar határon (1939).'],
+  ['09-20', 'Grzybobranie', 0, 'Ezekben a hetekben van a gombaszezon csúcsa.'],
+  ['09-29', 'Lech Wałęsa', 1943, 'Ma {n} éve született (1943).'],
+  ['10-15', 'Wybory 2023', 2023, 'Ma {n} éve voltak a 2023-as parlamenti választások.'],
+  ['10-16', 'Jan Paweł II', 1978, 'Ma {n} éve választották pápává (1978).'],
+  ['10-17', 'Wembley 1973', 1973, 'Ma {n} éve volt a wembleyi döntetlen (1973).'],
+  ['10-22', 'Strajk Kobiet', 2020, 'Ma {n} éve hirdette ki ítéletét az Alkotmánybíróság (2020).'],
+  ['10-23', 'Rok 1956', 1956, 'Ma {n} éve tört ki a magyar forradalom (1956).'],
+  ['11-01', 'Wszystkich Świętych', 0, 'Ma van mindenszentek.'],
+  ['11-07', 'Maria Skłodowska-Curie', 1867, 'Ma {n} éve született Varsóban (1867).'],
+  ['11-10', '11 listopada 1918', 1918, 'Ma {n} éve érkezett Piłsudski Varsóba, másnap jött a függetlenség (1918).'],
+  ['11-11', 'Święto Niepodległości', 0, 'Ma van a függetlenség napja.'],
+  ['11-17', 'Ludwik Węgierski', 1370, 'Ma {n} éve koronázták lengyel királlyá (1370).'],
+  ['11-18', 'Ignacy Jan Paderewski', 1860, 'Ma {n} éve született (1860).'],
+  ['11-19', 'Bruno Schulz', 1942, 'Ma {n} éve gyilkolták meg Drohobyczban (1942).'],
+  ['11-23', 'Krzysztof Penderecki', 1933, 'Ma {n} éve született (1933).'],
+  ['11-26', 'Adam Mickiewicz', 1855, 'Ma {n} éve halt meg Konstantinápolyban (1855).'],
+  ['11-29', 'Powstanie listopadowe', 1830, 'Ma {n} éve tört ki a novemberi felkelés (1830).'],
+  ['11-30', 'Andrzejki', 0, 'Ma van András napja: előestéjén viaszt öntenek és jósolnak.'],
+  ['12-03', 'Adam Małysz', 1977, 'Ma {n} éve született (1977).'],
+  ['12-04', 'Barbórka', 0, 'Ma van Borbála napja, a bányászok ünnepe.'],
+  ['12-05', 'Józef Piłsudski', 1867, 'Ma {n} éve született (1867).'],
+  ['12-06', 'Mikołajki', 0, 'Ma van Mikulás.'],
+  ['12-07', 'Robert Kubica', 1984, 'Ma {n} éve született Krakkóban (1984).'],
+  ['12-08', 'Radio Maryja', 1991, 'Ma {n} éve kezdett sugározni (1991).'],
+  ['12-10', 'Olga Tokarczuk', 2019, 'Ma {n} éve vette át a Nobel-díjat (2019).'],
+  ['12-13', 'Stan wojenny', 1981, 'Ma {n} éve vezették be a hadiállapotot (1981).'],
+  ['12-15', 'Ludwik Zamenhof', 1859, 'Ma {n} éve született (1859), ez az eszperantó napja.'],
+  ['12-17', 'Gdynia', 1970, 'Ma {n} éve lőttek a munkásokra Gdyniában (1970).'],
+  ['12-24', 'Wigilia', 0, 'Ma van szenteste.'],
+  ['12-25', 'Kolędy', 0, 'Ma van karácsony napja.'],
+  ['12-26', 'Kevin sam w domu', 0, 'Ezekben a napokban a tévé megint leadja.'],
+  ['12-27', 'Powstanie wielkopolskie', 1918, 'Ma {n} éve tört ki a nagy-lengyelországi felkelés (1918).'],
+  ['12-31', 'Kabaret', 0, 'Ma szilveszter: kabaré a tévében.']
+];
+/* mozgó ünnepek: [alap, eltolás napban, név, szöveg, laza]; a laza (1) tétel bármelyik közeli napra kerülhet; alap: 'e' húsvét, 'a' advent első vasárnapja, 'w' január utolsó vasárnapja */
+var KNC_MOV = [
+  ['w', 0, 'Wielka Orkiestra Świątecznej Pomocy', 'Ilyenkor, január végén szokott lenni a nagy gyűjtés döntője.', 1],
+  ['e', -52, 'Tłusty czwartek', 'Ma van kövércsütörtök: fánknap.'],
+  ['e', -47, 'Śledź', 'Ma van húshagyókedd: heringgel búcsúznak a farsangtól.'],
+  ['e', -4, 'Pisanki', 'Ezekben a napokban festik a húsvéti tojásokat.', 1],
+  ['e', -2, 'Kalwaria Zebrzydowska', 'Nagyhét van: Kalwarián ilyenkor passiójátékot tartanak.', 1],
+  ['e', -1, 'Wielkanoc i święconka', 'Ma van nagyszombat, ilyenkor viszik megáldatni a kosarakat.'],
+  ['e', 1, 'Śmigus-dyngus', 'Ma van húsvéthétfő: vigyázz, locsolnak!'],
+  ['e', 7, 'Miłosierdzie Boże', 'Ma van az Isteni Irgalmasság vasárnapja.'],
+  ['e', 60, 'Boże Ciało', 'Ma van úrnapja.'],
+  ['a', 1, 'Roraty i Pasterka', 'Advent van: hajnalban roráté.', 1]
+];
+/* évszakhoz illő tételek: hónap */
+var KNC_MO = { 'Kulig': 1, 'Polonez': 1, 'Bigos': 1, 'Kamil Stoch': 1, 'Justyna Kowalczyk': 2, 'Karkonosze i Śnieżka': 2, 'Zakopane i Giewont': 2,
+  'Bocian': 4, 'Żurek': 4, 'Sernik': 4, 'Działki': 5, 'Mizeria': 6, 'Żużel': 6, 'Euro 2012': 6, 'Chłodnik': 7, 'Kompot': 7, 'Mazury': 7,
+  'Wydmy Łebskie': 7, 'Kanał Elbląski': 7, 'Morskie Oko': 8, 'Gdańsk': 8, 'Polskie wesele': 8, 'Odpust': 8, 'Siatkówka': 9, 'Kiszonki': 9,
+  'Bieszczady': 10, 'Nalewki': 10, 'Puszcza Białowieska': 10, 'Pierniki toruńskie': 12, 'Makowiec': 12, 'Barszcz z uszkami': 12, 'Stacja Arctowskiego': 12 };
+var KNC_BONUS = 'Polak, Węgier, dwa bratanki', KNC_C = {}, KNC_HM = ['január', 'február', 'március', 'április', 'május', 'június', 'július', 'augusztus', 'szeptember', 'október', 'november', 'december'];
+function kncLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+function kncDoy(y, m, d) { return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 1)) / 864e5); }
+function kncDate(y, i) { var t = new Date(Date.UTC(y, 0, 1) + i * 864e5); return [t.getUTCMonth() + 1, t.getUTCDate()]; }
+function kncEaster(y) {
+  var a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3),
+    h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451),
+    mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1;
+  return kncDoy(y, mo, da);
+}
+function kncBase(y, b) {
+  if (b === 'e') return kncEaster(y);
+  var t, w;
+  if (b === 'w') { t = kncDoy(y, 1, 31); w = new Date(Date.UTC(y, 0, 31)).getUTCDay(); return t - w; }
+  t = kncDoy(y, 12, 24); w = new Date(Date.UTC(y, 11, 24)).getUTCDay(); return t - w - 21; /* advent 1. vasárnapja: a december 24. előtti 4. vasárnap */
+}
+function kncSoft(t) { return t.replace(/^Ma van /, 'Ezekben a napokban van ').replace(/^Ma /, 'Ezekben a napokban '); }
+function kncYear(y) {
+  if (KNC_C[y]) return KNC_C[y];
+  var n = kncLeap(y) ? 366 : 365, A = new Array(n), used = {}, by = {};
+  KANON.forEach(function (e) { by[e[1]] = e; });
+  function free(i) { if (i < 0) i = 0; if (i >= n) i = n - 1; if (!A[i]) return i; for (var d = 1; d < n; d++) { if (i + d < n && !A[i + d]) return i + d; if (i - d >= 0 && !A[i - d]) return i - d; } return -1; }
+  function put(i, name, yr, t) {
+    var e = by[name]; if (!e || used[name]) return;
+    var j = free(i); if (j < 0) return;
+    A[j] = { e: e, y: yr || 0, t: j === i ? t : kncSoft(t) }; used[name] = 1;
+  }
+  /* 1. a pontos napú mozgó ünnepek, 2. a fix évfordulók a saját napjukon, 3. ami ütközött, a legközelebbi szabad napra, 4. a laza mozgó tételek */
+  KNC_MOV.forEach(function (m) { if (!m[4]) put(kncBase(y, m[0]) + m[1], m[2], 0, m[3]); });
+  var late = [];
+  KNC_FIX.forEach(function (f) {
+    var md = f[0].split('-'), mo = +md[0], da = +md[1], t = f[3];
+    if (mo === 2 && da === 29 && n === 365) { da = 28; t = kncSoft(t); }
+    var i = kncDoy(y, mo, da);
+    if (A[i]) late.push([i, f[1], f[2], t]); else put(i, f[1], f[2], t);
+  });
+  late.forEach(function (f) { put(f[0], f[1], f[2], f[3]); });
+  KNC_MOV.forEach(function (m) { if (m[4]) put(kncBase(y, m[0]) + m[1], m[2], 0, m[3]); });
+  /* évszakos tételek: a hónapjuk szabad napjaira, egyenletesen */
+  var mos = {};
+  Object.keys(KNC_MO).forEach(function (k) { if (by[k] && !used[k]) (mos[KNC_MO[k]] = mos[KNC_MO[k]] || []).push(k); });
+  Object.keys(mos).forEach(function (mo) {
+    var l = mos[mo], a = kncDoy(y, +mo, 1), b = +mo === 12 ? n : kncDoy(y, +mo + 1, 1), fr = [];
+    for (var i = a; i < b; i++) if (!A[i]) fr.push(i);
+    l.forEach(function (k, j) { var i = fr.length ? fr[Math.floor((j + 0.5) * fr.length / l.length)] : a; put(i, k, 0, ''); });
+  });
+  /* a többi: körönként egyenletesen szétterítve, a körön belül az eredeti sorrendben */
+  var rest = [], cnt = {}, idx = {};
+  KANON.forEach(function (e) { if (!used[e[1]]) cnt[e[0]] = (cnt[e[0]] || 0) + 1; });
+  KANON.forEach(function (e) { if (used[e[1]]) return; var k = idx[e[0]] = (idx[e[0]] || 0) + 1; rest.push([(k - 0.5) / cnt[e[0]], KCAT.map(function (c) { return c[0]; }).indexOf(e[0]), e]); });
+  rest.sort(function (p, q) { return p[0] - q[0] || p[1] - q[1]; });
+  var r = 0;
+  for (var i = 0; i < n; i++) if (!A[i]) {
+    if (r < rest.length) { A[i] = { e: rest[r][2], y: 0, t: '' }; used[rest[r][2][1]] = 1; r++; }
+    else if (by[KNC_BONUS]) A[i] = { e: by[KNC_BONUS], y: 0, t: 'Szökőévi ráadás: a mondás, amelyről az app a nevét kapta.' };
+  }
+  KNC_C[y] = A;
+  return A;
+}
+function kncText(c, y) { return c && c.t ? c.t.replace('{n}', y - c.y) : ''; }
+/* a naptárlistában a nem mai napoknál a „Ma …” nem igaz: elhagyjuk */
+function kncPast(t) { t = t.replace(/^Ma van /, '').replace(/^Ma /, ''); return t.charAt(0).toUpperCase() + t.slice(1); }
+function kncToday() { var d = new Date(), y = d.getFullYear(), i = kncDoy(y, d.getMonth() + 1, d.getDate()); return { y: y, i: i, c: kncYear(y)[i] }; }
+function kncWhere(name) {
+  var y = new Date().getFullYear(), A = kncYear(y);
+  for (var i = 0; i < A.length; i++) if (A[i] && A[i].e[1] === name) return { y: y, i: i, c: A[i] };
+  return null;
+}
+function kncHu(y, i) { var md = kncDate(y, i); return KNC_HM[md[0] - 1] + ' ' + md[1] + '.'; }
+/* a Ma lap kártyája */
+function knDay() { var t = kncToday(); return t.c ? t.c.e : null; }
+function knDayCard() {
+  if (typeof KANON === 'undefined' || !KANON.length) return '';
+  var t = kncToday(), c = t.c; if (!c) return '';
+  var e = c.e, tx = kncText(c, t.y);
+  return '<a class="card knday" href="#kn-' + knSlug(e[1]) + '">' + knThumb(e) + '<span class="knr-t"><span class="eyebrow">A nap kánontétele · ' + esc(kncHu(t.y, t.i)) + '</span><span class="knr-n" lang="pl">' + esc(e[1]) + '</span>'
+    + (tx ? '<span class="knd-ev">' + fmt(tx) + '</span>' : '<span class="knr-s">' + esc(plain(e[3])) + '</span>') + '</span></a>';
+}
+/* a naptár oldal: #naptar vagy #naptar-3 (hónap) */
+var KNC_M = 0;
+function kncPage(mo) {
+  var t = kncToday(), y = t.y, A = kncYear(y), cm = kncDate(y, t.i)[0];
+  mo = mo >= 1 && mo <= 12 ? mo : (KNC_M || cm); KNC_M = mo;
+  var a = kncDoy(y, mo, 1), b = mo === 12 ? A.length : kncDoy(y, mo + 1, 1), seen = 0, rows = '';
+  for (var i = a; i < b; i++) {
+    var c = A[i]; if (!c) continue;
+    var e = c.e, s = knSlug(e[1]), sn = S.kn && S.kn[s], tx = kncText(c, y), d = kncDate(y, i)[1];
+    if (tx && i !== t.i) tx = kncPast(tx);
+    if (sn) seen++;
+    rows += '<a class="knc-r' + (i === t.i ? ' today' : '') + (sn ? ' seen' : '') + (i > t.i ? ' later' : '') + '" href="#kn-' + s + '"' + (i === t.i ? ' id="knc-today"' : '') + '>'
+      + '<span class="knc-d"><b>' + d + '</b></span>' + knThumb(e)
+      + '<span class="knr-t"><span class="knr-n" lang="pl">' + esc(e[1]) + '</span>' + (tx ? '<span class="knd-ev">' + fmt(tx) + '</span>' : '<span class="knr-s">' + esc(knCat(e[0])) + '</span>') + '</span></a>';
+  }
+  var h = topBar('Kánonnaptár', 'Az év minden napjára egy tétel, évfordulók a saját napjukon', 'kanon') + '<div class="stack">'
+    + '<div class="chips" id="knc-chips">' + KNC_HM.map(function (m, j) { return '<a class="chip' + (j + 1 === mo ? ' on' : '') + '" href="#naptar-' + (j + 1) + '">' + m + '</a>'; }).join('') + '</div>'
+    + '<section class="card knl knc"><div class="knc-h"><h2>' + KNC_HM[mo - 1] + '</h2><span class="small muted">' + seen + ' / ' + (b - a) + ' megnyitva</span></div>' + rows + '</section>'
+    + '<p class="small muted">A közös ünnepek és évfordulók a saját napjukra kerülnek, a mozgó ünnepek (húsvét, úrnapja, advent) minden évben máshová. A többi tétel egyenletesen oszlik el az évben, így egy év alatt mind a ' + KANON.length + ' sorra kerül.</p></div>';
+  view.innerHTML = h;
+  var ch = el('knc-chips'), on = ch && ch.querySelector('.on'); if (on) ch.scrollLeft = on.offsetLeft - (ch.clientWidth - on.offsetWidth) / 2;
+  var td = el('knc-today'); if (td && mo === cm) setTimeout(function () { td.scrollIntoView({ block: 'center' }); }, 30);
+}
+/* v21.1: a naptároldal nem kell (kérés), csak a nap tétele a Ma lapon; a régi címek a Kánonra visznek */
+ROUTES.naptar = function () { location.replace('#kanon'); };
+PARAM.naptar = function () { location.replace('#kanon'); };
 
 /* ================= Beszédterem: felolvasás gépi ellenőrzéssel, szóbeli feladat Claude-dal ================= */
 var BS = { tab: 'read', lvl: '', i: -1, pool: null, cur: null, th: -1, step: 0, q: null };
@@ -4684,7 +4951,7 @@ function bsReadHtml() {
   if (!BS.cur) bsNext();
   var c = BS.cur, h = '<section class="card key"><div class="chips">' + BS_LV.map(function (l) { return '<button class="chip" data-a="bslvl" data-l="' + l[0] + '" aria-pressed="' + (BS.lvl === l[0]) + '">' + l[1] + '</button>'; }).join('') + '</div>';
   if (!c) return h + '<p class="small" style="margin-top:12px">Ehhez a szinthez nincs mondat.</p></section>';
-  h += '<div class="bs-s" lang="pl" style="margin-top:14px">' + esc(c[0]) + '</div><div class="resp small" style="margin-top:4px">' + HU.resp(c[0]).html + '</div>'
+  h += '<div class="bs-s" lang="pl" style="margin-top:14px">' + esc(c[0]) + '</div>' + (S.set.resp ? '<div class="resp small" style="margin-top:4px">' + HU.resp(c[0]).html + '</div>' : '')
     + '<details style="margin-top:6px"><summary class="small muted">Mit jelent?</summary><p class="small">' + esc(c[1]) + '</p></details>'
     + '<div class="row wrap" style="margin-top:12px;gap:8px"><button class="btn sm alt aud" data-a="say" data-t="' + esc(c[0]) + '">' + I.play + 'Hallgasd meg előbb</button><button class="btn sm quiet aud" data-a="say" data-slow="1" data-t="' + esc(c[0]) + '">Lassan</button><button class="btn sm quiet" data-a="bsnext">Másik mondat</button></div></section>';
   /* v21: ahol van beszédfelismerő, egyetlen gomb: megnyomod, kimondod, kiértékeli */
@@ -4702,7 +4969,7 @@ ACT.bscheck = function () {
   var d = bsDiff(BS.cur[0], v), bad = d.ops.filter(function (o) { return o.q < 2; });
   var h = '<div class="bsres" lang="pl">' + d.ops.map(function (o) { return '<span class="bw ' + (o.q === 2 ? 'ok' : o.q === 1 ? 'mid' : 'bad') + '">' + esc(o.w) + (o.q < 2 && o.h ? '<small>' + esc(o.h) + '</small>' : '') + '</span>'; }).join(' ') + '</div>'
     + '<div class="row" style="margin-top:10px"><div class="bignum">' + d.pc + '%</div><p class="small grow" style="margin-left:12px">' + (d.pc >= 95 ? 'Tisztán érthető volt: a felismerő minden szót elkapott.' : d.pc >= 75 ? 'Jól érthető, de néhány szót másnak hallott. Nézd meg a pirosakat.' : 'Itt még sok szó félrecsúszott. Hallgasd meg lassan, és mondd utána szavanként.') + '</p></div>';
-  if (bad.length) h += '<div class="missed" style="margin-top:10px">' + bad.slice(0, 6).map(function (o) { return '<div><span class="pl" lang="pl" role="button" tabindex="0">' + esc(o.w) + '</span> <span class="resp">' + HU.resp(o.w).html + '</span>' + (o.h ? '<div class="small muted">A felismerő ezt hallotta: «' + esc(o.h) + '»' + (o.q === 1 ? ', vagyis csak az ékezetes hang csúszott el.' : '.') + '</div>' : '<div class="small muted">Ezt nem hallotta meg.</div>') + '</div>'; }).join('') + '</div>';
+  if (bad.length) h += '<div class="missed" style="margin-top:10px">' + bad.slice(0, 6).map(function (o) { return '<div><span class="pl" lang="pl" role="button" tabindex="0">' + esc(o.w) + '</span>' + (S.set.resp ? ' <span class="resp">' + HU.resp(o.w).html + '</span>' : '') + (o.h ? '<div class="small muted">A felismerő ezt hallotta: «' + esc(o.h) + '»' + (o.q === 1 ? ', vagyis csak az ékezetes hang csúszott el.' : '.') + '</div>' : '<div class="small muted">Ezt nem hallotta meg.</div>') + '</div>'; }).join('') + '</div>';
   if (d.extra.length && d.pc < 100) h += '<p class="tiny muted" style="margin-top:8px">Többletszavak a felismerésben: ' + esc(d.extra.slice(0, 8).join(', ')) + '</p>';
   h += '<div class="row" style="margin-top:12px;gap:8px"><button class="btn sm alt grow" data-a="bsagain">Újra</button><button class="btn sm grow" data-a="bsnext">Következő mondat</button></div>';
   out.innerHTML = h;
@@ -5866,7 +6133,7 @@ document.addEventListener('toggle', function (e) { if (e.target && e.target.id =
 /* az Út jegye: a mostani állomás, a leckék sínje */
 function stationTicket() {
   var nx = nextItem();
-  if (!nx) return '<a class="card" href="#olvaso"><h3>Az Út végére értél</h3><p class="small muted" style="margin-top:4px">Minden lecke kész. Innen az olvasmányok, a Szókártyák és a Zseb visz tovább.</p></a>';
+  if (!nx) return '<a class="card" href="#olvaso"><h3>Az Út végére értél</h3><p class="small muted" style="margin-top:4px">Minden lecke kész. Innen az olvasmányok, a Szókártyák és a Zsebszótár visz tovább.</p></a>';
   var sg = STAGES[nx.st], its = sg.items.map(itemById).filter(Boolean), dn = its.filter(isDone).length;
   var rail = its.map(function (it, i) { var c = it.id === nx.id ? 'c' : isDone(it) ? '' : 'o'; return (i ? '<i class="' + (isDone(it) || it.id === nx.id ? '' : 'o') + '"></i>' : '') + '<b class="' + c + '"></b>'; }).join('');
   return '<a class="ticket tk2" href="#ut"><span class="tk-main"><span class="tk-k">' + (S.xp ? 'Az Úton' : 'Itt kezdődik az Út') + ' · ' + (nx.st + 1) + '. állomás</span><span class="tk-t">' + sg.name + '</span><span class="tk-s">' + dn + ' / ' + its.length + ' lecke kész · ' + sg.tie + '</span><span class="rail" aria-hidden="true">' + rail + '</span></span>'
@@ -6319,7 +6586,7 @@ function goalChip(st, td, goal) {
 }
 function greet() { var h = new Date().getHours(); return h >= 18 || h < 4 ? ['Dobry wieczór!', 'Jó estét!'] : ['Dzień dobry!', 'Jó napot!']; }
 ROUTES.ma = function () {
-  var st = streak(), td = today(), w = wordOfDay(), cu = cultOfDay(), g = greet(), goal = S.goal || 30, did = td > 0;
+  var st = streak(), td = today(), g = greet(), goal = S.goal || 30, did = td > 0;
   var line = !S.xp ? 'Az első lecke öt perc. Kezdjük.' : st > 1 ? (did ? st + '. napja tanulsz egyhuzamban.' : st + ' napos a sorozatod, ma még nem tanultál.') : did ? 'Ma már tanultál. Szép munka.' : 'Ma még nem tanultál.';
   var h = '<div class="mtop">' + MARK + '<span class="mt-brand">Bratanki</span>' + goalChip(st, td, goal) + '<button class="iconbtn" data-a="go" data-h="beallitasok" aria-label="Beállítások">' + I.gear + '</button></div>'
     + '<div class="mgreet"><p class="hello"><span class="pl" lang="pl" role="button" tabindex="0">' + g[0] + '</span></p><p class="hello-hu">' + g[1] + ' ' + line + '</p></div><div class="stack">';
@@ -6330,11 +6597,12 @@ ROUTES.ma = function () {
     h += '<section class="card"><h3>Így működik</h3><div class="howto">'
       + '<div><span class="kind N">' + I.path + '</span><p><b>Út.</b> Tíz állomás a hangoktól a felsőfokig. Minden lecke azt mutatja meg, mit tud már a magyar fejed.</p></div>'
       + '<div><span class="kind S">' + I.lib + '</span><p><b>Könyvtár.</b> Minden más egy helyen, kereshetően: szókártyák, nyelvtan, hallás, olvasmányok, kánon, vizsga, játékok.</p></div>'
-      + '<div><span class="kind R">' + I.phones + '</span><p><b>Zseb.</b> Kézmentes gyakorlás fülhallgatóval és turistaszótár: kész mondatok étteremre, vonatra, szállásra, bajra.</p></div>'
-      + '</div><p class="small muted" style="margin-top:10px">Bármelyik piros lengyel szóra koppinthatsz: megmutatja a kiejtést, a jelentést és a ragozást.</p></section>';
+      + '<div><span class="kind R">' + I.diary + '</span><p><b>Zsebszótár.</b> ' + (typeof zsCount === 'function' ? zsCount() : 500) + ' szó és kész mondat útra, kereshetően: étterem, vonat, szállás, bolt, baj.</p></div>'
+      + '</div><p class="small muted" style="margin-top:10px">Bármelyik piros lengyel szóra koppinthatsz: meghallgathatod, és megmutatja a jelentést és a ragozást.</p></section>';
   }
   /* v21: a nap szava kártya kikerült a kezdőlapról */
-  if (cu) h += '<a class="card" href="#lecke-' + cu.id + '"><div class="eyebrow">Tudtad?</div><h3 style="margin:6px 0 4px">' + soft(cu.t) + '</h3><p class="small muted">' + soft(cu.s) + '</p></a>';
+  /* v21.1: a „Tudtad?” helyén a kánon aznapi tétele */
+  if (typeof knDayCard === 'function') h += knDayCard();
   view.innerHTML = h + '</div>';
 };
 
@@ -6769,7 +7037,8 @@ ACT.pkt = function (a) {
 ROUTES.jatek = function () { location.replace('#konyvtar'); };
 ROUTES.tanar = function () { location.replace('#zseb'); };
 
-/* ================= v18: Zseb – kézmentes gyakorlás, napló, helyzetkártyák =================
+/* ================= v21.1: Zsebszótár (régen: Zseb – kézmentes gyakorlás, napló, helyzetkártyák) =================
+   A fül már csak szótár: kereső + csomagok. A kézmentes lejátszó megmaradt, de csak a mai terv Hallás blokkja indítja („mondd utána”).
    Kézmentes: magyarul hallod a mondatot, a szünetben lengyelül mondod, utána a helyes lengyelt, és még egy szünet az utánmondásra.
    Minden hang előre felvett klip (a magyar a Piper hu_HU-anna hangja, kulcsa „huhu ” + a magyar szöveg), a szünet egy
    generált csendes WAV ugyanabban az <audio> elemben: így a lánc a háttérben is az elem „ended” eseményéről lép tovább, nem időzítőről.
@@ -6795,7 +7064,15 @@ I.peaks = svg('<path d="M3 19l6-10 4 6 2-3 6 7z"/>');
 I.waves = svg('<path d="M3 9c3-3 6 3 9 0s6-3 9 0M3 15c3-3 6 3 9 0s6-3 9 0"/>');
 I.ticket = svg('<path d="M4 8a2 2 0 002-2h12a2 2 0 002 2v8a2 2 0 00-2 2H6a2 2 0 00-2-2z"/><path d="M14 7v10"/>');
 I.hash = svg('<path d="M9 4L7 20M17 4l-2 16M4 9h17M3 15h17"/>');
-var HZI = { pod: 'chat', ism: 'smile', jedz: 'cup', skl: 'bag', jaz: 'train', dro: 'compass', szal: 'bed', zdr: 'cross', zna: 'chat', tab: 'flag', licz: 'hash', czas: 'clock', lot: 'plane', auto: 'car', zwi: 'landmark', pien: 'coin', nag: 'alert', tel: 'phone', pog: 'sun', gory: 'peaks', morze: 'waves', rozr: 'ticket' };
+I.users = svg('<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.6-3.4 3-5.2 6-5.2s5.4 1.8 6 5.2"/><circle cx="17" cy="9.5" r="2.4"/><path d="M16.5 14.4c2.4.2 4 1.7 4.5 4.6"/>');
+I.shirt = svg('<path d="M8.5 4L3.5 7l2 4 2.5-1.2V20h8V9.8L18.5 11l2-4-5-3a3.5 3.5 0 01-7 0z"/>');
+I.swatch = svg('<circle cx="12" cy="12" r="8.5"/><circle cx="8.5" cy="10" r="1.1"/><circle cx="12" cy="7.8" r="1.1"/><circle cx="15.5" cy="10" r="1.1"/><path d="M12 20.5c-1.6 0-2.2-1.2-1.6-2.4.6-1.3 2-1.3 3.2-.6"/>');
+I.heartz = svg('<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0112 7.6 4.3 4.3 0 0119.5 10c0 5.4-7.5 10-7.5 10z"/>');
+I.qmark = svg('<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.6a2.6 2.6 0 115 .9c-.7 1-2.3 1.4-2.4 3M12 16.8v.4"/>');
+I.bolt = svg('<path d="M13 3L5.5 13.5H11L10 21l8-11h-5.5z"/>');
+I.fork = svg('<path d="M7 3.5v6a2.5 2.5 0 005 0v-6M9.5 3.5V20.5M17 20.5V3.5c-2 1.5-3 4-3 7.5h3"/>');
+I.pin = svg('<path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0113 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>');
+var HZI = { pod: 'chat', ism: 'smile', jedz: 'cup', skl: 'bag', jaz: 'train', dro: 'compass', szal: 'bed', zdr: 'cross', zna: 'chat', tab: 'flag', licz: 'hash', czas: 'clock', lot: 'plane', auto: 'car', zwi: 'landmark', pien: 'coin', nag: 'alert', tel: 'phone', pog: 'sun', gory: 'peaks', morze: 'waves', rozr: 'ticket', kerd: 'qmark', czyn: 'bolt', rodz: 'users', jedz2: 'fork', ubr: 'shirt', kol: 'swatch', mias: 'pin', cial: 'heartz', zycz: 'smile' };
 function hzById(id) { for (var i = 0; i < HZ.length; i++) if (HZ[i].id === id) return HZ[i]; return null; }
 function zsG() { return S.set.g === 'f' ? 1 : 0; }
 function hzPl(p, g) { if (g == null) g = zsG(); return g && p[2] ? p[2] : p[0]; }
@@ -6871,12 +7148,10 @@ function kmPairsAll() {
 }
 /* a hangfelvételek listája (corpus.py hívja): [csoport, szöveg, hang] */
 function zsCorpus() {
-  /* csoportonként egymás után, hogy a pakkolás egy-egy csoportot egy pakkba fűzzön */
-  var pl = [], hu = [];
-  napAll().forEach(function (x) { pl.push(['z-nap', x[0], x[2] ? 'f' : 'm']); hu.push(['zh-nap', huKey(x[1]), 'h']); });
-  HZ.forEach(function (P) { P.p.forEach(function (p) { pl.push(['z-hz', p[0], P.w ? 'm' : 'f']); if (p[2]) pl.push(['z-hz', p[2], 'f']); hu.push(['zh-hz', huKey(p[1]), 'h']); }); });
-  kmPairsAll().forEach(function (p) { hu.push(['zh-l', huKey(p[2]), 'h']); });
-  return pl.concat(hu);
+  /* v21.1: a magyar felolvasás (huhu …) a „fordítsd le” kézmentes módhoz kellett; az megszűnt, így csak a lengyel megy a korpuszba */
+  var pl = [];
+  HZ.forEach(function (P) { P.p.forEach(function (p) { pl.push(['z-hz', p[0], P.w ? 'm' : 'f']); if (p[2]) pl.push(['z-hz', p[2], 'f']); }); });
+  return pl;
 }
 var KM_SRC = { tan: 'Tanult mondatok', hz: 'Turistaszótár' };
 function kmSet() {
@@ -7051,7 +7326,7 @@ function kmMedia() {
   var ms = navigator.mediaSession; if (!ms || !KM.on) return;
   try {
     var e = KM.q[KM.i];
-    if (window.MediaMetadata && e) ms.metadata = new MediaMetadata({ title: KM.mode === 'ford' ? e.x.hu : e.x.pl, artist: 'Bratanki · kézmentes', album: KM.name + ' · ' + (e.n + 1) + ' / ' + KM.n });
+    if (window.MediaMetadata && e) ms.metadata = new MediaMetadata({ title: KM.mode === 'ford' ? e.x.hu : e.x.pl, artist: 'Bratanki · hallás', album: KM.name + ' · ' + (e.n + 1) + ' / ' + KM.n });
     ms.playbackState = KM.run ? 'playing' : 'paused';
   } catch (x) {}
 }
@@ -7087,14 +7362,14 @@ function kmDraw(st) {
   set('km-sr', esc(ph[0] + ': ' + (KM.ph === 'hu' || !KM.shown ? e.x.hu : e.x.pl)));
 }
 ROUTES.kezm = function () {
-  var h = topBar('Kézmentes', KM.name || '', 'zseb') + '<div class="stack">';
+  var h = topBar('Hallás', 'Mondd utána: ' + (KM.name || ''), 'ma') + '<div class="stack">';
   if (KM.fin && KM.sum) {
     h += '<section class="card km-fin"><span class="km-fin-i">' + I.check + '</span><h3>Kész a kör</h3><p class="km-fin-s"><b>' + KM.sum.n + '</b> mondat, <b>' + KM.sum.min + '</b> perc, <b>+' + KM.sum.k + '</b> korty</p>'
       + (KM.sum.ckn ? '<p class="km-fin-s">Kimondva: <b>' + KM.sum.ckn + '</b> mondat, ebből <b>' + KM.sum.ckok + '</b> tisztán érthető</p>' : '')
-      + '<p class="small muted">A hallgatott idő beszámít a mai Hallás blokkba' + (KM.sum.ckn ? ', a kimondott mondatok a Beszéd blokkba' : '') + '.</p><div class="col" style="margin-top:14px"><button class="btn wide" data-a="kmagain">' + I.play + 'Még egy kör</button><a class="btn wide quiet" href="#zseb">Vissza a Zsebbe</a></div></section>';
+      + '<p class="small muted">A hallgatott idő beszámít a mai Hallás blokkba' + (KM.sum.ckn ? ', a kimondott mondatok a Beszéd blokkba' : '') + '.</p><div class="col" style="margin-top:14px"><button class="btn wide" data-a="kmagain">' + I.play + 'Még egy kör</button><a class="btn wide quiet" href="#ma">Vissza a mai tervhez</a></div></section>';
     view.innerHTML = h + '</div>'; return;
   }
-  if (!KM.on || !KM.q.length) { view.innerHTML = h + '<section class="card"><p>Nincs futó kör.</p><a class="btn wide" style="margin-top:12px" href="#zseb">Indítás a Zsebből</a></section></div>'; return; }
+  if (!KM.on || !KM.q.length) { view.innerHTML = h + '<section class="card"><p>Nincs futó kör.</p><a class="btn wide" style="margin-top:12px" href="#ma">Vissza a mai tervhez</a></section></div>'; return; }
   h += '<section class="card km-card" id="km-card" data-ph="">'
     + '<div class="km-top"><span class="km-n" id="km-n"></span><span class="km-track"><i id="km-bar"></i></span></div>'
     + '<div class="km-ph" id="km-ph" aria-hidden="true"></div>'
@@ -7105,16 +7380,16 @@ ROUTES.kezm = function () {
     + '<p class="sr-only" id="km-sr" aria-live="polite"></p>'
     + '<div class="km-ctl"><button class="iconbtn km-b" data-a="kmquit" aria-label="Befejezés">' + I.stop + '</button><button class="round km-tog" id="km-tog" data-a="kmtog" aria-label="Szünet">' + I.pause + '</button><button class="iconbtn km-b" data-a="kmskip" aria-label="Következő mondat">' + I.skip + '</button></div>'
     + '</section>'
-    + '<p class="tiny muted center">' + (KM.ck ? 'Figyelő mód: a szünetben meghallgatja, amit mondasz. Ehhez a képernyő ébren marad; ha zsebre tennéd, kapcsold ki a Zsebben.' : 'Fülhallgatóval a legjobb. A telefon gombjaival és a lezárt képernyőről is megállíthatod. Ha lezárt képernyőn leáll, kapcsold be a Zsebben: „A képernyő maradjon ébren”.') + '</p>';
+    + '<p class="tiny muted center">Fülhallgatóval a legjobb. A telefon gombjaival és a lezárt képernyőről is megállíthatod.</p>';
   view.innerHTML = h + '</div>';
   if (KM.pend) { KM.pend = false; kmGo(); } else kmDraw();
 };
 ACT.kmtog = function () { if (KM.run) kmPause(); else kmResume(); };
 ACT.kmskip = function () { kmSkip(); };
-ACT.kmquit = function () { kmEnd(); go('zseb'); };
+ACT.kmquit = function () { kmEnd(); go('ma'); };
 ACT.kmagain = function () { if (KM.cfg) kmLaunch(KM.cfg); };
 function kmLaunch(cfg) {
-  if (!audOn()) { toast('A kézmentes módhoz a beépített hang kell: kell hozzá net, és a Beállításokban ne legyen kikapcsolva.'); return; }
+  if (!audOn()) { toast('Ehhez a beépített hang kell: kell hozzá net, és a Beállításokban ne legyen kikapcsolva.'); return; }
   var items = kmItems(cfg.src, cfg.hz);
   if (items.length < 3) { toast(cfg.src === 'nap' ? 'Ehhez írj előbb egy napot a naplódba.' : cfg.src === 'tan' ? 'Ehhez végezz el előbb pár leckét. Addig a turistaszótárral is mehet.' : 'Ebben a csomagban most nincs elég hangos mondat.'); return; }
   /* iOS: a lejátszó elemet a koppintás alatt kell elindítani */
@@ -7141,28 +7416,56 @@ function zsNapCard() {
 function napCard() { return ''; }
 function hzRow(P) {
   var n = (S.rec.hz || {})[P.id] || 0;
-  return toolRow({ h: 'hz-' + P.id, i: I[HZI[P.id]] || I.chat, t: P.t, s: P.s + ' · ' + P.p.length + ' mondat', b: n ? I.check : '', k: 'helyzet ' + P.id });
+  return toolRow({ h: 'hz-' + P.id, i: I[HZI[P.id]] || I.chat, t: P.t, s: P.s + ' · ' + P.p.length + ' tétel', b: n ? I.check : '', k: 'helyzet ' + P.id });
+}
+/* v21.1: Zsebszótár – kereső és témák; a kézmentes gyakorlás kikerült innen */
+var ZSQ = '', ZS_IX = null;
+var ZS_GRP = [['Alapok', 'g', ['pod', 'kerd', 'czyn', 'licz', 'czas', 'kol']], ['Emberek között', 'y', ['ism', 'rodz', 'zna', 'zycz']], ['Úton', 'k', ['jaz', 'dro', 'mias', 'lot', 'auto', 'szal']],
+  ['Étel, bolt, pénz', 'g', ['jedz', 'jedz2', 'skl', 'ubr', 'pien']], ['Program', 'y', ['zwi', 'rozr', 'gory', 'morze', 'pog', 'tab', 'tel']], ['Ha baj van', 'r', ['zdr', 'cial', 'nag']]];
+function zsCount() { return HZ.reduce(function (n, P) { return n + P.p.length; }, 0); }
+function zsIndex() {
+  if (ZS_IX) return ZS_IX;
+  var g = zsG(), o = [];
+  HZ.forEach(function (P) { P.p.forEach(function (p) { var pl = hzPl(p, g); o.push({ pl: pl, hu: p[1], P: P, q: szFold(plain(pl).toLowerCase()) + ' | ' + szFold(plain(p[1]).toLowerCase()) }); }); });
+  return (ZS_IX = { g: g, o: o });
+}
+function zsRowHtml(pl, hu, sub, id) {
+  return '<div class="hz-r"><div class="grow"><p class="hz-pl" lang="pl">' + esc(pl) + '</p><p class="hz-hu">' + esc(hu) + (sub ? ' <span class="zs-in">· ' + esc(sub) + '</span>' : '') + '</p><div class="hz-sc" id="' + id + '"></div></div>'
+    + sayCkIcon(pl, id) + '<button class="round sm aud" data-a="say" data-t="' + esc(pl) + '" aria-label="Hallgasd">' + I.play + '</button></div>';
+}
+function zsResults() {
+  var raw = ZSQ.trim(), q = szFold(raw.toLowerCase());
+  if (!raw) return '';
+  if (q.length < 2) return '<p class="small muted" style="margin:10px 2px 0">Írj be legalább két betűt.</p>';
+  if (ZS_IX && ZS_IX.g !== zsG()) ZS_IX = null;
+  var all = zsIndex().o, seen = {}, hit = [];
+  /* előbb ami a szó elején egyezik, utána ami bárhol */
+  [function (x) { return (' ' + x.q.replace(/ \| /, ' ')).indexOf(' ' + q) >= 0; }, function (x) { return x.q.indexOf(q) >= 0; }].forEach(function (f) {
+    all.forEach(function (x) { if (!seen[x.pl] && f(x)) { seen[x.pl] = 1; hit.push(x); } });
+  });
+  if (!hit.length) return '<p class="small muted" style="margin:10px 2px 0">Erre nincs találat a zsebszótárban. A teljes szótár a Könyvtárban van: <a href="#szotar">Szókártyák</a>.</p>';
+  return '<section class="card hz-l zs-hits">' + hit.slice(0, 30).map(function (x, i) { return zsRowHtml(x.pl, x.hu, x.P.t, 'zsr-' + i); }).join('') + '</section>'
+    + (hit.length > 30 ? '<p class="tiny muted center">Még ' + (hit.length - 30) + ' találat: pontosíts.</p>' : '');
+}
+function zsFilter() {
+  var r = el('zs-res'), g = el('zs-grp'); if (r) r.innerHTML = zsResults();
+  if (g) g.hidden = !!ZSQ.trim();
 }
 ROUTES.zseb = function () {
-  var c = kmSet(), on = audOn(), items = on ? kmItems(c.src, c.hz) : [], n = Math.min(c.n, items.length);
-  var h = topBar('Zseb', 'Lengyel, ami veled jön') + '<div class="stack">';
-  h += '<section class="card km-hero"><div class="km-hh"><span class="km-ic">' + I.phones + '</span><div><h3>Kézmentes gyakorlás</h3><p class="small muted">Séta, edzés vagy vezetés közben, fülhallgatóval. Magyarul hallod a mondatot, a szünetben lengyelül mondod, utána meghallod a helyeset, és elismétled.</p></div></div>';
-  h += '<div class="field"><span class="lab">Miből?</span><div class="seg">' + ['tan', 'hz'].map(function (k) { return '<button data-a="kmset" data-k="src" data-v="' + k + '" aria-pressed="' + (c.src === k) + '">' + KM_SRC[k] + '</button>'; }).join('') + '</div></div>';
-  if (c.src === 'hz') h += '<div class="chips km-hz">' + [['*', 'Mind']].concat(HZ.map(function (P) { return [P.id, P.t]; })).map(function (x) { return '<button class="chip" data-a="kmset" data-k="hz" data-v="' + x[0] + '" aria-pressed="' + (c.hz === x[0]) + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>';
-  h += '<div class="field"><span class="lab">Hogyan?</span><div class="seg"><button data-a="kmset" data-k="mode" data-v="ford" aria-pressed="' + (c.mode === 'ford') + '">Fordítsd le</button><button data-a="kmset" data-k="mode" data-v="utan" aria-pressed="' + (c.mode === 'utan') + '">Mondd utána</button></div>'
-    + '<span class="tiny muted">' + (c.mode === 'ford' ? 'Magyar mondat, szünet a lengyel válaszra, a helyes lengyel kétszer.' : 'Csak lengyelül: normál tempóban, aztán lassan, mindkettő után szünet az utánmondásra.') + '</span></div>';
-  h += '<div class="field"><span class="lab">Mennyit?</span><div class="seg">' + [10, 20, 40].map(function (k) { return '<button data-a="kmset" data-k="n" data-v="' + k + '" aria-pressed="' + (c.n === k) + '">' + k + ' mondat</button>'; }).join('') + '</div></div>';
-  var why = !on ? 'A kézmentes mód a beépített hangot használja, és ez most nem érhető el: kell hozzá net, és a Beállításokban ne legyen kikapcsolva a hang.'
-    : items.length < 3 ? (c.src === 'nap' ? 'A naplódban még nincs elég mondat. Írj egy napot, és már mehet.' : c.src === 'tan' ? 'Még nincs elég megtanult mondat: végezz el pár leckét, vagy válaszd a turistaszótárat.' : 'Ebben a csomagban most nincs elég hangos mondat.')
-    : n + ' mondat ' + items.length + ' közül, kb. ' + kmMin(n, c.mode) + ' perc. Minden mondat kétszer jön elő.';
-  h += '<button class="btn wide" data-a="kmgo"' + (!on || items.length < 3 ? ' disabled' : '') + '>' + I.play + 'Indítás</button><p class="tiny muted km-why">' + why + '</p>';
-  if (AU.dict) h += '<label class="km-w"><input type="checkbox" data-a="kmset" data-k="ck"' + (S.set.kmck ? ' checked' : '') + '> Hallgassa meg, amit mondok <span class="tiny muted">(bekapcsolt képernyővel: a szünetben szavanként megmutatja, mit értett belőle)</span></label>';
-  h += '<label class="km-w"><input type="checkbox" data-a="kmset" data-k="w"' + (S.set.kmw ? ' checked' : '') + '> A képernyő maradjon ébren <span class="tiny muted">(ha lezárt képernyőn leállna a lejátszás)</span></label>';
-  if (KM.on && !KM.fin) h += '<a class="btn wide alt" style="margin-top:10px" href="#kezm">Vissza a futó körhöz</a>';
-  h += '</section>';
-  h += toolGroup('Turistaszótár', 'g', HZ.map(hzRow)) + '<p class="tiny muted" style="margin:-4px 4px 0">' + HZ.reduce(function (n, P) { return n + P.p.length; }, 0) + ' mondat és szó ' + HZ.length + ' helyzetre. Minden csomag meghallgatható, kikérdezhető, és kézmentesen is megy.</p>';
-  h += '<p class="tiny muted center" style="margin-top:6px">A hang gépi (Piper), a mondatokat anyanyelvi lektor még nem nézte át.</p>';
+  var n = zsCount();
+  var h = topBar('Zsebszótár', n + ' szó és mondat útra, kereshetően') + '<div class="stack">';
+  h += '<label class="tsearch">' + I.search + '<input id="zs-q" type="search" placeholder="Keresés magyarul vagy lengyelül" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Keresés a zsebszótárban" value="' + esc(ZSQ) + '"></label>';
+  h += '<div id="zs-res">' + zsResults() + '</div><div id="zs-grp"' + (ZSQ.trim() ? ' hidden' : '') + '>';
+  var used = {};
+  ZS_GRP.forEach(function (G) {
+    var rows = G[2].map(function (id) { var P = hzById(id); if (P) used[id] = 1; return P ? hzRow(P) : ''; }).filter(Boolean);
+    if (rows.length) h += toolGroup(G[0], G[1], rows);
+  });
+  var rest = HZ.filter(function (P) { return !used[P.id]; });
+  if (rest.length) h += toolGroup('Egyéb', 'g', rest.map(hzRow));
+  h += '</div><p class="tiny muted center" style="margin-top:6px">Minden sor meghallgatható, a csomagok kikérdezhetők. A hang gépi (Piper), a mondatokat anyanyelvi lektor még nem nézte át.</p>';
   view.innerHTML = h + '</div>';
+  var q = el('zs-q'); if (q) q.addEventListener('input', function () { ZSQ = q.value; zsFilter(); });
 };
 
 /* ---------- helyzetkártya-csomag ---------- */
@@ -7172,7 +7475,7 @@ PARAM.hz = function (id) {
   var g = zsG();
   var h = topBar(P.t, P.s, 'zseb') + '<div class="stack">';
   if (P.m) h += '<section class="card hz-note"><p class="small">' + soft(esc(P.m)) + '</p></section>';
-  h += '<div class="row wrap hz-tools"><button class="btn sm" data-a="kmhz" data-i="' + P.id + '">' + I.phones + 'Kézmentesen</button><button class="btn sm alt" data-a="hzquiz" data-i="' + P.id + '">Kvíz</button><button class="btn sm quiet" data-a="hzhide" aria-pressed="' + HZV.hide + '">Lengyel elrejtése</button></div>';
+  h += '<div class="row wrap hz-tools"><button class="btn sm" data-a="hzquiz" data-i="' + P.id + '">Kvíz</button><button class="btn sm quiet" data-a="hzhide" aria-pressed="' + HZV.hide + '">Lengyel elrejtése</button></div>';
   h += '<section class="card hz-l' + (HZV.hide ? ' hide' : '') + '" id="hz-l">' + P.p.map(function (p, i) {
     var pl = hzPl(p, g), alt = p[2] ? (g ? p[0] : p[2]) : '';
     return '<div class="hz-r" data-a="hzr" data-i="' + i + '"><div class="grow"><p class="hz-pl" lang="pl">' + esc(pl) + '</p><p class="hz-hu">' + esc(p[1]) + '</p>'
@@ -7920,7 +8223,7 @@ function merge(Rm) {
   var k;
   /* Ha a másik eszközön tiszta lapot kértél, és itt azóta nem tanultál, a tiszta lap győz. */
   if ((Rm.rz || 0) > (S.rz || 0) && (S.t || 0) < Rm.rz) {
-    var keep = S.set; S = Object.assign(defaults(), Rm); S.set = Object.assign(defaults().set, Rm.set || keep); return;
+    var keep = S.set; S = Object.assign(defaults(), Rm); S.set = Object.assign(defaults().set, Rm.set || keep); setFix(Rm.set || keep); return;
   }
   ['srs', 'done', 'days', 'seen', 'rec', 'bad', 'kn', 'exam', 'ownx', 'oe', 'story', 'storyc', 'tp', 'vh', 'ut', 'vzs', 'nap', 'hist'].forEach(function (f) { if (!S[f] || typeof S[f] !== 'object' || Array.isArray(S[f])) S[f] = {}; });
   S.own = S.own || [];
@@ -7976,7 +8279,7 @@ function merge(Rm) {
   if ((Rm.rz || 0) > (S.rz || 0)) S.rz = Rm.rz;
   if (typeof ownSync === 'function') ownSync();
   if ((Rm.t || 0) > (S.t || 0)) {
-    S.set = Object.assign(S.set, Rm.set || {}); S.goal = Rm.goal || S.goal; S.miss = Rm.miss || S.miss; S.lvl = Rm.lvl || S.lvl;
+    S.set = Object.assign(S.set, Rm.set || {}); setFix(Rm.set || { r211: 1 }); S.goal = Rm.goal || S.goal; S.miss = Rm.miss || S.miss; S.lvl = Rm.lvl || S.lvl;
   }
 }
 /* saját szövegek: azonosító szerint egyesítve, a törölteket (S.txdel) nem hozza vissza */
@@ -8487,14 +8790,14 @@ STAGES = [
 ];
 
 SOUNDS = [
-  ['a', 'rövid á', '«mama» = „mámá". Soha nem a magyar a.'],
+  ['a', 'rövid á', '«mama». Soha nem a magyar a.'],
   ['ą', 'on, om, ą', '«są», «ząb». Francia „on"; zárhang előtt szétesik.'],
   ['c', 'c', '«co» (mi?)'],
-  ['ć, ci', 'lágy cs', '«być», «ciocia». A magyar ty, sziszegve.'],
+  ['ć, ci', 'ty és cs között', '«być», «ciocia»'],
   ['ch, h', 'erős h', '«chleb». Mint a „technika" h-ja, a német „ach".'],
   ['cz', 'cs', '«czas». Keményebb a magyarnál.'],
   ['dz', 'dz', '«dzwon» (harang)'],
-  ['dź, dzi', 'lágy dzs', '«dzień». A magyar gy, surrogva.'],
+  ['dź, dzi', 'gy és dzs között', '«dzień», «dziękuję»'],
   ['dż', 'dzs', '«dżem»'],
   ['e', 'nyílt e', '«ten» (ez)'],
   ['ę', 'en, em, ę, e', '«ręka», «się». Francia „in"; szó végén sima e.'],
@@ -8503,23 +8806,23 @@ SOUNDS = [
   ['ń, ni', 'ny', '«koń», «nie»'],
   ['o', 'rövid o', '«to» (ez, az)'],
   ['ó', 'u', '«góra». Ugyanaz a hang, mint az «u».'],
-  ['rz', 'zs', '«rzeka». Zöngétlen hang után s: «przy» = „psy".'],
-  ['s', 'sz', '«sok» = „szok"'],
-  ['ś, si', 'lágy s', '«środa», «siedem». Német „ich".'],
-  ['sz', 's', '«szkoła» = „skowá"'],
+  ['rz', 'zs', '«rzeka». Zöngétlen hang után s: «przy».'],
+  ['s', 'sz', '«sok», «sala»'],
+  ['ś, si', 's, mosolyra húzott szájjal', '«środa», «siedem». Közel a német „ich" hangjához.'],
+  ['sz', 's', '«szkoła», «szal»'],
   ['u', 'u', '«but» (cipő)'],
-  ['w', 'v', '«woda». Szó végén és zöngétlen mellett f: «Kraków» = „krákuf".'],
+  ['w', 'v', '«woda». Szó végén és zöngétlen hang mellett f: «Kraków».'],
   ['y', 'hátrahúzott i', '«syn». Angol „roses" második magánhangzója.'],
   ['z', 'z', '«zupa»'],
-  ['ź, zi', 'lágy zs', '«źle», «zima»'],
+  ['ź, zi', 'zs, mosolyra húzott szájjal', '«źle», «zima»'],
   ['ż', 'zs', '«żona»']
 ];
 MINP = [
   [['kasa', 'pénztár'], ['kasza', 'kása'], 's = sz, sz = s'],
-  [['kasza', 'kása'], ['Kasia', 'Kati'], 'kemény sz ↔ lágy si'],
+  [['kasza', 'kása'], ['Kasia', 'Kati'], 'sz ↔ si'],
   [['proszę', 'kérem'], ['prosię', 'malac'], ''],
   [['wieś', 'falu'], ['wiesz', 'tudod'], ''],
-  [['bić', 'ütni'], ['bicz', 'ostor'], 'lágy ć ↔ kemény cz'],
+  [['bić', 'ütni'], ['bicz', 'ostor'], 'ć ↔ cz'],
   [['leci', 'repül'], ['leczy', 'gyógyít'], ''],
   [['być', 'lenni'], ['bić', 'ütni'], 'y ↔ i'],
   [['był', 'volt'], ['bił', 'ütött'], 'y ↔ i'],
@@ -8650,58 +8953,58 @@ PROV = [
 /* ============ 1. BEM TÉR ============ */
 L({ id: 'k1', k: 'K', t: 'A betűcsapda', s: 'Ami magyarul sz, az lengyelül s',
   c: [
-    ['Fordított világ', 'A lengyel helyesírás következetes, mint a magyar: ha ismered a betűk értékét, bármit ki tudsz olvasni. Csak pár betű fordítva van bekötve.',
-      { tb: [['Lengyel', 'Magyar hang', 'Példa'], ['«s»', 'sz', '«sok» (gyümölcslé) = „szok"'], ['«sz»', 's', '«szkoła» (iskola) = „skowá"'], ['«c»', 'c', '«co» (mi?)'], ['«cz»', 'cs', '«czas» (idő) = „csász"'], ['«ż», «rz»', 'zs', '«żaba» (béka), «rzeka» (folyó)'], ['«ch», «h»', 'erős h', '«chleb» (kenyér) = „hlep"'], ['«w»', 'v', '«woda» (víz) = „vodá"'], ['«ł»', 'angol w', '«ładny» (csinos) = „wádny"'], ['«ó»', 'u', '«góra» (hegy) = „gurá"'], ['«ń», «ni»', 'ny', '«koń» (ló) = „kony"']] },
-      { mf: 'A magyar szem az «s» betűt s-nek, az «sz»-t sz-nek akarja olvasni. Fordítsd meg egyszer s mindenkorra: «Warszawa» = „vársává", «Sopot» = „szopot".' }],
+    ['Fordított világ', 'A lengyel helyesírás következetes, mint a magyar: ha ismered a betűk értékét, bármit ki tudsz olvasni. Csak pár betű fordítva van bekötve. Koppints a piros szavakra, és hallgasd meg őket.',
+      { tb: [['Lengyel betű', 'Magyar hang', 'Hallgasd meg'], ['«s»', 'sz', '«sok» (gyümölcslé)'], ['«sz»', 's', '«szkoła» (iskola)'], ['«c»', 'c', '«co» (mi?)'], ['«cz»', 'cs', '«czas» (idő)'], ['«ż», «rz»', 'zs', '«żaba» (béka), «rzeka» (folyó)'], ['«ch», «h»', 'erős h', '«chleb» (kenyér)'], ['«w»', 'v', '«woda» (víz)'], ['«ł»', 'angol w', '«ładny» (szép)']] },
+      { mf: 'A magyar szem az «s» betűt s-nek, az «sz»-t sz-nek akarja olvasni. Fordítsd meg egyszer s mindenkorra: a «Warszawa» közepén magyar s hangot mondasz, a «Sopot» elején sz-t.' }],
     ['Magánhangzók: mind rövid', 'A lengyelben nincs hosszú–rövid különbség. Minden magánhangzó rövid, és hangsúlytalanul sem mosódik el.',
-      { tb: [['Betű', 'Hogyan', 'Példa'], ['«a»', 'rövid á, soha nem magyar a', '«mama» = „mámá"'], ['«e»', 'nyílt e', '«ten» (ez)'], ['«o»', 'rövid, nyílt o', '«to» (ez, az)'], ['«u», «ó»', 'u', '«but» (cipő), «ból» (fájdalom)'], ['«i»', 'i', '«i» (és)'], ['«y»', 'hátrahúzott i', '«syn» (fia valakinek)']] },
+      { tb: [['Betű', 'Hogyan', 'Hallgasd meg'], ['«a»', 'rövid á, soha nem magyar a', '«mama»'], ['«e»', 'nyílt e', '«ten» (ez)'], ['«o»', 'rövid, nyílt o', '«to» (ez, az)'], ['«u», «ó»', 'u', '«but» (cipő), «ból» (fájdalom)'], ['«i»', 'i', '«i» (és)'], ['«y»', 'hátrahúzott i', '«syn» (fia valakinek)']] },
       { mk: ['Angol mankó', 'Az «y» az a hang, amit az angol „roses" vagy „wanted" második szótagjában ejtesz. A «ł» pedig tiszta angol w: «łatwy» (könnyű) úgy kezdődik, mint a „water".'] },
-      'Az «ą» és az «ę» orrhang; ezekkel és a lágy hangokkal külön lecke foglalkozik. Bármelyik piros betűs lengyel szóra koppintva megnézheted az átírást; abban a vastag piros szótag a hangsúlyos.']
+      'Az «ą», az «ę» és a vesszős betűk («ś», «ć», «ź», «ń») külön leckét kapnak. Bármelyik piros lengyel szóra koppintva meghallgathatod.']
   ],
   x: [
-    ['mc', 'Hogyan ejtjük: «szkoła» (iskola)?', ['skowá', 'szkolá', 'szkowá', 'skolá'], '«sz» = magyar s, «ł» = angol w.'],
-    ['mc', 'Hogyan ejtjük: «sok» (gyümölcslé)?', ['szok', 'sok', 'csok', 'cok'], 'A lengyel «s» mindig sz.'],
+    ['he', 'kasa', ['«kasa» – pénztár', '«kasza» – kása'], 'Az «s» magyar sz, az «sz» magyar s.'],
+    ['he', 'szal', ['«szal» – sál', '«sal» – termeké'], 'Az «sz» magyar s.'],
+    ['mc', 'Melyik szó elején mondasz magyar s hangot, mint a „só" elején?', ['«szkoła» (iskola)', '«sok» (gyümölcslé)', '«syn» (fia valakinek)', '«sala» (terem)'], 'Az «sz» a magyar s. Az «s» mindig sz.'],
     ['mc', 'Melyik lengyel betűkapcsolat hangzik úgy, mint a magyar cs?', ['«cz»', '«c»', '«ch»', '«sz»'], '«c» = c, «ch» = h, «sz» = s.'],
-    ['mc', 'Hogyan ejtjük: «żaba» (béka)?', ['zsábá', 'zábá', 'csábá', 'szábá'], '«ż» = zs.'],
-    ['mc', 'Az «rz» a «rzeka» (folyó) szóban:', ['egyetlen hang, zs', 'r és z külön', 'egyetlen hang, r', 'rzs'], 'Az «rz» és a «ż» ugyanaz a hang. Csak a helyesírás más.'],
-    ['mc', 'Hogyan ejtjük: «chleb» (kenyér)?', ['hlep', 'csleb', 'kleb', 'hleb'], '«ch» = erős h; a szó végi «b» zöngétlenedik, p lesz belőle.'],
-    ['mc', 'Az «ó» hangja a «góra» (hegy) szóban:', ['u', 'hosszú ó', 'o', 'ö'], 'Az «ó» helyesírási emlék: ugyanúgy u, mint az «u».'],
+    ['he', 'Czech', ['«Czech» – cseh', '«cech» – céh'], '«cz» = cs, «c» = c.'],
+    ['he', 'zebra', ['«zebra» – zebra', '«żebra» – bordák'], '«z» = z, «ż» = zs.'],
+    ['he', 'łata', ['«łata» – folt', '«wata» – vatta', '«lata» – évek'], 'A «ł» angol w, a «w» magyar v, az «l» sima l.'],
+    ['mc', 'Melyik betű hangzik úgy, mint az angol w?', ['«ł»', '«w»', '«l»', '«u»'], 'A lengyel «w» magyar v. Az angol w hangot a «ł» jelöli.'],
+    ['tf', 'Az «rz» a «rzeka» (folyó) szóban ugyanaz a hang, mint a «ż» a «żaba» (béka) szóban.', true, 'Mindkettő magyar zs. Csak a helyesírás más.'],
+    ['tf', 'A «góra» (hegy) és a «kura» (tyúk) szóban ugyanaz a magánhangzó szól.', true, 'Az «ó» helyesírási emlék: ugyanúgy u, mint az «u».'],
     ['pa', 'Lengyel betű és magyar hang', [['«s»', 'sz'], ['«sz»', 's'], ['«cz»', 'cs'], ['«ż»', 'zs'], ['«ł»', 'angol w'], ['«w»', 'v']]],
-    ['tf', 'A lengyel «a» ugyanúgy hangzik, mint a magyar a az „alma" szóban.', false, 'Nem: rövid á. A magyar a-t a lengyel fül o-nak hallja.'],
-    ['mc', 'Hogyan ejtjük: «woda» (víz)?', ['vodá', 'wodá, angol w-vel', 'ódá', 'fodá'], '«w» = v. Az angol w hangot a «ł» jelöli.']
+    ['tf', 'A lengyel «a» ugyanúgy hangzik, mint a magyar a az „alma" szóban.', false, 'Nem: rövid á. A magyar a-t a lengyel fül o-nak hallja.']
   ] });
 
-L({ id: 'k2', k: 'K', t: 'Három sziszegő sor', s: 'Malac vagy „kérem": egy hangon múlik',
+L({ id: 'k2', k: 'K', t: 'Ś, ć, ź, dź, ń', s: 'Malac vagy „kérem": egy hangon múlik',
   c: [
-    ['Magyarul kettő van, lengyelül három', 'A magyarban van sz–z–c és s–zs–cs. A lengyelben van egy harmadik, lágy sor is.',
-      { tb: [['', 'Sziszegő', 'Susogó', 'Lágy'], ['zöngétlen', '«s» = sz', '«sz» = s', '«ś», «si»'], ['zöngés', '«z» = z', '«ż», «rz» = zs', '«ź», «zi»'], ['zöngétlen', '«c» = c', '«cz» = cs', '«ć», «ci»'], ['zöngés', '«dz» = dz', '«dż» = dzs', '«dź», «dzi»']] },
-      'A susogó sor keményebb a magyarnál: a nyelv hegye kicsit hátrahajlik. A lágy sornál a nyelv háta simul a szájpadláshoz, mint a magyar ny, ty, gy ejtésekor.',
-      { mk: ['Német mankó', 'A «ś» nagyon közel áll a német „ich" hangjához, a «ź» ennek zöngés párja. A «ć» a magyar ty, de sziszegve; a «dź» a magyar gy, de surrogva.'] }],
-    ['Írás: ékezet vagy i', 'A lágy hangot mássalhangzó előtt és szó végén ékezet jelöli: «coś» (valami), «być» (lenni), «koń» (ló). Magánhangzó előtt egy «i» jelöli, amely ilyenkor nem hangzik külön: «siedem» (hét), «ciocia» (nagynéni), «dzień» (nap).',
-      'Ha az «i» után nincs magánhangzó, akkor egyszerre lágyít és hangzik: «siła» (erő), «nic» (semmi).',
-      { ex: [['kasa – kasza – Kasia', 'pénztár – kása – Kati: három szó, három sor'], ['proszę – prosię', 'kérem – malac'], ['wieś – wiesz', 'falu – tudod'], ['leci – leczy', 'repül – gyógyít']] },
+    ['Öt hang, amit a füleddel tanulsz meg', 'Ezekre nincs magyar betű, de mind közel van valamihez, amit ismersz. Ne elemezd őket: koppints a szavakra, hallgasd meg, és mondd utána.',
+      { tb: [['Betű', 'Indulj ebből', 'Hallgasd meg'], ['«ś», «si»', 'magyar s, mosolyra húzott szájjal', '«środa» (szerda), «siedem» (hét)'], ['«ć», «ci»', 'a magyar ty és cs között', '«być» (lenni), «ciocia» (nagynéni)'], ['«ź», «zi»', 'magyar zs, mosolyra húzott szájjal', '«źle» (rosszul), «zima» (tél)'], ['«dź», «dzi»', 'a magyar gy és dzs között', '«dzień» (nap), «dziękuję» (köszönöm)'], ['«ń», «ni»', 'magyar ny', '«koń» (ló), «nie» (nem)']] },
+      { mk: ['Német mankó', 'A «ś» nagyon közel áll a német „ich" hangjához.'] }],
+    ['Írás: vessző vagy i', 'Ugyanazt a hangot kétféleképp írják. Mássalhangzó előtt és szó végén vesszővel: «coś» (valami), «być» (lenni), «koń» (ló). Magánhangzó előtt «i»-vel, amelyet ilyenkor nem ejtesz külön: «siedem» (hét), «ciocia» (nagynéni), «dzień» (nap).',
+      { ex: [['kasa – kasza – Kasia', 'pénztár – kása – Kati: három különböző szó'], ['proszę – prosię', 'kérem – malac'], ['wieś – wiesz', 'falu – tudod'], ['leci – leczy', 'repül – gyógyít']] },
       { mf: 'A «kasza» ismerős: a magyar „kása" ebből a szláv szóból jön. A kasza viszont lengyelül «kosa».' }]
   ],
   x: [
-    ['mc', 'A «si» a «siedem» (hét) szóban:', ['egyetlen lágy hang, az i nem hangzik külön', 'sz és i', 'magyar s és i', 'sz és j'], 'si + magánhangzó = ś. Az i csak jelöli a lágyságot.'],
-    ['mc', 'Melyik NEM a lágy sorba tartozik?', ['«cz»', '«ś»', '«ć»', '«dź»'], 'A «cz» kemény susogó; a másik három lágy.'],
-    ['mc', 'Melyik a pénztár?', ['«kasa»', '«kasza»', '«Kasia»'], '«kasa» = pénztár, «kasza» = kása, «Kasia» = Kati.'],
-    ['mc', 'Melyikkel kérsz udvariasan?', ['«proszę»', '«prosię»'], 'A «prosię» malacot jelent. A különbség egyetlen hang.'],
-    ['mc', 'A «ć» hangjához legközelebbi magyar hang:', ['ty, sziszegve', 'c', 'kemény cs', 't'], ''],
-    ['mc', 'A «ś» hangjához a legjobb mankó:', ['a német „ich" hangja', 'a magyar sz', 'a magyar s', 'a magyar zs'], ''],
-    ['mc', 'Hogyan ejtjük: «dziękuję» (köszönöm)?', ['dźen-KU-je', 'DZI-en-ku-je', 'dzsen-KU-jen', 'DZSI-e-ku-je'], 'dzi + magánhangzó = egyetlen lágy hang; az ę a k előtt en, a szó végén sima e.'],
     ['he', 'kasza', ['«kasza» – kása', '«Kasia» – Kati', '«kasa» – pénztár'], ''],
+    ['he', 'Kasia', ['«Kasia» – Kati', '«kasza» – kása', '«kasa» – pénztár'], ''],
     ['he', 'prosię', ['«prosię» – malac', '«proszę» – kérem'], ''],
+    ['mc', 'Melyikkel kérsz udvariasan?', ['«proszę»', '«prosię»'], 'A «prosię» malacot jelent. A különbség egyetlen hang.'],
     ['he', 'wiesz', ['«wiesz» – tudod', '«wieś» – falu'], ''],
-    ['pa', 'Betű és hang', [['«s»', 'sz'], ['«sz»', 's'], ['«ś»', 'lágy s'], ['«c»', 'c'], ['«cz»', 'cs'], ['«ć»', 'lágy cs']]],
-    ['tf', 'A «ciocia» (nagynéni) szóban a két «ci» ugyanazt a lágy hangot jelöli.', true, 'Mindkét «ci» egy-egy lágy ć, utána o, illetve a következik.']
+    ['he', 'leci', ['«leci» – repül', '«leczy» – gyógyít'], ''],
+    ['he', 'bić', ['«bić» – ütni', '«bicz» – ostor'], ''],
+    ['he', 'noś', ['«noś» – hordd!', '«nos» – orr'], ''],
+    ['mc', 'Melyik a pénztár?', ['«kasa»', '«kasza»', '«Kasia»'], '«kasa» = pénztár, «kasza» = kása, «Kasia» = Kati.'],
+    ['mc', 'A «ń» a «koń» (ló) végén melyik magyar hang?', ['ny', 'n', 'nj', 'm'], ''],
+    ['pa', 'Betű és magyar hang', [['«s»', 'sz'], ['«sz»', 's'], ['«c»', 'c'], ['«cz»', 'cs'], ['«ń»', 'ny'], ['«ó»', 'u']]],
+    ['tf', 'A «siedem» (hét) szóban az «i»-t külön kiejted.', false, 'Magánhangzó előtt az «i» csak az írás része: a «siedem» két szótag.']
   ] });
 
 L({ id: 'k3', k: 'K', t: 'Hangsúly: az utolsó előtti', s: 'A magyar akcentus első számú árulója',
   c: [
     ['Nem az első', 'A magyar mindig az első szótagot nyomja meg. A lengyel mindig az utolsó előttit. Ennyi a szabály, de a reflex makacs: a magyar akcentust elsősorban erről ismerik fel.',
       { ex: [['dziękuję', 'köszönöm'], ['przepraszam', 'elnézést'], ['Warszawa', 'Varsó'], ['Budapeszt', 'Budapest'], ['Węgry', 'Magyarország']] },
-      'A lágyító «i» nem külön szótag: a «dziękuję» három szótag, a «nie» egy.'],
+      'Magánhangzó előtt az «i» nem külön szótag: a «dziękuję» három szótag, a «nie» egy.'],
     ['A kivételek', 'Kevés van, és mind logikus: a ragadványok nem számítanak bele a szótagszámba.',
       { tb: [['Típus', 'Példa', 'Hangsúly'], ['görög–latin -yka, -ika', '«matematyka», «muzyka»', 'hátulról a 3. szótag'], ['múlt idő -śmy, -ście', '«zrobiliśmy» (megcsináltuk)', 'hátulról a 3.'], ['feltételes «by»', '«zrobiłbym» (megcsinálnám)', 'hátulról a 3.'], ['néhány számnév', '«czterysta» (400), «siedemset» (700)', 'hátulról a 3.']] },
       'A hétköznapi beszédben sok lengyel már ezeket is szabályosan hangsúlyozza. Ha elfelejted a kivételt, nem dől össze a világ.']
@@ -8710,22 +9013,23 @@ L({ id: 'k3', k: 'K', t: 'Hangsúly: az utolsó előtti', s: 'A magyar akcentus 
 
 L({ id: 'k4', k: 'K', t: 'Orrhangok: ą és ę', s: 'Amit a magyar szavak megőriztek',
   c: [
-    ['Francia hang, lengyel szabály', 'Az «ą» alapja a francia „on", az «ę»-é a francia „in". De igazi orrhangként csak réshang előtt (és az «ą»-t a szó végén) ejtik. Zárhang előtt szétesnek magánhangzóra és orrmássalhangzóra:',
-      { tb: [['Helyzet', 'Ejtés', 'Példa'], ['p, b előtt', 'om, em', '«ząb» (fog) = „zomp", «zęby» = „zemby"'], ['t, d, c, cz előtt', 'on, en', '«kąt» (sarok) = „kont", «piątek»'], ['k, g előtt', 'on, en', '«ręka» (kéz) = „renká", «Węgry»'], ['ć, dź előtt', 'ony, eny', '«pięć» (öt) = „pjenyć"'], ['l, ł előtt', 'o, e', '«wziął» (elvette) = „vźow"'], ['szó végén', '«ę» = e, «ą» marad', '«się» = „śe", «są» (vannak)'], ['réshang előtt', 'orrhang', '«język» (nyelv), «mąż» (férj)']] }],
+    ['Két betű, egy egyszerű fogás', 'Az «ą» és az «ę» orrhang, mint a francia „on" és „in". A gyakorlatban elég ennyi: az «ą» nagyjából „on", az «ę» nagyjából „en". Hallgasd meg a példákat.',
+      { tb: [['Betű', 'Nagyjából', 'Hallgasd meg'], ['«ą»', 'on (p, b előtt om)', '«kąt» (sarok), «ząb» (fog), «są» (vannak)'], ['«ę»', 'en (p, b előtt em)', '«ręka» (kéz), «zęby» (fogak)'], ['«ę» a szó végén', 'sima e', '«się», «proszę» (kérem)']] },
+      'A részletek maguktól jönnek, ha sokat hallod. Most az a fontos, hogy a «kot» (macska) és a «kąt» (sarok) két külön szó.'],
     ['A magyar a kövület', { mf: 'A magyar nyelv ezer éve kölcsönvett egy csomó szláv szót, amikor az orrhangok még minden szláv nyelvben megvoltak. A magyar „magánhangzó + n/m" formában megőrizte őket; a szláv nyelvek közül ma már csak a lengyel. Ezért ahol a magyar jövevényszóban -om-, -on-, -en-, -án- van, ott a lengyelben «ą» vagy «ę» áll.' },
       { tb: [['Magyar', 'Lengyel', 'Jelentése'], ['galamb', '«gołąb»', 'galamb'], ['péntek', '«piątek»', 'péntek'], ['szent', '«święty»', 'szent'], ['szomszéd', '«sąsiad»', 'szomszéd'], ['rend', '«rząd»', 'sor; kormány'], ['munka', '«męka»', 'kín, gyötrelem'], ['bolond', '«błąd»', 'hiba, tévedés'], ['korong', '«krąg»', 'kör'], ['tompa', '«tępy»', 'tompa'], ['pisztráng', '«pstrąg»', 'pisztráng']] },
       'A «Węgry» is ilyen: „vengry". Ugyanaz az „ungar-" tő, mint a Hungary és az Ungarn szóban.']
   ],
   x: [
-    ['mc', 'Hogyan ejtjük: «ząb» (fog)?', ['zomp', 'ząb, orrhanggal', 'zab', 'zomb'], 'b előtt az «ą» = om; a szó végi b zöngétlenedik.'],
-    ['mc', 'Hogyan ejtjük: «ręka» (kéz)?', ['REN-ká', 'RĘ-ká, orrhanggal', 'RE-ká', 'REM-ká'], 'k előtt az «ę» = en.'],
-    ['mc', 'Hogyan ejtjük: «się»?', ['śe', 'śen', 'śę, orrhanggal', 'szje'], 'A szó végi «ę» a mai beszédben sima e.'],
-    ['mc', 'Melyik magyar szó rokona a «piątek»?', ['péntek', 'pont', 'piac', 'pinty'], 'ę/ą ↔ en: a magyar megőrizte a régi orrhangot.'],
+    ['he', 'kąt', ['«kąt» – sarok', '«kot» – macska'], ''],
+    ['he', 'część', ['«część» – rész', '«cześć» – szia'], ''],
+    ['he', 'mąka', ['«mąka» – liszt', '«męka» – kín'], ''],
+    ['mc', 'Melyik magyar szó rokona a «piątek»?', ['péntek', 'pont', 'piac', 'pinty'], 'ą ↔ én: a magyar megőrizte a régi orrhangot.'],
     ['mc', 'A «męka» a magyar „munka" lengyel rokona. Mit jelent?', ['kín, gyötrelem', 'munka', 'liszt', 'férfi'], 'A munka lengyelül «praca». A liszt «mąka»: egyetlen orrhang a különbség.'],
     ['mc', 'A «błąd» a magyar „bolond" rokona. Mit jelent?', ['hiba, tévedés', 'bolond', 'szőke', 'vak'], ''],
     ['pa', 'Magyar jövevényszó és lengyel rokona', [['galamb', '«gołąb»'], ['szent', '«święty»'], ['szomszéd', '«sąsiad»'], ['rend', '«rząd»'], ['tompa', '«tępy»']]],
-    ['mc', 'Hogyan ejtjük: «są» (vannak)?', ['szą, a végén orrhanggal', 'szon', 'szá', 'szom'], 'A szó végi «ą» megmarad orrhangnak.'],
-    ['mc', 'Hogyan ejtjük: «pięć» (öt)?', ['pjenyć', 'pjęć, orrhanggal', 'pjeć', 'pjenk'], 'ć előtt az «ę» = eny.']
+    ['tf', 'A «się» és a «proszę» végén az «ę»-t a beszédben sima e-nek ejtik.', true, 'A szó végi «ę» a mai beszédben nem orrhang.'],
+    ['mc', 'Mit jelent: «kąt»?', ['sarok', 'macska', 'kéz', 'fog'], 'A macska «kot».']
   ] });
 
 D({ id: 's1', t: 'Titkos szókincsed', s: '40 szó, amit már tudsz',
@@ -11323,15 +11627,15 @@ L({ id: 'n55', t: 'Kiejtés mesterfokon', s: 'Wódka = VUT-ká, zrobiliśmy: has
   ['Orrhangok a valóságban', 'Az «ę» a szó végén alig hallik: «idę» [I-de], «się» [śe]. Az «ą» a szó végén orrhangú marad: «są» [szą]. «ł» és «l» előtt az orrhang eltűnik: «wziął» [vźow], «wzięli» [VŹE-li]. Zárhang előtt az orrhang mássalhangzóvá bomlik: «ręka» [REN-ká], «zęby» [ZEM-by], «kąt» [kont].'],
   ['Dallam: a lengyel kérdés a végén emelkedik', 'A lengyel eldöntendő kérdés «czy» nélkül is lehet kérdés: ilyenkor a dallam a mondat végén emelkedik («Masz czas?»). A magyar kérdő dallam az utolsó előtti szótagon emelkedik és a végén esik: ha ezt viszed át, a lengyel fülnek furcsán hangzik.',
     { mf: 'A hangsúly után ez a magyar akcentus második árulója. Gyakorold hangosan: «Masz czas?», «Idziesz z nami?», «To prawda?»: a dallam a végén menjen fel.' }]],
-  x: [['mc', 'Hogyan ejtjük: «wódka»?', ['[VUT-ká]', '[VUD-ká]', '[VÓT-ká]', '[VÓD-ká]'], 'A «d» a zöngétlen «k» előtt [t].'],
-    ['mc', 'Hogyan ejtjük: «w parku»?', ['[f PÁR-ku]', '[v PÁR-ku]', '[u PÁR-ku]', '[vi PÁR-ku]'], 'A «w» zöngétlen hang előtt [f].'],
+  x: [['tf', 'A «wódka» szóban a «d»-t t-nek ejtik.', true, 'Zöngétlen «k» előtt a «d» is zöngétlen lesz.'],
+    ['tf', 'A «w parku» elöljárója v-nek hangzik.', false, 'Zöngétlen hang előtt a «w» f-nek hangzik.'],
     ['st', 'zrobiliśmy', 'Múlt idő, többes szám első személy: hátulról a harmadik szótag.'],
     ['st', 'matematyka', 'Az -yka szavak hátulról a harmadik szótagon.'],
-    ['st', 'uniwersytet', 'Kivétel: u-ni-WER-sy-tet.'],
+    ['st', 'uniwersytet', 'Kivétel: hátulról a harmadik szótag.'],
     ['st', 'zrobiłbym', 'Feltételes mód: hátulról a harmadik szótag.'],
-    ['mc', 'Hogyan ejtjük: «trzy»?', ['[tsy]', '[tzsy]', '[csi]', '[trzi]'], 'Zöngétlen hang után az «rz» zöngétlen.'],
-    ['mc', 'Hogyan ejtjük: «ręka»?', ['[REN-ká]', '[RE-ká]', '[RON-ká]', '[REM-ká]'], 'A «k» előtt az «ę» [en].'],
-    ['tf', 'A «się» végén az orrhang a beszédben alig hallik.', true, 'Kiejtve: [śe].']] });
+    ['tf', 'A «trzy» szóban az «rz» s-nek hangzik.', true, 'Zöngétlen hang után az «rz» zöngétlen.'],
+    ['mc', 'Melyik mondat végén megy fel a dallam?', ['«Masz czas?»', '«Mam czas.»', '«Nie mam czasu.»'], 'Az eldöntendő kérdés dallama a mondat végén emelkedik.'],
+    ['tf', 'A «się» végén az orrhang a beszédben alig hallik.', true, 'A szó végi «ę» sima e.']] });
 
 L({ id: 'n56', t: 'Szóképzés: melléknév és ige', s: 'Zöld → zöldül = zielony → zielenieć; kutya → nagy dög kutya = pies → psisko',
   c: [['Melléknévképzők', { tb: [['Képző', 'Jelentés', 'Példa'], ['«-owy»', 'valamihez tartozó', '«bank → bankowy», «sport → sportowy»'], ['«-ny»', 'valamihez tartozó', '«szkoła → szkolny», «noc → nocny»'], ['«-ski», «-cki»', 'helyhez, néphez tartozó', '«miasto → miejski», «Kraków → krakowski»'], ['«-any», «-ny»', 'anyag', '«drewno → drewniany», «szkło → szklany», «skóra → skórzany»'], ['«-liwy»', 'hajlam', '«kłamać → kłamliwy», «gadać → gadatliwy», «troska → troskliwy»'], ['«-alny», «-ny»', 'lehetőség', '«jeść → jadalny», «czytać → czytelny», «pić → pitny»']] },
@@ -15874,12 +16178,12 @@ STAGE_INFO = {
 NYK = [
 { id: "abc", t: "Betűk, hangok, hangsúly", s: "Hogyan olvasd ki, amit látsz", rel: ["k1", "k2", "k3", "k4", "n55", "n39"], sec: [
   ["A nagy csere: s és sz", "A lengyel helyesírás egyetlen dologban fordítja meg a magyart: ami nálunk sz, az náluk «s», és ami nálunk s, az náluk «sz». Ha ezt az egyet megjegyzed, a lengyel szavak fele már helyesen szól.",
-    { tb: [["Betű", "Magyarul", "Példa"], ["«s»", "sz", "«sok» = szok (gyümölcslé)"], ["«sz»", "s", "«szkoła» = skova (iskola)"], ["«cz»", "cs", "«czas» = csasz (idő)"], ["«c»", "c", "«co» = co (mi?)"], ["«rz», «ż»", "zs", "«rzeka», «żona»"], ["«ch», «h»", "h (erős, mint az ach)", "«chleb», «herbata»"], ["«w»", "v", "«woda» = voda"], ["«ł»", "angol w (mint a magyar „au”)", "«ładny» = vádni"], ["«ó», «u»", "u (a kettő ugyanaz)", "«góra», «but»"], ["«y»", "hátrahúzott i, a magyar i és ü között", "«syn», «my»"], ["«ą», «ę»", "orrhangú o és e", "«są», «ręka»"], ["«j»", "j", "«ja» (én)"]] },
+    { tb: [["Betű", "Magyarul", "Példa"], ["«s»", "sz", "«sok» (gyümölcslé)"], ["«sz»", "s", "«szkoła» (iskola)"], ["«cz»", "cs", "«czas» (idő)"], ["«c»", "c", "«co» (mi?)"], ["«rz», «ż»", "zs", "«rzeka», «żona»"], ["«ch», «h»", "h (erős, mint az ach)", "«chleb», «herbata»"], ["«w»", "v", "«woda» (víz)"], ["«ł»", "angol w (mint a magyar „au”)", "«ładny» (szép)"], ["«ó», «u»", "u (a kettő ugyanaz)", "«góra», «but»"], ["«y»", "hátrahúzott i, a magyar i és ü között", "«syn», «my»"], ["«ą», «ę»", "orrhangú o és e", "«są», «ręka»"], ["«j»", "j", "«ja» (én)"]] },
     { mf: "A legtöbb betű pontosan úgy szól, ahogy magyarul. A csapda ott van, ahol a betű ismerős, de mást jelent: «s», «sz», «w», «ł», «y». Ezekre figyelj, a többi magától megy." }],
-  ["A lágy hangok: ś, ć, ź, dź, ń", "A lengyelben van egy külön, „lágy” sziszegő sor. Magyar füllel a ś valahol az sz és az s között van, a ć a ty és a cs között, a ź a zs és a gy között. A lágyságot kétféleképpen írják: magánhangzó előtt i-vel, máshol vesszővel.",
-    { tb: [["Hang", "Magánhangzó előtt", "Szó végén, mássalhangzó előtt", "Magyar közelítés"], ["ś", "«siostra», «Kasia»", "«ś», «coś»", "lágy s, mint a német ich"], ["ć", "«ciocia»", "«być», «ćma»", "ty, sziszegve"], ["ź", "«zima»", "«źle», «weź»", "lágy zs"], ["dź", "«dziecko», «dzień»", "«dźwięk»", "gy, surrogva"], ["ń", "«nie», «niebo»", "«koń», «dzień»", "ny"]] },
-    "Az i ilyenkor nem önálló hang, csak a lágyság jele: «Kasia» két szótag, Ká-sá, nem Ká-szi-á.",
-    { mf: "Három sor van, amit meg kell különböztetni: kemény (sz, cz, ż), lágy (ś, ć, ź) és sima (s, c, z). A „kasza” (kása), a „Kasia” (Kati) és a „kasa” (pénztár) három különböző szó. Ez az egyetlen hangtani dolog, amit a magyar fül nem hall meg magától: gyakorold a Kiejtés-laborban." }],
+  ["Ś, ć, ź, dź, ń", "Öt hang, amelyre nincs magyar betű. Magyar füllel a ś az s-hez áll közel (mosolyra húzott szájjal), a ć a ty és a cs között van, a dź a gy és a dzs között. Kétféleképpen írják őket: magánhangzó előtt i-vel, máshol vesszővel.",
+    { tb: [["Hang", "Magánhangzó előtt", "Szó végén, mássalhangzó előtt", "Magyar közelítés"], ["ś", "«siostra», «Kasia»", "«ś», «coś»", "s, mosolyra húzott szájjal; közel a német ich hangjához"], ["ć", "«ciocia»", "«być», «ćma»", "a ty és a cs között"], ["ź", "«zima»", "«źle», «weź»", "zs, mosolyra húzott szájjal"], ["dź", "«dziecko», «dzień»", "«dźwięk»", "a gy és a dzs között"], ["ń", "«nie», «niebo»", "«koń», «dzień»", "ny"]] },
+    "Az i ilyenkor nem önálló hang, csak az írás része: a «Kasia» két szótag.",
+    { mf: "A «kasza» (kása), a «Kasia» (Kati) és a «kasa» (pénztár) három különböző szó. Ezt a magyar fül nem hallja meg magától: hallgasd meg őket egymás után a Kiejtés-laborban." }],
   ["Zöngésség: amit írnak, és amit mondanak", "Mint a magyarban, a lengyel mássalhangzók is hasonulnak. Szó végén a zöngés hang zöngétlenné válik: «chleb» = chlep, «Kraków» = Krakuf, «róg» = ruk. Zöngétlen mássalhangzó után az «rz» és a «w» is zöngétlen: «przy» = psi, «twój» = tfuj.",
     { mf: "A magyar is így tesz („népdal” = népdal, de „vasgyár” = vazsgyár), csak nem írja. A lengyel sem írja: a szabályt a szájad úgyis tudja." }],
   ["A hangsúly: az utolsó előtti szótag", "A lengyel szavak hangsúlya szinte mindig az utolsó előtti szótagon van: «Po-LSKA», «War-SZA-wa», «Wę-GRY», «roz-ma-WIA-my». Ha a szó toldalékot kap, a hangsúly továbbvándorol: «WAR-sza-wa» soha, mindig «War-SZA-wa», és «War-sza-WIE».",
@@ -17050,6 +17354,74 @@ Rd({ id: 'w30', w: 1, wt: 'Ajánlólevél egy volt kollégádnak, aki lengyel c�
   g: [['z przyjemnością polecam …', 'örömmel ajánlom …'], ['współpracować z …', 'együtt dolgozni …-val/-vel'], ['dał się poznać jako …', '…-ként ismertük meg'], ['sumienny, samodzielny, rzetelny', 'lelkiismeretes, önálló, megbízható'], ['sprawdzić się', 'beválni, megállni a helyét'], ['jestem przekonany / przekonana, że …', 'meggyőződésem, hogy …'], ['pozostaję do dyspozycji', 'állok rendelkezésére']],
   n: ['Felépítés: megszólítás, kit ajánlasz és honnan ismered, milyen munkatárs volt (tulajdonságok példával), mit értékelsz benne, meggyőződés, elérhetőség, aláírás beosztással. A «jako» után alanyeset áll («jako pracownik sumienny»), a «być» után főnévnél eszközhatározó («był dobrym kolegą»).'],
   x: [['mc', 'Örömmel ajánlom…', ['«Z przyjemnością polecam…»', '«Z przyjemności polecam…»', '«Przyjemnie polecam…»'], '«z» + eszközhatározó eset.'], ['mc', 'Mit jelent: «sprawdzi się w Państwa firmie»?', ['megállja a helyét az Önök cégénél', 'ellenőrzi az Önök cégét', 'megkeresi az Önök cégét'], '']] });
+
+/* v21.1: Zsebszótár. A Turistaszótár 500 tételre bővítve: az új csomagok főleg szavak (étel, család, város, színek, ruha, test),
+   a legfontosabb igék kész mondatban és a jókívánságok. p: [lengyel, magyar, női alak (ha más)] */
+(function () {
+  function ext(id, add) {
+    var P = HZ.filter(function (x) { return x.id === id; })[0]; if (!P) return;
+    var seen = {}; P.p.forEach(function (p) { seen[p[0]] = 1; });
+    add.forEach(function (p) { if (!seen[p[0]]) { P.p.push(p); seen[p[0]] = 1; } });
+  }
+  function pack(after, P) { var i = HZ.map(function (x) { return x.id; }).indexOf(after); HZ.splice(i < 0 ? HZ.length : i + 1, 0, P); }
+
+  function drop(id, list) { var P = HZ.filter(function (x) { return x.id === id; })[0]; if (P) P.p = P.p.filter(function (p) { return list.indexOf(p[0]) < 0; }); }
+  /* ami két csomagban is szerepelt, vagy szinte ugyanazt mondta kétszer, abból egy marad */
+  drop('ism', ['Cześć!', 'Nie rozumiem.', 'Mówię trochę po polsku.', 'Jak to się mówi po polsku?', 'Jestem z Węgier.', 'Dzień dobry!']);
+  drop('dro', ['Jestem tu pierwszy raz.', 'Gdzie jest bankomat?', 'Czy to daleko stąd?', 'Przepraszam, gdzie jest rynek?']);
+  drop('licz', ['Ile to kosztuje?']);
+  drop('zdr', ['Pomocy!', 'Gdzie jest najbliższa apteka?']);
+  drop('jedz', ['Poproszę kartę.', 'Było pyszne.', 'Poproszę wodę niegazowaną.', 'Poproszę pierogi ruskie.']);
+  drop('szal', ['Jakie jest hasło do wi-fi?', 'Czy śniadanie jest w cenie?', 'Poproszę dodatkowy ręcznik.', 'Czy są wolne pokoje?', 'Mam rezerwację na moje nazwisko.']);
+  drop('zna', ['Ja stawiam.', 'Do zobaczenia jutro!']);
+  drop('zwi', ['Jak dojść do zamku?']);
+
+  (function () { var P = HZ.filter(function (x) { return x.id === 'pod'; })[0]; if (P) P.t = 'Az első szavak'; })();
+  pack('pod', { id: 'kerd', t: 'Kérdőszavak, kis szavak', s: 'ki, mi, hol, mikor, és a kötőszavak', p: [
+    ['kto?', 'ki?'], ['co?', 'mi?'], ['gdzie?', 'hol?'], ['dokąd?', 'hová?'], ['kiedy?', 'mikor?'], ['dlaczego?', 'miért?'], ['jak?', 'hogyan?'], ['ile?', 'mennyi?'], ['który?', 'melyik?'],
+    ['tutaj', 'itt'], ['tam', 'ott'], ['bardzo', 'nagyon'], ['trochę', 'egy kicsit'], ['może', 'talán'], ['zawsze', 'mindig'], ['nigdy', 'soha'], ['już', 'már'], ['jeszcze', 'még'], ['też', 'is'], ['albo', 'vagy'], ['ale', 'de'], ['bo', 'mert']] });
+
+  pack('kerd', { id: 'czyn', t: 'A legfontosabb igék', s: 'akarok, kell, van, keresem: kész mondatban', p: [
+    ['Chcę spać.', 'Aludni szeretnék.'], ['Muszę już iść.', 'Mennem kell.'], ['Czy mogę?', 'Szabad?'], ['Mam pytanie.', 'Van egy kérdésem.'], ['Nie mam czasu.', 'Nincs időm.'],
+    ['Szukam hotelu.', 'Szállodát keresek.'], ['Potrzebuję pomocy.', 'Segítségre van szükségem.'], ['Lubię Polskę.', 'Szeretem Lengyelországot.'], ['Idę do domu.', 'Hazamegyek.'], ['Jadę do Krakowa.', 'Krakkóba utazom.'],
+    ['Wiem.', 'Tudom.'], ['Rozumiem.', 'Értem.'], ['Czekam na ciebie.', 'Várlak.'], ['Jestem zmęczony.', 'Fáradt vagyok.', 'Jestem zmęczona.'], ['Jestem głodny.', 'Éhes vagyok.', 'Jestem głodna.'],
+    ['Chce mi się pić.', 'Szomjas vagyok.'], ['Jest mi zimno.', 'Fázom.'], ['Śpieszę się.', 'Sietek.'], ['Zaraz wracam.', 'Mindjárt jövök.'], ['Chodźmy!', 'Menjünk!'], ['Poczekaj!', 'Várj!'],
+    ['Nie szkodzi.', 'Nem baj.'], ['Wszystko w porządku.', 'Minden rendben.'], ['Zgadzam się.', 'Egyetértek.']] });
+
+  pack('ism', { id: 'rodz', t: 'Család, emberek', s: 'anya, apa, férj, feleség, gyerek, barát', p: [
+    ['mama, tata', 'anya, apa'], ['brat', 'fiútestvér'], ['siostra', 'lánytestvér'], ['syn', 'fia valakinek'], ['córka', 'lánya valakinek'], ['mąż', 'férj'], ['żona', 'feleség'], ['dziecko', 'gyerek'],
+    ['babcia, dziadek', 'nagymama, nagypapa'], ['przyjaciel', 'barát'], ['przyjaciółka', 'barátnő'], ['pan', 'úr'], ['pani', 'hölgy, asszony'], ['ludzie', 'emberek'],
+    ['To jest moja żona.', 'Ez a feleségem.'], ['To jest mój mąż.', 'Ez a férjem.'], ['Mam dwoje dzieci.', 'Két gyerekem van.']] });
+
+  pack('jedz', { id: 'jedz2', t: 'Ételek, italok', s: 'kenyér, sajt, leves, kávé, sör: szavanként', p: [
+    ['chleb', 'kenyér'], ['bułka', 'zsemle'], ['masło', 'vaj'], ['ser', 'sajt'], ['szynka', 'sonka'], ['jajko', 'tojás'], ['mleko', 'tej'], ['woda', 'víz'], ['kawa', 'kávé'], ['herbata', 'tea'], ['piwo', 'sör'], ['wino', 'bor'], ['sok', 'gyümölcslé'],
+    ['zupa', 'leves'], ['mięso', 'hús'], ['kurczak', 'csirke'], ['ryba', 'hal'], ['ziemniaki', 'krumpli'], ['ryż', 'rizs'], ['sałatka', 'saláta'], ['owoce', 'gyümölcs'], ['warzywa', 'zöldség'], ['jabłko', 'alma'],
+    ['cukier', 'cukor'], ['sól', 'só'], ['lody', 'fagylalt'], ['ciasto', 'sütemény'], ['śniadanie, obiad, kolacja', 'reggeli, ebéd, vacsora']] });
+
+  pack('skl', { id: 'ubr', t: 'Ruha, holmi', s: 'kabát, cipő, bőrönd, kulcs, szemüveg', p: [
+    ['kurtka', 'dzseki, kabát'], ['buty', 'cipő'], ['spodnie', 'nadrág'], ['koszula', 'ing'], ['sukienka', 'női ruha'], ['czapka', 'sapka'], ['plecak', 'hátizsák'], ['walizka', 'bőrönd'],
+    ['portfel', 'pénztárca'], ['klucze', 'kulcsok'], ['okulary', 'szemüveg'], ['parasol', 'esernyő'], ['ładowarka', 'töltő'], ['dokumenty', 'iratok']] });
+
+  pack('ubr', { id: 'kol', t: 'Színek, tulajdonságok', s: 'piros, kék, nagy, kicsi, olcsó, drága', p: [
+    ['biały', 'fehér'], ['czarny', 'fekete'], ['czerwony', 'piros'], ['niebieski', 'kék'], ['zielony', 'zöld'], ['żółty', 'sárga'],
+    ['duży', 'nagy'], ['mały', 'kicsi'], ['dobry', 'jó'], ['zły', 'rossz'], ['nowy', 'új'], ['stary', 'régi, öreg'], ['tani', 'olcsó'], ['drogi', 'drága'],
+    ['ciepły', 'meleg'], ['zimny', 'hideg'], ['ładny', 'szép'], ['szybki', 'gyors'], ['wolny', 'lassú; szabad'], ['łatwy', 'könnyű'], ['trudny', 'nehéz']] });
+
+  pack('dro', { id: 'mias', t: 'A városban', s: 'utca, tér, bolt, posta, kórház, megálló', p: [
+    ['ulica', 'utca'], ['plac', 'tér'], ['most', 'híd'], ['park', 'park'], ['sklep', 'bolt'], ['piekarnia', 'pékség'], ['poczta', 'posta'], ['bank', 'bank'], ['szpital', 'kórház'], ['hotel', 'szálloda'],
+    ['restauracja', 'étterem'], ['kawiarnia', 'kávézó'], ['lotnisko', 'repülőtér'], ['stacja metra', 'metróállomás'], ['przystanek tramwajowy', 'villamosmegálló'], ['centrum', 'belváros'], ['muzeum', 'múzeum']] });
+
+  pack('zdr', { id: 'cial', t: 'Test, egészség', s: 'fej, kéz, láb, torok, és ha valami fáj', p: [
+    ['głowa', 'fej'], ['ręka', 'kéz, kar'], ['noga', 'láb'], ['brzuch', 'has'], ['plecy', 'hát'], ['gardło', 'torok'], ['ząb', 'fog'], ['oko', 'szem'], ['ucho', 'fül'], ['serce', 'szív'],
+    ['lekarstwo', 'gyógyszer'], ['plaster', 'sebtapasz'], ['Kręci mi się w głowie.', 'Szédülök.'], ['Mam kaszel.', 'Köhögök.'], ['Mam katar.', 'Náthás vagyok.'], ['Skaleczyłem się.', 'Megvágtam magam.', 'Skaleczyłam się.']] });
+
+  pack('zna', { id: 'zycz', t: 'Jókívánságok, udvariasság', s: 'boldog születésnapot, sok sikert, sajnálom', p: [
+    ['Wszystkiego najlepszego!', 'Minden jót! Boldog születésnapot!'], ['Sto lat!', 'Isten éltessen!'], ['Wesołych Świąt!', 'Kellemes ünnepeket!'], ['Szczęśliwego Nowego Roku!', 'Boldog új évet!'],
+    ['Powodzenia!', 'Sok sikert!'], ['Gratulacje!', 'Gratulálok!'], ['Miłego dnia!', 'Szép napot!'], ['Nawzajem!', 'Viszont!'], ['Szczęśliwej podróży!', 'Jó utat!'], ['Bardzo mi przykro.', 'Nagyon sajnálom.'], ['Nic się nie stało.', 'Semmi baj.'], ['Z przyjemnością.', 'Örömmel.']] });
+
+  ext('czas', [['styczeń, luty, marzec', 'január, február, március'], ['kwiecień, maj, czerwiec', 'április, május, június'], ['lipiec, sierpień, wrzesień', 'július, augusztus, szeptember'], ['październik, listopad, grudzień', 'október, november, december'],
+    ['wiosna, lato', 'tavasz, nyár'], ['jesień, zima', 'ősz, tél'], ['w weekend', 'hétvégén'], ['codziennie', 'minden nap'], ['w tym roku', 'idén']]);
+})();
 
 var W5 = 'aaron|abeba|abner|adama|adamy|addis|adela|adele|adeli|adept|adieu|adler|admin|adolf|adres|adria|adzie|afera|afery|aferą|aferę|afisz|agata|agaty|agatą|agatę|agent|agora|agory|ahmed|aires|akces|akcie|akcja|akcje|akcji|akcją|akcję|akord|akrów|aktem|aktor|aktyw|aktów|akwen|alamo|alana|alarm|albin|album|alego|aleja|aleje|aleją|aleję|aleks|alert|alfie|alias|alibi|alina|aliny|allah|allan|allen|aloes|alter|amant|ambon|ameba|ameby|amiga|amigi|amigo|amigę|amina|amino|aminy|amman|amoku|amonu|amora|amosa|andym|andów|aneks|aneta|anety|angaż|angel|angle|angol|anima|anime|anioł|anita|anity|anitą|anitę|annie|anoda|antek|anten|antka|anton|antoś|antyk|aorty|apele|apeli|apelu|aport|apple|aptek|araba|araby|arbuz|arden|areał|arena|areny|areną|arenę|aresa|argos|argus|ariel|arimr|arkad|armat|armia|armie|armii|armią|armię|arona|arrow|artem|artur|aruba|ascii|asean|aster|astma|astmy|astmą|astmę|astra|astro|astry|asyst|asyżu|ataki|ataku|atena|ateny|atlas|atoli|atomu|atomy|atuty|aucie|audio|audyt|autem|autko|autor|awacs|awans|awers|awiwu|awizo|azory|azotu|azoty|azylu|ażeby|babce|babci|babek|babel|babia|babie|babka|babki|babką|babkę|bacha|bacon|badan|badać|badał|badań|baden|bader|bagaż|bagna|bagno|baird|bajce|bajek|bajer|bajka|bajki|bajką|bajkę|bajor|balem|balet|balon|balów|bambo|banan|banał|banaś|banda|bandu|bandy|bandą|bandę|banem|baner|bania|banie|banię|banjo|banka|banki|banku|banów|baonu|barak|baran|barca|barce|barda|bardo|barei|barek|barem|barka|barki|barku|barkę|barok|baron|barra|barry|barta|barwa|barwy|barwą|barwę|barze|barów|basem|basen|basia|basic|basie|basiu|basię|bassa|basta|batem|baton|bator|batów|bauer|bawią|bawić|bawię|bawił|bawmy|bayer|bazar|bazie|bazyl|bałam|bałaś|bałem|bańce|bańka|bańki|bańką|bańkę|baśka|baśni|beata|beato|beaty|beatą|beatę|becie|becka|beger|begin|bekon|belce|belek|belga|belka|belki|belką|belkę|bella|belle|belli|bello|bellą|benek|benem|berek|beret|berga|berka|berno|berta|beryl|berło|beton|biada|biale|biali|biała|białe|biało|biały|białą|bicia|bicie|biciu|bicza|bidet|bidon|biecz|bieda|biedy|biedą|biedę|biega|biegi|biegu|biegł|bieli|bierz|bigos|bijąc|bilet|billa|bingo|biorą|biorę|birma|birmy|bitej|bitew|bitwa|bitwy|bitwą|bitwę|bitów|biura|biuro|biust|biwak|bizon|biłem|blach|blada|blade|blado|blady|bladą|blair|blake|blanc|blank|blask|blatu|blend|blind|blizn|bloch|block|bloga|blogi|blogu|bloki|bloku|blond|blues|bluza|bluzy|bluzę|bobas|bobek|bobem|bober|bobra|bobry|bodaj|bogom|boguś|bogów|boimy|boisk|boisz|bojąc|boksu|boksy|boków|bolał|bolec|bolek|boleć|bolid|bolka|bolko|bolku|bolta|bomba|bomby|bombą|bombę|bonda|bongo|bonus|bonzo|bonów|boomu|bordo|borek|borka|borki|borne|boruc|borys|borze|borów|bosak|boska|boski|bosko|boską|bossa|botem|botki|botów|boyle|bozia|boziu|bońka|bośni|bożej|bożek|bożka|bożym|braci|braki|braku|brali|brama|bramy|bramą|bramę|brana|brand|brane|brano|brant|brany|branż|brata|bratu|braun|brawa|brawo|brała|brało|brały|break|brian|brnie|brnąć|broda|brody|brodą|brodę|broni|brony|brown|bruce|brudu|brudy|bruku|bruna|bruno|brusy|bruzd|bryce|bryka|bryle|bryza|bryła|bryły|bryłą|bryłę|brzeg|brzmi|brzóz|brzęk|brązu|bubel|bubla|bucem|bucha|bucie|bucka|buczy|budce|budda|buddy|buddą|buddę|budek|budka|budki|budką|budkę|buduj|budyn|budyń|budzi|budzą|budzę|bufet|bufor|bugaj|buggy|bugów|buick|bujaj|bujak|bujam|bujać|bujał|bujda|bujna|bujne|bujną|buków|bulla|bulli|bulwy|bundy|buntu|bunty|burak|burda|burdy|burek|burka|burki|burma|burns|bursa|bursy|burta|burty|burtą|burtę|burza|burze|burzy|burzą|burzę|busem|busha|busie|busko|busku|buszu|busów|butan|butem|butik|butki|butla|butle|butli|butlę|butow|butów|buzek|buzia|buzie|buzią|buzię|buzka|bułce|bułek|bułka|bułki|bułką|bułkę|buźka|buźki|buźkę|bycia|bycie|byciu|bydle|bydlę|bydła|bydło|byków|bylem|byleś|bylin|byron|bytem|bytom|bytów|bywam|bywać|bywał|byłam|byłaś|byłby|byłej|byłem|byłeś|byłym|byśmy|bzdur|bzika|bójce|bójek|bójka|bójki|bójkę|bójmy|bólem|bólów|bóstw|bąbel|bąble|bąków|bęben|bębna|bębny|bęcki|będąc|błaga|błahe|błogi|błogo|błona|błony|błoną|błonę|błota|błoto|błysk|błąka|błędu|błędy|cable|cacko|camel|camus|canoe|canto|capri|carem|cargo|carla|carlo|carry|casus|causa|całej|całek|całki|całuj|całun|całus|całym|cebul|cecha|cechu|cechy|cechą|cechę|cegle|cegła|cegły|cegłą|cegłę|celem|celna|celne|celny|celną|celom|celuj|celów|cenie|cenią|cenić|cenię|cenił|cenna|cenne|cenny|cenną|cenom|centa|centr|centy|ceres|cerze|cesji|cewek|cewka|cewki|cewkę|cezar|chama|chamy|chana|chaos|chart|chata|chaty|chatą|chatę|chała|chcąc|chełm|chief|chile|chili|chill|china|chino|chiny|chipa|chips|chipy|chlać|chleb|chlew|chlip|chlor|chmur|chodu|chody|chodź|chora|chore|chory|chorą|chowa|chowu|chrom|chroń|chuda|chude|chudy|chudą|chuja|chuje|chuju|chust|chwal|chwil|chwyt|chwyć|chyba|chybi|chyli|chylę|chóru|chóry|chęci|chłam|chłop|chłód|ciach|ciary|ciast|ciała|ciało|ciału|cicha|ciche|cicho|cichu|cichy|cichą|ciecz|cieku|ciele|cielę|cieni|cierń|ciesz|cioci|ciosu|ciosy|ciota|cioto|cioty|ciotą|cipce|cipek|cipie|cipka|cipki|cipkę|ciska|cisna|cisną|cisnę|cisza|cisze|ciszy|ciszą|ciszę|ciuch|ciula|ciulu|ciągi|ciągu|ciąża|ciąże|ciąży|ciążą|ciążę|cięgi|cięta|cięte|cięty|ciętą|clair|clerk|clone|clown|clubu|cnota|cnoty|cnotą|cnotę|coach|cofam|cofać|cofał|cofną|cohen|cokół|colta|combo|conie|cooka|coraz|corsa|corso|cosik|crack|credo|cross|cudem|cudna|cudne|cudny|cudną|cudze|cudzy|cudzą|cudów|cukru|cukry|curie|curry|curuś|cwana|cwane|cwani|cwany|cwele|cwelu|cycek|cycem|cycka|cycki|cyfra|cyfry|cyfrą|cyfrę|cygan|cygar|cykam|cykle|cykli|cyklu|cynik|cynku|cypru|cyrki|cyrku|cyrus|cyryl|cysty|cytat|cytuj|cywil|czadu|czaja|czaje|czają|czaję|czapa|czapy|czapę|czara|czaru|czary|czarę|czasu|czasy|czata|czatu|czaty|czcij|czcią|czcić|czcze|czczo|czczą|czech|czego|czeka|czeki|czeku|czele|czemu|czerw|czerń|czesi|cześć|czole|czort|czoła|czołg|czoło|czuby|czuja|czuje|czują|czuję|czule|czuli|czuwa|czuła|czułe|czuło|czuły|czułą|czyha|czyim|czyiś|czyja|czyje|czyją|czyjś|czyli|czymś|czyni|czynu|czyny|czyta|część|człek|człon|córce|córci|córek|córka|córki|córko|córką|córkę|cętki|dachu|dachy|dacia|dacie|dadzą|dajmy|dając|dalby|dalej|dalia|dalii|damie|dance|dandy|danej|danek|danem|dania|danie|danii|danin|danio|daniu|danią|danię|danka|danko|dante|danym|darek|darem|daria|darii|dario|darka|darli|darmo|daruj|darze|darzy|darzą|darzę|darów|darła|datek|datki|dawaj|dawać|dawał|dawca|dawce|dawcy|dawcą|dawcę|dawek|dawid|dawka|dawki|dawką|dawkę|dawna|dawne|dawni|dawno|dawny|dawną|dałam|dałaś|dałby|dałem|dałeś|dbają|dbali|dbamy|dbasz|dbała|dbały|deana|debat|debel|debet|debil|debla|deblu|debra|dechy|dekad|delhi|delia|delta|delty|deltę|demon|denar|denat|denis|denna|denne|denny|derby|derek|derry|desce|desek|deser|deseń|deska|deski|deską|deskę|detal|deyna|diana|diany|dianą|dianę|diego|dieta|diety|dietą|dietę|dildo|diler|dinar|dingo|dioda|diody|diora|disco|diuna|diuny|dniem|dobie|dobić|dobił|dobra|dobre|dobro|dobru|dobry|dobrą|dobór|doceń|dodaj|dodam|dodać|dodał|dodge|dogów|dojdą|dojdę|dojną|dojść|doków|dokąd|dolan|dolar|dolać|dolby|dolce|dolin|dolna|dolne|dolny|dolną|domek|domem|domen|domki|domku|domów|donem|donna|donny|donos|doris|dorna|dorsz|dorwę|dosta|dosyć|dotrą|dotrę|dotyk|dotąd|doucz|dowal|dowie|downa|dowód|dowóz|doyle|dozna|dozór|dołek|dołem|dołka|dołki|dołku|dołów|dołóż|dożyć|dożył|draft|draga|dragi|drago|draka|drake|drama|dramy|dramę|drani|dredy|dresy|drgań|drink|droga|drogi|drogo|drogą|drogę|drona|drony|drozd|druga|drugi|drugą|druha|druid|druki|druku|druta|drutu|druty|drwal|drwin|drwić|drzew|drzeć|drzwi|drąży|drżeć|dubaj|ducha|duchu|duchy|dudek|dudka|duduś|duetu|duety|dukat|dukla|dukli|dulce|dumas|dumie|dumna|dumne|dumni|dumny|dumną|dunaj|dunin|dupci|dupek|dupie|dupka|dupki|dupku|dupkę|duran|dureń|durna|durne|durni|durny|durną|dusić|dusił|dusza|dusze|duszo|duszy|duszą|duszę|dużej|dużym|dwoje|dwoma|dworu|dwory|dwóch|dycha|dychy|dychę|dykty|dylan|dymać|dymek|dymem|dymie|dymka|dymna|dymne|dymny|dymną|dynia|dynie|dynią|dynię|dyski|dysku|dysze|dyszy|dywan|dyzio|dyzma|dyzmy|dyżur|dzban|dziad|dziać|dział|dzicy|dzicz|dzida|dzidy|dzidę|dziej|dziel|dzieł|dzień|dzika|dziki|dziko|dziku|dziką|dziur|dziwi|dziwo|dziwy|dziób|dzwon|dzwoń|dąbek|dąbie|dążeń|dążyć|dążył|dążąc|dębem|dębie|dębno|dębów|dętej|dłoni|długa|długi|długo|długu|długą|dłuta|dłuto|dłuży|dźwig|dżemu|dżina|dżuma|dżumy|dżumą|dżumę|earla|earle|ebola|eboli|echem|edenu|edgar|edith|edwin|edypa|edyta|edyty|efekt|egidą|egipt|ekipa|ekipy|ekipą|ekipę|ekran|elekt|elena|eleny|eleną|elenę|elfem|elfów|elias|eliot|elita|elity|elitą|elitę|eliza|elizy|elizą|emaus|emila|emile|emira|emmie|empik|endem|ender|enemy|engel|enter|enzym|epoce|epoka|epoki|epoką|epokę|erich|erika|ernst|erosa|error|erwin|eryka|eseje|eseju|essen|ester|etapu|etapy|etatu|etaty|eteru|etosu|etyce|etyka|etyki|etyką|etykę|faber|fabia|fabio|facet|fachu|facio|fagot|fajce|fajek|fajka|fajki|fajką|fajkę|fajna|fajne|fajni|fajno|fajny|fajną|faksu|faktu|fakty|fance|fanek|fanem|fanka|fanki|fanką|fanom|fanty|fanów|farba|farby|farbą|farbę|farma|farmy|farmę|farna|farny|farsa|farsy|farsz|farsą|farsę|farta|fasad|fason|fatah|fatum|faule|fauli|faulu|fauna|fauny|fauną|faunę|faust|fazie|fałdy|fałsz|fejka|fejki|fejsa|felek|felgi|ferie|ferii|ferma|fermy|ferro|ferry|fiata|fiber|fidel|fides|field|figla|figle|figur|filar|filet|filia|filie|filii|filip|filią|filię|filmu|filmy|filtr|finał|finka|finów|fioła|firma|firmy|firmą|firmę|first|fiuta|fiuty|fizyk|flaga|flagi|flagą|flagę|flaki|flara|flary|flarę|flesz|fletu|flety|flint|flirt|float|flora|flory|florą|florę|flota|floty|flotą|flotę|fluid|fobia|fobie|fobii|fobię|focha|fochy|focus|fogga|fokus|folia|folie|folii|folio|folią|folię|folku|fondo|fonty|force|forda|forma|formy|formą|formę|forsa|forsy|forsą|forsę|forte|fortu|forty|forum|forów|fotce|fotek|fotel|fotka|fotki|fotkę|foton|foyer|franc|frank|frans|franz|fraza|frazy|frazę|freda|fredo|fresk|freud|freya|friko|fritz|fromm|front|frost|frugo|fruwa|frycz|fucha|fuchs|fuchy|fuchę|fuksa|fulla|funky|funta|funty|furia|furii|furią|furię|fusów|futer|futra|futro|fuzja|fuzji|fuzją|fuzję|gable|gabon|gabor|gacek|gacie|gadaj|gadam|gadać|gadał|gadka|gadki|gadów|gajda|gajos|galen|galer|galia|galii|galla|gallo|galon|gamie|gamma|gamoń|ganek|gangi|gangu|gania|ganku|gapie|gapią|gapić|gapię|gapił|garaż|garba|garbo|garda|garde|gardy|gardę|garną|garów|garść|gasić|gasną|gates|gatki|gaweł|gawin|gazem|gazet|gazie|gazów|gałek|gałka|gałki|gałką|gałkę|gałąź|gdula|gdyby|gdyni|gdzie|gejem|gejom|gejów|gemie|gemma|gemmy|genem|genie|genom|genua|genui|genów|gestu|gesty|getry|getta|getto|ghana|ghany|gidle|giełd|gilda|ginie|ginąc|ginąć|giodo|gipsu|gipsy|girls|gitar|gizie|glany|glass|gleba|gleby|glebą|glebę|glemp|glika|glina|glinu|gliny|gliną|glinę|globu|glock|glony|glosy|glowa|glowy|gmach|gmina|gminy|gminą|gminę|gnida|gnido|gnidy|gniew|gnije|gniją|gniot|gnoja|gnoje|gnoju|gnoma|gnomy|gnębi|godek|godle|godna|godne|godni|godny|godną|godzi|godzą|godzę|godów|godła|godło|gofra|gofry|gogha|gogle|gogol|gojów|golan|golda|golec|golem|golfa|golić|golub|gongu|gonią|gonić|gonię|gonił|gonna|gorce|gorsi|goryl|gorze|gorąc|gosia|gosiu|gotuj|gotyk|gotów|gowin|gołej|gołym|gołąb|gońca|gości|gośka|grabi|grace|grach|gracz|gradu|grady|grafa|graff|grafu|grafy|graja|grają|grala|grali|grama|grami|gramy|grana|grand|grane|grani|grano|grant|grany|graną|grass|grasz|grata|graty|graya|grała|grało|grały|greco|grecy|green|grega|greka|greki|grela|greta|grety|grill|grimm|grobu|groby|groch|grodu|groma|gromu|grona|grono|gross|grosz|grota|groty|groza|grozi|grozy|grozą|grozę|grożą|gruba|grube|grubi|grubo|gruby|grubą|grunt|grupa|grupy|grupą|grupę|gruzu|gruzy|gryfa|grypa|grypy|grypą|grypę|grywa|gryza|gryzą|gryzę|gryźć|grzać|grzał|grześ|grzmi|grzyb|gróźb|gubią|gubić|gubię|gucci|gucio|guide|gumce|gumek|gumie|gumka|gumki|gumką|gumkę|gusta|gusto|gustu|guzek|guzem|guzik|guzki|guzów|gułag|gwara|gwary|gwarą|gwarę|gwałt|gwint|gwizd|gwoli|gzyms|góral|górce|górka|górki|górkę|górna|górne|górno|górny|górną|górom|górze|gówna|gówno|gąbek|gąbka|gąbki|gąbką|gąbkę|gąska|gąski|gębie|gęsia|gęsią|gęsta|gęste|gęsto|gęsty|gęstą|gładź|głazu|głazy|głodu|głosi|głosu|głosy|głowa|głowy|głową|głowę|głupa|głupi|głusi|głódź|głąba|głąby|głębi|habit|hades|hadze|haftu|haiku|haiti|hajsu|hajsy|hajto|haker|haków|halal|halka|halle|hallo|hallu|halny|hamad|hamak|hamas|handy|hania|hanka|hanki|hanna|hanny|hanną|hannę|hanoi|hansa|haram|hardy|harem|harfa|harfy|harry|harta|haseł|hasła|hasło|hałas|hałdy|hańba|hańbi|hańby|hańbą|hańbę|haśle|heban|hebdo|hecht|hegel|hegla|heine|heinz|hejka|hejtu|helem|helen|helga|henio|henna|henny|henną|henry|herba|herbu|herby|herod|heron|heros|hertz|hesse|hełmu|hełmy|hicie|hiena|hieny|hilla|hindi|hioba|hitem|hitów|hobby|hofer|hoffa|hojne|hojny|hokej|homar|homer|honda|hondy|honor|hooda|hopem|horda|hordy|horna|horne|horny|horst|hossa|hossy|hosta|hotel|house|hołdu|hołdy|hołub|hubal|huber|hucie|huczy|hufca|hulaj|hulka|humor|hunów|huron|hurra|husky|huzar|hydra|hydro|hydry|hymnu|hymny|ibiza|idaho|ideał|ideom|idiom|idola|idole|idoli|idzie|idąca|idące|idący|idącą|idźmy|igieł|igloo|igora|ikara|ikona|ikony|ikoną|ikonę|iloma|ilona|ilość|image|imama|imbir|imion|impas|impet|impra|indie|indii|indyk|inków|innej|innym|intel|ipada|ipady|ipoda|iraku|iranu|irena|ireny|irenę|irina|iriny|irwin|isaak|iskra|iskry|iskrą|iskrę|islam|istna|istne|istny|istną|istot|iwana|iwona|iwony|iwonę|izaak|izbie|iława|iławy|iście|jacek|jacht|jacka|jacki|jacku|jacyś|jadam|jadać|jadem|jadzi|jadąc|jadła|jadło|jadły|jagód|jahwe|jajca|jajek|jajem|jajka|jajko|jajku|jakaś|jakaż|jakby|jakie|jakim|jakiś|jakiż|jakob|jakoś|jakub|jakąś|jakże|james|jamie|janas|janda|jandy|janek|janem|janet|jania|janie|janik|janka|janke|janki|janko|janku|janos|janus|janów|jaram|jarać|jarał|jarek|jarka|jarku|jaros|jarze|jasia|jasio|jasiu|jasna|jasne|jasno|jasny|jasną|jasła|jasło|jatki|jawie|jawna|jawne|jawny|jawną|jawor|jazda|jazdy|jazdą|jazdę|jazzu|jałty|jaśle|jaźni|jeana|jeans|jebać|jebał|jebie|jebią|jebię|jecie|jeden|jedli|jedna|jedne|jedni|jedno|jedną|jedzą|jeepa|jejku|jelcz|jeleń|jelit|jemen|jenny|jenów|jerzy|jesse|jezus|jełop|jeńca|jeńcy|jeśli|jeżyk|jeżów|jiang|jimem|jimmy|jobsa|jodze|jodła|jodły|joego|joela|johan|johna|johny|joint|joker|jolka|jonas|jonem|jones|jonów|jopek|jorku|joyce|jozue|juana|juchy|judei|julek|julia|julie|julii|julio|julią|julię|julka|julki|junak|junga|junta|junty|juntę|juras|jurek|jurij|jurka|juror|jurze|jutra|jutro|józef|józek|jąder|jądra|jądro|jęczy|jędza|jęków|jęzor|język|kabel|kabin|kabla|kable|kabli|kablu|kabul|kacem|kacie|kacza|kacze|kaczy|kadet|kadmu|kadra|kadru|kadry|kadrą|kadrę|kadzi|kafar|kafka|kafki|kafle|kafli|kagan|kaida|kaidy|kaina|kairu|kajak|kajko|kakao|kalka|kalki|kamel|kamer|kamil|kamyk|kanał|kania|kanie|kanon|kanta|kanty|kapci|kapel|kapie|kapkę|kappa|kaput|kapuś|karać|karał|karaś|karen|karin|karki|karku|karla|karma|karmi|karmy|karmą|karmę|karna|karne|karny|karną|karol|karta|karty|kartą|kartę|karze|karzą|karła|karły|kaset|kasia|kasie|kasiu|kasią|kasię|kaska|kaski|kasku|kasta|kasty|kastę|kasyn|kasza|kasze|kaszy|kaszą|kaszę|katar|katem|katol|katyń|katów|kawal|kawał|kawie|kawka|kawki|kawkę|kayah|kazan|kazać|kazał|kazań|kazia|kazik|kałem|kaśka|kaźni|każda|każde|każdy|każdą|każąc|kciuk|kebab|kefir|keith|kempa|kendo|kenia|kenii|kenta|khaki|khana|kibel|kibic|kibla|kible|kibli|kiblu|kibol|kicha|kicia|kiczu|kiedy|kiego|kielc|kiera|kijek|kijem|kijów|kiler|kilka|kilku|kilof|kimże|kinem|kinga|kingi|kingu|kingę|kinie|kiosk|kioto|kirka|kisić|kisnę|kitty|klacz|klanu|klany|klapa|klaps|klapy|klapą|klapę|klara|klaro|klary|klarę|klasa|klasy|klasą|klasę|klata|klaty|klatę|klaun|klaus|klawe|klein|kleju|kleją|kleks|kleru|klich|klifu|klify|klika|kliki|kliku|klima|klimy|klimę|klina|kliny|klipu|klipy|klisz|klnie|kloca|klona|klonu|klony|klops|kloss|klubu|kluby|klucz|klątw|klęka|klęsk|kmieć|kmita|knajp|knuje|knują|koala|kobra|kobry|kocem|kocha|kocia|kocie|kocią|kocur|kocyk|koców|kodak|kodek|kodem|kodów|kogel|kogoś|kogut|kohut|kojak|kojec|kokon|kokos|koksu|kolan|kolaż|kolba|kolbe|kolby|kolbą|kolbę|kolce|kolec|kolei|kolej|koleś|kolka|kolko|kolno|kolor|kolos|kolęd|komar|kombi|komet|komie|komik|komin|komor|kompa|komuś|komór|konar|konca|koncu|konga|kongo|kongu|konia|konie|konik|konin|koniu|konna|konne|konno|konny|konną|konta|konto|kontr|kopać|kopał|kopca|kopce|kopci|koper|kopeć|kopia|kopie|kopii|kopią|kopię|kopnę|kopyt|koral|koran|korba|korby|korci|korea|korei|korek|koreą|koreę|korka|korki|korku|koron|korpo|kortu|korty|korze|kosić|kosta|kosza|kosze|koszt|koszu|koszy|kotek|kotem|kotka|kotki|kotku|kotkę|kotle|kotom|kotow|kotów|kotła|kotły|kowal|kowna|kowno|kozak|kozia|kozie|kozik|kozim|kozią|kozła|kozły|kołek|kołem|kołka|kołki|kołku|końca|końce|końcu|kończ|końmi|kości|koźla|koźle|koźlu|kpina|kpiny|kpiną|kpisz|kraba|kraby|krach|kradł|kraft|krain|kraje|kraju|krall|kranu|krany|krata|kraty|kratę|kraść|kreci|kreda|kredy|kredą|kredę|kreml|kremu|kremy|kresu|kresy|kreta|krety|kroić|kroje|kroju|kroki|kroku|krola|kroll|krowa|krowi|krowo|krowy|krową|krowę|krrit|krtań|kruka|kruki|krupa|krupy|krwią|kryje|kryją|kryli|krymu|krypt|krysi|kryta|kryte|kryty|krytą|kryła|kryże|krzak|krzem|krzew|krzty|krzyk|krzyś|krzyż|króla|króle|króli|królu|krąży|krążą|kręci|kręcą|kręcę|kręgi|kręgu|kręta|kręte|ksero|ksiąg|książ|ksywa|ksywę|która|które|który|którą|kubek|kubeł|kubie|kubik|kubka|kubki|kubku|kubot|kubuś|kubła|kucie|kucyk|kufel|kufer|kufra|kujaw|kujon|kukiz|kukła|kukły|kukłę|kulce|kulek|kulig|kulik|kulis|kulka|kulki|kulką|kulkę|kultu|kulty|kumam|kupca|kupcy|kuper|kupie|kupią|kupić|kupię|kupił|kupka|kupki|kupkę|kupmy|kupna|kupno|kupon|kupuj|kuraś|kurde|kurdę|kurek|kurew|kuria|kurii|kurka|kurki|kurna|kuroń|kursu|kursy|kurta|kurtz|kurwa|kurwi|kurwo|kurwy|kurwą|kurwę|kurza|kurze|kurzu|kurzy|kusić|kusza|kusze|kuszy|kuszą|kutas|kuter|kutna|kutno|kutry|kutza|kuzyn|kuźni|kuźwa|kwarc|kwasu|kwasy|kwiat|kwita|kwity|kwota|kwoty|kwotą|kwotę|kyrie|kózka|kózki|kółek|kółka|kółko|kółku|kącie|kącik|kąpać|kąpie|kąpię|kąsek|kąski|kątem|kątów|kępie|kępki|kępno|kładą|kładę|kładł|kładź|kłaść|kłoda|kłody|kłosa|kłosy|kłuje|kłóci|kłócą|kłócę|lachy|lager|lagos|laika|lajka|lajki|lalce|lalek|lalka|lalki|lalką|lalkę|laluś|lamia|lamie|lampa|lampe|lampy|lampą|lampę|lamus|lanca|lance|lando|landu|landy|langa|lange|lania|lanie|lanka|lanki|laosu|lapie|largo|larry|larum|larwa|larwy|lasce|lasek|lasem|laser|laska|laske|laski|lasku|laską|laskę|lasso|lasów|lataj|latam|latać|latał|latce|latek|latem|latka|latki|latką|latkę|lauda|laura|lauro|laury|laurą|laurę|lazar|lazer|lecha|lechu|lecie|leczo|leczy|leczą|leczę|lecąc|ledwo|legat|legia|legii|legio|legią|legię|legła|legło|legły|lejce|lejek|lekka|lekki|lekko|lekką|lekow|leków|lenia|lenie|lenin|leniu|lenka|lenno|lenny|leona|leone|leoni|lepić|lepka|lepki|lepsi|lesba|lesby|lesie|lesko|letni|lewak|lewej|lewin|lewym|leśna|leśne|leśni|leśny|leśną|leżał|leżeć|leżąc|liana|liban|liber|libia|libii|libią|libię|libor|libra|licea|licha|liche|licho|liczb|licze|liczy|liczą|liczę|lider|lidia|lidii|lidze|ligii|lilia|lilie|lilii|lille|limbo|limes|limie|limit|lincz|linda|linde|lindy|lindą|lindę|linek|linia|linie|linii|linią|linię|linka|linke|linki|linku|linkę|lipca|lipcu|lipka|lipna|lipne|lipno|lipsk|lisek|lisem|lisia|lisie|liska|lista|listu|listy|listą|listę|lisów|litej|liter|litra|litry|litwa|litwy|litwą|litwę|liwia|lizak|lizać|lizał|liści|llosa|lloyd|lobby|lochu|lochy|locie|locke|locus|lodem|lodzi|lodów|lofty|login|logos|lokaj|lokal|lokat|lokum|loków|lolek|lolka|longa|loose|lorca|lorda|loren|losem|losie|losów|lotek|lotem|lotka|lotki|lotne|lotni|lotny|lotos|lotto|lotus|lotów|louis|lower|lubań|lubic|lubie|lubin|lubią|lubić|lubię|lubił|luboń|lucek|lucia|lucie|lucio|ludek|ludem|ludka|ludki|ludzi|ludów|luffy|lufie|luiza|luizy|lukas|lukru|lumen|lunch|lupus|lusia|luter|lutni|lutra|lutym|luwru|luzem|luzie|luzik|luźna|luźne|luźno|luźny|luźną|lwami|lwica|lwiej|lwowa|lynch|lyonu|lądek|lądem|lądku|lądów|lękaj|lęków|macać|macek|macha|macho|machu|macie|macka|macki|macza|madam|madej|madzi|mafia|mafie|mafii|mafią|mafię|magda|magdo|magdy|magdą|magdę|maggi|magia|magie|magii|magik|magią|magię|magma|magmy|magna|magów|mahdi|mahoń|maila|maile|maili|mailu|majer|majka|majki|major|majty|majów|mając|makao|makau|makro|maksa|maków|malca|malec|malej|malek|maleć|malik|malin|malta|malty|maltę|maluj|mamba|mambo|mamie|mamut|mamuś|mando|mandy|manem|manga|mangi|mango|mangę|mania|manie|manii|manią|manię|manna|manny|manta|manto|mapce|mapie|mapka|mapki|mapkę|marca|marce|march|marci|marco|marcu|marek|maren|maria|marie|marii|marin|mario|marią|marię|marka|marki|marko|marks|marku|marką|markę|marlo|marna|marne|marni|marny|marną|marry|marsa|marsz|marta|marto|martw|marty|martą|martę|maryi|marze|marzy|marzą|marzę|marża|marży|marżę|masaż|masce|masek|masie|maska|maski|maską|maskę|masny|mason|masuj|masyw|masza|maszt|masła|masło|matce|matek|mater|matka|matki|matko|matką|matkę|matma|matmy|matmą|matmę|matoł|matur|maura|mauro|maury|mawia|mayer|mazda|mazdy|mazur|maćka|małej|małek|małpa|małpi|małpo|małpy|małpą|małpę|małym|małża|małże|małży|mańka|maści|maśle|mbank|mchem|mebel|mebla|meble|mebli|mecha|mecie|mecze|meczu|meczy|medal|media|medyk|meier|mejla|mekka|mekki|melon|memem|memie|memów|menda|mende|mendo|mendy|menel|menem|menów|merle|metal|metan|meteo|metka|metki|metkę|metod|metra|metro|metry|meyer|mgieł|miami|miana|miano|miara|miary|miarą|miarę|miast|miała|miało|miały|micha|michę|micie|micka|midas|miech|miecz|miedź|miele|mieli|mieni|mierz|miesi|miewa|mijam|mijać|mijał|mikke|mikro|miksu|milan|milcz|milej|milik|milka|milos|milsi|minas|mindy|miner|minha|minie|minor|minus|minut|minąć|minął|miodu|miody|miota|miraż|mirek|mirka|mirko|miron|misce|misek|misia|misie|misio|misiu|misja|misje|misji|misją|misję|miska|miski|miską|miskę|misza|mitem|mitra|mitów|mięli|mięsa|mięso|mięta|mięty|miętą|miętę|miłej|miłuj|miłym|mińsk|miśka|miśki|mkidn|mleka|mleko|mleku|mniam|mnich|mniej|mnisi|mnoga|mnoży|mnożą|mobil|mocna|mocne|mocni|mocno|mocny|mocną|moczu|moczy|model|modem|modle|modli|modlą|modlę|modna|modne|modny|modus|moduł|modów|modły|modłę|mogel|mogił|mogla|mogli|mogąc|mogła|mogło|mogły|moher|moich|moimi|mojej|mokra|mokre|mokro|mokry|mokrą|monet|monia|monte|moore|mopem|moran|moraw|morał|morda|mordo|mordu|mordy|mordą|mordę|morel|morgi|morka|morsa|morse|morty|morza|morze|morzu|morąg|mosir|mostu|mosty|mosze|motel|motor|motta|motto|motyl|motyw|mount|mowie|mości|można|możne|mroki|mroku|mroza|mrozi|mrozu|mrozy|mruga|mswia|mucha|muchy|muchą|muchę|mumia|mumie|mumii|mural|murek|murem|murku|murze|murów|musem|musia|muska|musli|musza|musze|muszą|muszę|muzea|muzyk|mułem|mułów|mycia|mycie|myciu|mydle|mydli|mydła|mydło|myjni|myjąc|mylić|mylił|mylne|mysia|myszy|myszą|myłam|myłem|myśle|myśli|myślą|myślę|myśmy|mówca|mówcy|mówcą|mówią|mówić|mówię|mówił|mówmy|mózgi|mózgu|mądra|mądre|mądry|mądrą|męczy|męczą|męczę|męscy|męska|męski|męsko|męsku|męską|mętna|mętne|mężem|mężów|mława|mławy|młoda|młode|młodo|młodu|młody|młodą|młota|młoty|młyna|młyny|mścić|nabić|nabił|naboi|nabyć|nabył|nabój|nabór|nacja|nacje|nacji|nadaj|nadal|nadać|nadał|nader|nadia|nadii|nadią|nadto|nadzy|nafta|nafty|nagie|nagim|nagla|nagle|nagra|nagła|nagłe|nagły|nagłą|najem|najmu|nakaz|nakle|nakło|nalać|nalał|nalej|nalot|namów|nancy|napad|napar|napij|napis|napić|napił|napoi|napój|napór|napęd|narad|naraz|narew|narty|narwi|naród|nastu|nasyp|nasza|nasze|naszą|natan|natka|natki|natur|nauce|naucz|nauka|nauki|nauką|naukę|nawet|nawie|nawyk|nawóz|nazar|nazwa|nazwy|nazwą|nazwę|nałóg|nałóż|necie|negra|nelly|neony|nepal|nerek|nerka|nerki|nerkę|nerwu|nerwy|netto|newsa|newsy|niani|nicea|nicei|nicią|nicka|nicki|nicku|nieba|niebo|niebu|niech|nieco|niego|niema|nieme|niemi|niemo|niemu|niemy|nieto|nieuk|nieść|nigdy|niger|nigru|nijak|nikim|niklu|nikon|nikąd|nikła|nikłe|nikły|nikłą|nimfa|nimfy|ninie|ninja|niobe|niosą|niosę|niscy|niska|niski|nisko|nisku|niską|nisza|nisze|niszy|niszę|nitce|nitek|nitka|nitki|nitką|nitkę|nitro|niusy|niwie|nizin|niósł|nićmi|niźli|niżej|nobel|nobla|noble|nocek|nocie|nocka|nocki|nockę|nocna|nocne|nocny|nocną|nodze|noego|nokia|nokie|nokii|nokię|nomad|norek|norka|norki|norma|normy|normą|normę|norze|nosek|nosem|nosie|nosić|nosił|noska|noski|nosza|nosze|noszy|noszą|noszę|nosów|notes|noteć|notka|notki|notkę|nowak|nowej|nowel|nowin|nowiu|nowym|nośna|nośne|nośny|nośną|nożem|nożna|nożną|nożyc|nożyk|nsdap|nucić|nucił|nudna|nudne|nudni|nudno|nudny|nudną|nudzi|nudzą|nudzę|nudów|numer|nurek|nurka|nurtu|nurty|nutka|nutki|nutką|nutkę|nycza|nylon|nysie|nówka|nóżek|nóżka|nóżki|nóżką|nóżkę|nędza|nędzy|nędzą|nędzę|nękać|oazie|obala|obali|obalą|obawa|obawy|obawą|obawę|obcas|obcej|obcym|obelg|obiad|obieg|obija|obite|obiło|objaw|objąć|objął|objęć|oblać|oblał|oboje|oboma|obora|obory|obozu|obozy|obrad|obraz|obrać|obrał|obraź|obrus|obrys|obrót|obróć|obręb|obudź|obwód|obyło|obłok|obłęd|ocali|occie|ocean|ocena|oceni|oceny|oceną|ocenę|octan|octem|oczek|oczka|oczko|oczne|oczom|odbić|odbił|odbyt|odbyć|odbył|oddac|oddaj|oddal|oddam|oddać|oddał|odeon|odjąć|odjął|odkad|odkąd|odlew|odlot|odmów|odpad|odpal|odpis|odpór|odrze|odrób|odsuń|odtąd|odwal|odwet|odwyk|odyna|odzew|odłam|odłóż|odżył|ofert|offów|ofiar|ogier|ogień|ogląd|ognia|ognie|ogniu|ogniw|ogona|ogony|ograć|ograł|ogrem|ogrod|ogrom|ogród|ogóle|ogółu|ohyda|ojcem|ojcom|ojcze|ojców|okazu|okazy|okaże|okażą|okażę|okiem|okien|oklep|oknem|oknie|okole|okopy|około|okres|okryć|okrył|okrąg|okręg|okręt|okupu|okład|olafa|olali|olała|olcha|olech|olega|oleje|oleju|olewa|olimp|oliwa|oliwy|oliwą|oliwę|omamy|omanu|omega|omegi|omegą|omija|ominą|omlet|ongiś|onych|opada|opadu|opady|opadł|opala|opary|oparł|opata|opału|opcja|opcje|opcji|opcją|opcję|opera|opery|operą|operę|opisu|opisy|opisz|opium|opoka|opola|opole|opolu|opona|opony|oponą|oponę|oporu|opory|opraw|oprze|opuść|opłat|orban|orbis|orbit|order|organ|orgia|orgie|orion|orkan|orków|orlen|orlik|orląt|ornat|orzec|orzeł|oręża|orłem|orłow|orłoś|orłów|osace|osada|osadu|osady|osadą|osadę|osaka|osaki|oscar|osiek|osiem|osika|osina|osioł|oskar|osman|osoba|osobo|osoby|osobą|osobę|osowa|ospie|osram|ostał|ostoi|ostra|ostre|ostro|ostry|ostrą|osuch|osądu|osądy|osłem|osłon|osłów|otarć|otarł|otruć|otton|otwór|otyła|otyłe|otyły|owada|owady|owalu|owcze|owczy|owców|owego|owena|owiec|owies|owija|owoce|owocu|owych|ozdób|oznak|ozonu|oława|oślep|ośmiu|ożeni|ożyje|ożywa|ożywi|ożyła|pabla|pablo|pacha|pachy|pachą|pachę|packa|padam|padać|padał|padem|padli|padną|padnę|padwy|padła|padło|padły|pajac|pająk|paktu|pakuj|palac|palca|palce|palcu|palec|palet|palic|paliw|palić|palił|palma|palmy|palmą|palmę|palna|palne|palną|paląc|panas|panda|pando|pandy|pandą|pandę|panek|panel|panem|panic|panie|panią|panki|panna|panno|panny|panną|pannę|panom|panów|papka|papką|papkę|papua|papug|papui|parad|pardo|paris|parka|parki|parku|parkę|parma|parol|parom|party|parys|paryż|parze|parzy|pasaż|pasek|pasem|pasie|pasja|pasje|pasji|pasją|pasję|paska|paski|pasku|pasma|pasmo|passa|passo|passy|passę|pasta|pasty|pastą|pastę|pasza|paszy|paszą|paszę|pasów|patel|pater|patio|patka|patos|patrz|patyk|paula|pauli|paulo|paulą|pauza|pauzy|pauzę|pawel|paweł|pawia|pawie|pawle|pawła|pazur|pałac|pałam|pałek|pałka|pałki|pałką|pałkę|pchaj|pchać|pchał|pcheł|pchła|pchły|pecha|pedał|pedro|pegaz|pekao|pekin|pence|penis|penne|pepsi|perez|pereł|perla|perle|peron|perła|perły|perłą|perłę|pesel|pesto|peter|petit|petty|pewna|pewne|pewni|pewno|pewny|pewną|pełen|pełna|pełne|pełni|pełno|pełny|pełną|pgnig|phnom|piach|piana|piano|piany|pianą|pianę|piast|piata|piaty|picia|picie|piciu|pieca|piece|piech|piecu|piegi|pieką|piekę|pieni|piero|piers|pierw|pierś|piesi|pieta|piety|pieśń|pijak|pijam|pijar|pijmy|pijąc|pikuś|pilar|pilch|pilka|pilki|pilna|pilne|pilny|pilną|pilot|pinot|pinta|pinto|piona|pionu|piony|piorą|piotr|piper|pippi|pirat|piróg|pisać|pisał|pisem|pisie|piski|pisma|pismo|pisza|pisze|piszu|piszą|piszę|piter|pitna|pitną|piusa|piwem|piwie|piwka|piwko|piwku|piwna|piwne|piwny|pizda|pizdo|pizdy|pizdą|pizdę|pizie|pizza|pizze|pizzy|pizzą|pizzę|pióra|pióro|piąta|piąte|piąty|piątą|pięta|pięty|piętą|piętę|pięść|piłam|piłat|piłaś|piłce|piłek|piłem|piłeś|piłka|piłki|piłką|piłkę|place|placu|plaga|plagi|plagą|plagę|plama|plamy|plamą|plamę|plant|planu|plany|plata|plato|platt|plaza|plazy|plaża|plaże|plaży|plażą|plażę|plebs|plecy|plewy|pleść|pleśń|pliki|pliku|plonu|plony|ploty|pluje|plują|pluję|pluli|plusa|plusy|pluta|pluto|pobaw|pobić|pobił|pobyt|pobyć|pobór|pocie|pocić|poczt|podaj|podam|podać|podał|podań|podaż|podda|podle|podli|podła|podłe|podły|poeci|poego|poeta|poety|poetą|poetę|pogan|pogoń|pogra|point|pojda|pojeb|pojąć|pojął|pojęć|pokaz|pokaż|poker|pokoi|pokot|pokus|pokój|polak|polan|polar|polać|polce|polec|polej|polek|polem|poleć|polfa|polic|polio|polis|polit|polka|polki|polko|polką|polkę|polna|polne|polny|polną|polsk|polub|pomiń|pomnę|pomoc|pompa|pompy|pompą|pompę|pomyj|pomyl|pomóc|pomór|pomóż|ponad|ponce|ponoć|poole|popek|popem|popie|popis|popić|popka|poprą|poprę|popyt|popęd|porad|poraj|porno|porta|porto|portu|porty|porze|poród|porów|posad|posag|posel|poseł|posta|postu|posty|posyp|posąg|posła|potas|potem|potok|potop|potęg|power|powie|powód|powóz|pozew|pozie|pozna|pozwu|pozwy|pozór|połów|połóż|pośle|poślę|pożal|pożar|pożre|pożyć|praca|prace|pracy|pracz|pracą|pracę|praga|pragi|pragą|pragę|praha|prana|prane|prasa|prasy|prasą|prasę|prawa|prawd|prawe|prawi|prawo|prawu|prawy|prawą|precz|prima|primo|prior|proba|proby|proce|proch|procy|procz|progi|progu|promu|promy|prosi|proso|prost|proto|proud|proza|prozy|prozą|prozę|prusa|prusy|prysł|przed|przez|przyj|przód|próba|próby|próbą|próbę|prócz|próśb|prądu|prądy|pręta|pręty|psach|psalm|psami|psary|pseud|psiak|psich|psiej|psina|psuje|psują|psuję|pszów|ptaka|ptaki|ptaku|ptasi|pubie|pubów|puchu|puchy|pucka|pucku|puczu|pudel|puder|pudeł|pudla|pudle|pudru|pudła|pudło|pukać|pukał|pulsu|punka|punkt|punku|punto|pupie|pupil|pusta|puste|pusto|pusty|pustą|putin|puzon|pułap|puław|pułki|pułku|puści|pycha|pychy|pychą|pychę|pyrek|pysiu|pyska|pyski|pysku|pytaj|pytam|pytać|pytał|pytań|pytel|pyton|pyłek|pyłem|pyłki|pyłku|pyłów|pójdą|pójdę|pójdź|pójść|półce|półek|półka|półki|półką|półkę|późna|późne|późno|późny|późną|pąków|pędem|pędzi|pędzą|pędzę|pędów|pękać|pękną|pękła|pękło|pępek|pępka|pępku|pętla|pętle|pętli|pętlą|pętlę|płaca|płace|płaci|płacy|płacz|płacą|płacę|płata|płaty|płaza|płazy|płcie|płcią|płetw|płock|płodu|płody|płoną|płonę|płotu|płoty|płuca|płuco|pługa|pługi|płynu|płyny|płyną|płynę|płyta|płyty|płytą|płytę|pływa|raban|rabat|rabbi|rabce|rabin|rabka|rabki|racja|racje|racji|racją|rację|raczy|radar|radca|radcy|radcą|radcę|radek|radia|radio|radiu|radka|radna|radni|radny|radną|radom|raduj|radze|radzi|radzą|radzę|rafał|rafie|rajdu|rajdy|rajem|rajsa|raków|rambo|ramce|ramek|ramen|ramie|ramię|ramka|ramki|ramką|ramkę|ramos|rampa|rampy|rampę|ranch|randy|ranek|ranem|ranga|rangi|rangą|rangę|ranie|ranią|ranić|ranię|ranił|ranka|ranki|ranna|ranne|ranni|ranny|ranną|rapem|raper|rapie|rasie|rasta|rataj|ratuj|rawie|razem|razie|razić|rdzeń|reala|reali|realu|rebus|regal|regat|regał|reguł|reich|rejon|rejsu|rejsy|rekin|remis|remus|renia|reniu|renta|renty|rentę|reset|resko|reszt|retro|rewal|rewia|rewii|reżim|riffy|rijad|ringo|ringu|robak|robal|robie|robin|robią|robić|robię|robił|robot|robur|robót|rocha|rocka|rocku|rodak|rodem|rodeo|rodos|rodzi|rodzą|rodów|rogal|roger|rogów|rojek|rolek|rolka|rolki|rolkę|rolla|rollo|rolna|rolne|rolny|rolną|roman|romea|romek|romeo|romer|romie|romka|romów|ronda|rondo|ronin|ropie|rosie|rosja|rosje|rosji|rosją|rosję|rosna|rosną|rossa|rosso|rosół|rosła|rosło|rosły|rotha|rowek|rower|rowie|rowki|rowów|rozda|rozum|rości|rożek|rożen|rożki|rożne|rożny|rtęci|rubel|ruben|rubik|rubin|rubla|ruble|rubli|rucha|ruchu|ruchy|rudej|rudna|rudym|rufie|rufus|rugby|ruina|ruiny|ruiną|ruinę|rumak|rumem|rumia|rumun|runda|rundy|rundą|rundę|runie|runął|rupii|rurce|rurek|rurka|rurki|rurką|rurkę|rurze|ruscy|rusek|rusin|ruska|ruski|rusku|ruską|russo|rusty|rusza|ruszt|ruszy|ruszą|ruszę|rutka|rutki|rybak|rybek|rybie|rybka|rybki|rybko|rybką|rybkę|rybna|rybne|rybny|rybną|rybom|rybus|rycie|rycin|ryczy|rydel|ryder|rydla|rydza|rydze|rygor|ryjek|ryjem|ryjka|rymów|rynek|rynki|rynku|rynna|rynny|rynnę|rysia|rysie|rysio|rysiu|ryski|rysuj|rysów|rytmu|rytmy|rywal|rywin|ryłko|ryśka|ryżem|rzece|rzecz|rzeka|rzeki|rzeką|rzekę|rzekł|rzepa|rzepy|rzesz|rzezi|rzeźb|rzgów|rzuca|rzuci|rzucą|rzucę|rzutu|rzuty|rzyga|rzymu|rządu|rządy|rządź|rzędu|rzędy|rzęsa|rzęsy|róbmy|równa|równe|równi|równo|równy|równą|różna|różne|różni|różny|różną|rąbek|ręczę|rękaw|rżnie|rżnąć|rżnął|saaba|sabat|sacha|sachs|sadek|sadem|sadza|sadze|sadzi|sadzy|sadzą|sadzę|sadów|sadło|sagan|sahib|saint|salam|salas|salce|saldo|salem|salka|salki|salon|salsa|salsy|salta|salto|salut|salwa|salwy|salwę|samar|samba|samby|samca|samce|samej|samem|samic|samoa|samym|sanem|sanie|sanki|sankt|sanok|santa|santi|saper|saren|sarna|sarny|sarze|sasin|saska|saski|sasza|saszy|saula|sauna|sauny|saunę|scala|scali|scena|sceny|sceną|scenę|schab|scott|seans|secie|sedan|sedes|sedna|sedno|sejfu|sejmu|sejny|seksi|seksu|seksy|sekta|sekty|sektą|sektę|selen|seler|selim|selin|selma|senat|senna|senne|senny|sensu|sepsa|sepsy|serca|serce|sercu|serek|serem|seria|serie|serii|serio|serią|serię|serka|serki|serum|serwa|serze|serów|sesja|sesje|sesji|sesją|sesję|setce|setek|setka|setki|setką|setkę|setne|setny|setną|setów|seulu|sezam|sezon|sfera|sfery|sferą|sferę|sfora|shawa|shift|shire|shoah|siada|siadł|siana|siano|siara|siary|sidła|sieci|siedź|sieje|sieją|siema|siena|sieni|sieny|sierp|siewu|sigma|sikam|sikać|sikał|silna|silne|silni|silny|silną|silos|simon|since|singh|sinic|sinus|sitek|sitka|sitko|sitwa|sitwy|siwek|siąść|sięga|siłce|siłka|siłkę|siłom|sińce|skacz|skala|skale|skali|skalp|skalą|skalę|skanu|skany|skarb|skarg|skaut|skaza|skazy|skazę|skała|skały|skałą|skałę|skaże|skecz|skiba|skiny|sklep|skocz|skoda|skody|skoki|skoku|skora|skore|skoro|skory|skraj|skroń|skrót|skręt|skręć|skupi|skupu|skusi|skuty|skwar|skwer|skóra|skóry|skórą|skórę|skądś|skąpa|skąpe|skąpo|skąpy|skład|slaby|slajd|slang|slash|slipy|smaka|smaki|smaku|smaru|smaży|smażę|smerf|smith|smogu|smoka|smoki|smoku|smole|smoła|smoły|smród|smsem|smsów|smuci|smuda|smuga|smugi|smuty|smycz|smyka|snach|snami|snowy|snuje|snują|sobie|sobol|sobór|sobót|socha|soczi|sofia|sofie|sofii|sofią|sofię|sojka|sojuz|sokal|soków|sokół|solcu|solec|solid|solis|solna|solne|solny|sonar|sonda|sondy|sondą|sondę|sonet|sonia|sonie|sonik|sonią|sople|sopot|sorka|sorki|sortu|sosem|sosen|sosie|sosik|sosna|sosny|sosnę|sosów|soulu|sowie|spada|spadł|spaja|spala|spale|spali|spalą|spalę|spamu|spała|spało|spały|spaść|speca|spece|spice|spina|spiny|spisu|spisy|spisz|spiąć|spięć|splot|spock|spodu|spoko|spora|spore|sporo|sport|sporu|spory|sporą|spotu|spoty|spoza|spraw|spray|spryt|spust|spuść|spyta|spędź|spływ|srają|sraki|srali|srasz|sroga|srogi|srogo|srogą|sroka|sroki|ssaka|ssaki|stach|stada|stado|staff|stahl|staja|staje|stają|staję|stala|stale|stali|stalo|stalą|stana|stand|stano|stanu|stany|staną|stanę|stara|stare|stark|staro|starr|start|stary|starą|starć|starł|stasi|stawi|stawu|stawy|stała|stałe|stało|stały|stałą|staże|stażu|staży|steel|stein|steka|steki|stepu|stepy|stern|steru|stery|stich|stoch|stock|stogi|stogu|stoja|stoje|stoją|stoję|stoki|stoku|stole|stone|stopa|stopu|stopy|stopą|stopę|store|storm|story|stosu|stosy|stout|stowe|stołu|stoły|strat|straż|stref|stres|stroi|stron|strop|strun|struś|stryj|strój|stróż|stuhr|stuka|stwór|styka|styki|styku|style|stylu|stypa|stówa|stówy|stówę|stąpa|sucha|suche|sucho|suchy|suchą|sudan|sufit|sukna|sukni|sumie|sumkę|summa|sunie|sunny|super|surma|suseł|sushi|susie|suski|susza|susze|suszu|suszy|suszą|suszę|sutek|sutka|sutki|suwak|sweet|swego|swemu|swift|swing|swoim|swoja|swoje|swoją|swych|swymi|sybir|syczy|syców|syfem|syfie|syfon|syjon|sylab|synaj|synek|synem|synka|synku|synod|synom|synuś|synów|sypać|sypał|sypia|sypie|sypią|syren|syria|syrii|syrią|syrię|syrop|szach|szafa|szafy|szafą|szafę|szajs|szala|szale|szali|szalu|szalę|szans|szara|szare|szaro|szary|szarą|szata|szaty|szatą|szatę|szału|szcza|szedł|szefa|szejk|szept|szewc|sześć|szkic|szkle|szkol|szkot|szkód|szkól|szkół|szkła|szkło|szlag|szlak|szlam|szlif|szmal|szmat|szmer|szmit|sznur|szoku|szopa|szopy|szosa|szosy|szosą|szosę|szoty|szpak|szpan|szpic|szpik|szpon|szrot|sztab|sztos|sztuk|sztum|szuja|szuje|szuka|szulc|szumi|szumu|szumy|szura|szwab|szwed|szwem|szwów|szyba|szybu|szyby|szybą|szybę|szych|szyfr|szyja|szyje|szyją|szyję|szyki|szyku|szyld|szyna|szyny|szyną|szynę|szyte|szłam|szłaś|sącza|sączu|sączy|sądem|sądom|sądzi|sądzą|sądzę|sądów|sędzi|słaba|słabe|słabi|słabo|słaby|słabą|sława|sławy|sławą|sławę|słodu|słoik|słoma|słomy|słomą|słomę|słona|słone|słoni|słono|słony|słoną|słowa|słowo|słowu|słowy|słońc|słuch|sługa|sługi|sługą|sługę|słupa|słupi|słupy|służb|służy|służą|służę|słyną|tabel|table|tabor|tacie|tadek|tadka|tafla|tafli|tagów|taiji|tajna|tajne|tajni|tajny|tajną|takie|takim|takoż|taktu|takty|także|tales|talia|talie|talii|talią|talię|talku|talon|tamar|tamci|tamie|tamil|tammy|tamta|tamte|tamto|tamtą|tamże|tanga|tango|tania|tanie|tanim|tanio|tanią|tanka|tanki|tanku|tapet|taran|taras|tarcz|tarek|targa|targi|targu|tarka|tarot|tarta|tarte|tarty|tartą|tartę|taryf|tarła|tarło|tasak|tatar|tatko|tatry|tatuś|tańca|tańce|tańcu|tańcz|taśma|taśmy|taśmą|taśmę|tchem|tczew|teamu|teamy|teatr|tegoż|tejże|tekla|tekst|temat|tempa|tempo|tenis|tenor|tenże|teras|teraz|teren|termo|termy|tesco|tesla|tesli|testu|testy|tetra|tezie|theta|tiara|timem|tipsy|tirem|tirów|tknie|tknąć|tknął|tkwią|tkwić|tkwił|tlenu|toast|tobie|tobym|toczy|toczą|todze|toffi|token|tokio|tomas|tomek|tomem|tomie|tomik|tomka|tomku|tomów|tonem|toner|tonga|tonie|tonik|tonów|tonąć|topaz|topem|topie|topią|topić|topił|topos|topór|torba|torby|torbą|torbę|toreb|torem|torfu|toros|torsu|tortu|torty|toruń|torze|torów|tosia|tosta|tosty|totem|toteż|totka|totus|towar|tołpa|trach|traci|track|tracy|tracz|tracą|tracę|trafi|trakt|tramp|trans|trapi|trasa|trasy|trasą|trasę|traum|trawa|trawi|trawy|trawą|trawę|trefl|trela|trema|tremy|tremę|trend|trent|treść|trial|trick|triki|troch|troja|troje|troki|troll|tronu|tropi|tropu|tropy|trosk|truck|trudu|trudy|truje|trują|trump|trupa|trupy|trust|trwaj|trwam|trwać|trwał|trybu|tryby|trzej|trzem|trzon|trąba|trąbi|trąby|trąbą|trąbę|trąci|tubce|tubie|tubki|tudor|tulei|tulić|tuman|tunel|tunis|tupet|tupot|turbo|turcy|turek|turka|turki|turku|turni|turyn|turze|turów|tuska|tusku|tuszu|tuszy|tutaj|tutki|tutsi|tutti|tuwim|tuzin|tułów|twain|twarz|tweed|tweet|twego|twemu|twist|twoim|twoja|twoje|twoją|tworu|twory|twych|twórz|tybet|tychy|tyczy|tyczą|tyfus|tykam|tykać|tylek|tyleż|tylka|tylko|tylna|tylne|tylny|tylną|tymek|tymon|tymże|tynki|tynku|typek|typem|typie|typka|typom|typów|tyran|tyrać|tyrol|tytan|tytoń|tytus|tytuł|tyłek|tyłem|tyłka|tyłki|tyłku|tyłów|tyńcu|tęcza|tęcze|tęczy|tęczą|tęczę|tępić|tępym|tętna|tętno|tężec|tłoka|tłoki|tłoku|tłuką|tłumi|tłumu|tłumy|ubiór|uboga|ubogi|ubogą|uboju|ubrać|ubrał|ubrań|ubywa|ubyło|uchem|uciec|ucina|ucisk|uciąć|uczeń|uczmy|uczta|uczty|ucztą|ucztę|uczuć|uczyć|uczył|uczyń|ucząc|udach|udaje|udają|udaję|udali|udami|udamy|udana|udane|udany|udaną|udaru|udała|udało|udały|uderz|udowa|udową|udusi|udzie|udław|ufają|ufali|ufamy|ufasz|ugina|ugiął|ugnie|ugoda|ugody|ugodą|ugodę|ugrać|ujrzy|ujrzą|ujęta|ujęte|ujęto|ujęty|ujęła|ukaże|ukażą|ukoić|ukryj|ukryć|ukrył|układ|ukłon|ulecz|ulega|uległ|ulewa|ulewy|ulica|ulice|ulicy|ulicą|ulicę|ulmów|ulżyć|umarł|umiar|umiał|umiem|umieć|umowa|umowe|umowy|umową|umowę|umrze|umyje|umyję|umyka|umysł|umyte|umyty|umywa|umyła|umówi|uncji|unieś|unika|unity|unosi|uokik|upada|upadł|upale|uparł|upału|upały|upaść|upiec|upija|upiór|uporu|upraw|uprać|uprze|upust|upuść|upływ|uralu|urana|uranu|urazu|urazy|urban|uriel|urlop|urnie|uroda|urody|urodą|urodę|uroki|uroku|ursus|urwać|urwał|urwie|urywa|urząd|urósł|uskok|usmaż|usnąć|ustal|ustaw|ustać|ustał|ustce|ustka|ustki|ustna|ustne|ustny|ustną|ustom|ustęp|usuną|usunę|usuwa|uszka|uszko|uszne|uszyć|uszło|usług|utnie|utopi|utwór|utyka|uwaga|uwagi|uwagą|uwagę|uważa|uznam|uznać|uznał|ułani|ułoży|ułożą|ułożę|uście|uśpić|użyje|użyją|użyję|użyli|użyta|użyte|użyto|użyty|użytą|używa|użyła|użyło|użyły|wabik|wacek|wacik|wacka|wadim|wadze|wadzi|wafel|wafla|wafle|wagon|wahaj|waham|wahać|wahał|wahań|wajda|wajdy|wakat|walca|walce|walcz|waldo|walec|wales|walet|walia|walic|walii|walim|walią|walić|walił|walka|walke|walki|walką|walkę|walne|walny|walną|walnę|walor|waltz|walut|waluś|waląc|wanat|wanda|wandy|wandą|wandę|wania|wanna|wanny|wanną|wannę|wapna|wapno|warci|warda|warga|wargi|wargą|wargę|warka|warki|warsz|warta|warte|warto|warty|wartą|wartę|wasyl|wasza|wasze|waszą|watek|watki|watra|watów|wawel|wawer|wayne|wazon|wałcz|wałek|wałem|wałka|wałki|wałów|waśni|ważka|ważki|ważna|ważne|ważni|ważny|ważną|ważyć|ważył|wbija|wbije|wbiję|wbili|wbite|wbity|wbiła|wbiło|wbrew|wcale|wcina|wciąż|wczuć|wdaje|wdali|wdarł|wdała|wdech|wdowa|wdowy|wdową|wdowę|weber|wedel|wedla|wedle|wegan|weiss|wejdą|wejdę|wejdź|wejsc|wejść|wells|welon|wendy|wenta|wenus|wersu|wersy|wesel|westa|wezmą|wezmę|wełna|wełny|wełną|wełnę|weźmy|wgląd|wgrać|wgłąb|white|wiara|wiary|wiarą|wiarę|wiata|wiatr|wiaty|wiało|wicie|wicko|widać|wideo|wideł|widma|widmo|widno|widok|widow|widza|widze|widzi|widzą|widzę|widły|wiece|wiecu|wiedz|wieje|wieją|wieki|wieko|wieku|wiele|wielo|wielu|wiemy|wiera|wierz|wiesz|wieść|wieża|wieże|wieży|wieżą|wieżę|wigor|wigry|wilda|wilde|wilga|wilii|wilka|wilki|wilku|willa|wille|willi|willy|willę|wilma|wilna|wilno|winda|windy|windą|windę|winem|winie|winią|winić|winię|winka|winko|winna|winne|winni|winno|winny|winną|winyl|wiodą|wiola|wiozą|wirus|wiszą|wisła|wisły|wisłą|wisłę|witaj|witam|witać|witał|witek|witka|witos|wiwat|wizie|wizja|wizje|wizji|wizją|wizję|wizyt|wiódł|wióry|wiózł|wiąże|wiążą|wiążę|więzi|więzy|wiśle|wiśni|wjadą|wjazd|wklej|wkoło|wkurw|wkład|wlazł|wleci|wlewa|wlotu|wloty|wmówi|wnika|wnosi|wnuka|wnuki|wnęce|wnęka|wnęki|wobec|wodka|wodki|wodna|wodne|wodny|wodną|wodza|wodze|wodzu|wodzy|wodzą|wodór|wojak|wojas|wojen|wojna|wojny|wojną|wojnę|wojsk|wojów|wokal|wokół|wolał|wolfa|wolff|wolin|wolna|wolne|wolni|wolno|wolny|wolną|wonów|woolf|worda|worek|worka|worki|worku|wosku|wotum|wozem|wozie|wozić|woził|wozów|wołaj|wołam|wołać|wołał|wołek|wołga|wołyń|wołów|woźna|woźny|wożąc|wpada|wpadł|wpaść|wpisu|wpisy|wpisz|wpuść|wpłat|wpław|wpłać|wpływ|wraca|wraki|wraku|wroga|wrogi|wrogo|wrogu|wrogą|wrona|wrony|wrota|wrzos|wrzuć|wrzód|wróci|wrócą|wrócę|wróży|wróżę|wręcz|wsadź|wskaż|wspak|wstaw|wstać|wstał|wstań|wstyd|wstąp|wstęp|wsuwa|wszak|wszem|wtedy|wtopa|wtopy|wtyka|wtyki|wuhan|wujek|wujem|wujka|wujku|wyatt|wybij|wybić|wybił|wybór|wycia|wycie|wydaj|wydal|wydam|wydaw|wydać|wydał|wydań|wydmy|wydra|wydry|wygra|wygód|wyjdą|wyjdę|wyjdź|wyjmę|wyjąc|wyjąć|wyjął|wyjść|wykaz|wykaż|wykop|wykup|wykuć|wylać|wylał|wylew|wylot|wymaz|wymóg|wynik|wynos|wynoś|wypad|wypas|wypij|wypis|wypić|wypił|wyraz|wyraź|wyrok|wyrwa|wyrwę|wyrób|wysil|wyspa|wyspy|wyspą|wyspę|wysyp|wytną|wywal|wywar|wywód|wywóz|wyzna|wyłaź|wyłom|wyśle|wyślą|wyślę|wyżej|wyżsi|wyżyn|wyżyć|wzbił|wziąć|wziął|wzoru|wzory|wzrok|wzwyż|wzwód|wzywa|wódce|wódek|wódka|wódki|wódką|wódkę|wójta|wólce|wólka|wózek|wózka|wózki|wózku|wącha|wąsem|wąsik|wąska|wąski|wąsko|wąską|wąsów|wątek|wątki|wątku|wątpi|wątły|wąwóz|węchu|wędka|wędki|wędką|wędkę|węgla|węgli|węglu|węgry|węzeł|węzła|węzły|węźle|wężem|wężyk|włada|władz|włazi|włazu|włazy|włoch|włosa|włosi|włosy|włoży|włożę|włącz|wśród|yacht|yardu|yerba|yorku|young|zabaw|zabij|zabić|zabił|zabój|zabór|zacha|zacna|zacne|zacny|zadaj|zadam|zadar|zadać|zadał|zadań|zadba|zadek|zagra|zaiks|zajdą|zajdę|zajeb|zajmą|zajmę|zając|zająć|zajął|zajęć|zajść|zakaz|zakon|zakup|zalać|zalał|zalej|zalet|zalew|zamek|zamka|zamki|zamku|zamów|zamęt|zanik|zanim|zapad|zapal|zapas|zapał|zapis|zapór|zaraz|zarys|zarób|zasad|zasnę|zaspy|zasób|zatem|zatok|zator|zawal|zawał|zawiń|zawód|zawór|zazna|zaćmy|załóg|załóż|zażyć|zażył|zbada|zbawi|zbiec|zbieg|zbija|zbije|zbiry|zbita|zbite|zbity|zbiór|zbiła|zbliż|zboki|zboru|zboża|zboże|zbożu|zbroi|zbytu|zdaje|zdają|zdaję|zdali|zdamy|zdana|zdane|zdani|zdany|zdasz|zdała|zdało|zdały|zdjąć|zdjął|zdjęć|zdobi|zdoła|zdrad|zdrój|zdrów|zdziw|zdąża|zdąży|zdążą|zdążę|zebra|zebry|zefir|zegar|zeiss|zejdą|zejdę|zejdź|zejść|zelda|zeldy|zelów|zeman|zemną|zenek|zenit|zenka|zenon|zerem|zerka|zerwę|zesra|zeusa|zeżre|zgadł|zgaga|zgagi|zgagę|zgasł|zgina|zginą|zginę|zgnił|zgoda|zgody|zgodą|zgodę|zgonu|zgony|zgoła|zgrać|zgryz|zguba|zgubi|zguby|zgubę|zgłoś|ziaja|zieje|ziela|ziele|ziemi|zimie|zimna|zimne|zimno|zimny|zimną|ziomy|zioła|zioło|zipie|zięba|zięby|ziści|zjada|zjadą|zjadł|zjawa|zjawi|zjawy|zjazd|zjeba|zjeby|zjedz|zjedź|zjemy|zjesz|zjeść|zleca|zleci|zlecą|zlecę|zleje|zlewa|zlewu|zlota|zlotu|zloty|zmaga|zmarł|zmian|zmień|zmora|zmorą|zmowa|zmowy|zmowę|zmrok|zmusi|zmyje|zmyli|zmysł|zmywa|zmyła|znacz|znaja|znają|znaki|znaku|znali|znamy|znana|znane|znani|znano|znany|znaną|znasz|znała|znało|znały|znicz|znika|znikł|znosi|znowu|znęca|zofia|zofii|zofią|zofię|zombi|zonie|zoran|zorza|zorzy|zorzę|zosia|zosiu|zowie|zowąd|zośka|zośki|zrani|zraża|zrobi|zryty|zrywa|zrywu|zrywy|zrzec|zrzut|zrzuć|zsyła|zuchy|zumba|zupek|zupie|zupka|zupki|zupkę|zuzia|zużyć|zwala|zwali|zwana|zwane|zwani|zwano|zwany|zwaną|zwiad|zwiał|zwidy|zwija|zwisa|zwoje|zwoju|zwrot|zwróć|zwykł|zwęża|zwłok|zycie|zyska|zyski|zysku|ząbek|ząbki|zębem|zębie|zębów|złego|złemu|złoci|złogi|złomu|złota|złote|złoto|złoty|złotą|złość|złoża|złoże|złoży|złożą|złożę|złych|złymi|złącz|zżera|ósmej|ósmym|ćpuny|ćwicz|ćwiek|ćwoki|łacha|łachy|ładna|ładne|ładni|ładny|ładną|ładuj|łajka|łajno|łajza|łajzy|łamać|łamał|łamie|łamią|łamię|łania|łapać|łapał|łapek|łapie|łapią|łapię|łapka|łapki|łapką|łapkę|łasce|łasin|łaska|łaski|łasku|łaską|łaskę|łatać|łatek|łatka|łatki|łatkę|łatwa|łatwe|łatwo|łatwy|łatwą|ławce|ławek|ławie|ławka|ławki|ławką|ławkę|łazik|łazić|łaził|łaźni|łbach|łebie|łezka|łezki|łobuz|łodyg|łodzi|łojek|łokci|łomot|łomża|łomży|łonie|łopat|łosia|łosie|łosiu|łosoś|łotra|łotwa|łotwy|łotwą|łotwę|łowca|łowcy|łowcą|łowcę|łowią|łowić|łowił|łowów|łożem|łucja|łucji|łucka|łudzi|łuków|łupek|łupem|łupki|łupów|łusek|łuska|łuski|łuskę|łydek|łydki|łykam|łykać|łysej|łysym|łyżce|łyżek|łyżew|łyżka|łyżki|łyżką|łyżkę|łyżwy|łzach|łzami|łódce|łódek|łódka|łódki|łódką|łódkę|łózka|łózko|łóżek|łóżka|łóżko|łóżku|łącza|łącze|łączu|łączy|łączą|łączę|ścian|ściek|ściga|ścina|ścisk|ścisz|ściąć|ściął|śladu|ślady|śledź|ślepa|ślepe|ślepi|ślepo|ślepy|ślepą|ślina|ślini|śliny|śliną|ślinę|śliwa|śliwy|ślizg|ślubu|śluby|śluza|śluzu|śluzy|śluzę|śląsk|ślęży|śmiać|śmiał|śmiej|śmiem|śmieć|śmiga|śnieg|śnimy|śnisz|śniła|śniło|śniły|śpiew|śpimy|śpisz|śpiąc|środa|środy|środą|środę|śruba|śruby|śrubą|śrubę|świat|świec|świeć|świni|świra|świry|świst|świta|świtu|świty|świtą|świąd|świąt|żabce|żabia|żabie|żabka|żabki|żabką|żaden|żadna|żadne|żadni|żadną|żagań|żagla|żagle|żagli|żaków|żalem|żalił|żarem|żartu|żarty|żaryn|żarło|żałuj|żeber|żebra|żebro|żebym|żebyś|żegna|żelem|żelki|żenić|żeton|żeśmy|żmija|żmije|żmijo|żmuda|żnina|żniwa|żniwo|żonie|żonka|żonki|żonom|żresz|żubra|żubry|żucia|żukow|żuraw|żurek|żużel|żużla|żużlu|żwawo|żwiru|życia|życie|życiu|życzy|życzą|życzę|żydem|żydom|żydzi|żydów|żyjmy|żyjąc|żylne|żytni|żywca|żywcu|żywej|żywic|żywią|żywić|żywię|żywił|żywot|żywym|żyzna|żyzne|żyzną|żyłam|żyłaś|żyłem|żyłeś|żyłka|żyłki|żyłkę|żółci|żółta|żółte|żółto|żółty|żółtą|żółwi|żądam|żądać|żądał|żądań|żądny|żądza|żądze|żądzy|żądzą|żądzę|żądło'.split('|');
 
