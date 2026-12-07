@@ -3862,7 +3862,7 @@ function badgeList() {
   STAGES.forEach(function (s, i) { b.push(['st' + stK(i), s.name, (i + 1) + '. állomás: minden lecke és pakli kész', stageDone(s), 'pin', 'u']); });
   b.push(['viz1', 'Első vizsga', 'Egy letett állomásvizsga, legalább 80%-kal', typeof examsPassed === 'function' && STAGES.some(function (s, i) { return examPassed(i); }), 'medal', 'u']);
   b = b.concat([
-    ['tort0', 'A hátizsák', 'A folytatásos történet első évada, mind az ötven rész', stl && stLeft(0) === 0, 'scroll', 'o'],
+    ['tort0', 'A hátizsák', 'Az Út története, mind a ' + (typeof STORY0 !== 'undefined' ? STORY0.eps.length : 85) + ' rész', stl && stLeft(0) === 0, 'scroll', 'o'],
     ['tort', 'Kard és pohár', 'A második évad mind a tíz része', stl && stSeasons().length > 1 && stLeft(1) === 0, 'scroll', 'o'],
     ['tort2', 'Kinga gyűrűje', 'A harmadik évad mind a tíz része, öt saját döntéssel', stl && stSeasons().length > 2 && stLeft(2) === 0, 'scroll', 'o'],
     ['o10', 'Tíz olvasmány', 'Tíz elolvasott olvasmány a Könyvtárból', rdn >= 10, 'book', 'o'],
@@ -6538,7 +6538,7 @@ var STEM = {
   wave: emb('<path d="M3 14.5c1.5-1.6 3-1.6 4.5 0s3 1.6 4.5 0 3-1.6 4.5 0 3 1.6 4.5 0M3 19c1.5-1.6 3-1.6 4.5 0s3 1.6 4.5 0 3-1.6 4.5 0 3 1.6 4.5 0"/><circle cx="15.5" cy="7.2" r="2.7"/>'),
   glass: emb('<path d="M6 3.8h12l-1.6 15.4a1.8 1.8 0 01-1.8 1.6H9.4a1.8 1.8 0 01-1.8-1.6z"/><path d="M6.7 10.2h10.6M10.6 13.8h.01M13.6 15.4h.01M11.2 17.4h.01"/>')
 };
-/* v21: az első évad a kezdőké («Plecak», A0-tól), utána a két régi évad */
+/* v21: az első évad a kezdőké («Plecak», A0-tól), utána a két régi évad. v25: az első évad az Út teljes története (p1–p85, 12 állomás). */
 function stSeasons() { var a = []; if (typeof STORY0 !== 'undefined') a.push(STORY0); if (typeof STORY !== 'undefined') { if (!STORY.em) STORY.em = 'toast'; a.push(STORY); } if (typeof STORY2 !== 'undefined') { if (!STORY2.em) STORY2.em = 'ring'; a.push(STORY2); } return a; }
 function stInit() {
   STX = {}; STE = [];
@@ -6634,7 +6634,7 @@ ROUTES.tortenet = function () {
   ST_BACK = 'tortenet';
   var ss = stSeasons(), cs = stCurSn(), m = stMap(), dn = STE.filter(function (e) { return m[e.id]; }).length, td = stToday();
   var h = topBar('Folytatásos történet', ss.length + ' évad · ' + STE.length + ' rész', 'konyvtar') + '<div class="stack">';
-  h += '<section class="card key"><p class="small">' + (stMulti() ? 'Az évadok sorban követik egymást: az első a kezdőké, a többi egyre nehezebb. A részek az Úton is ott vannak, az állomások között.' : esc(ss[0].s)) + '</p>'
+  h += '<section class="card key"><p class="small">' + (stMulti() ? 'Az első évad az Út története: mind a tizenkét állomáson és a köztük vezető utakon játszódik, A0-tól C2-ig, a részei az Úton is ott vannak, az állomások leckéi között. A második és a harmadik évad önálló történet a haladóknak, csak itt olvasható.' : esc(ss[0].s)) + '</p>'
     + '<div class="row" style="margin-top:12px"><div class="bignum">' + dn + ' <small>/ ' + STE.length + ' rész</small></div></div>'
     + (td ? '<a class="btn wide" style="margin-top:12px" href="#tortenet-' + td.id + '">' + (dn ? 'Itt tartasz: ' : 'Az első rész: ') + '<i class="plq" lang="pl">' + esc(td.t) + '</i></a><p class="tiny muted center" style="margin-top:8px">' + (stMulti() ? (td.sn + 1) + '. évad, ' : '') + (td.k + 1) + '. rész · ' + esc(td.city) + ' · ' + esc(td.lvl) + '</p>'
       : '<p class="small" style="margin-top:10px">' + (dn >= STE.length ? stEndTxt(cs) : 'A régi részek újraolvashatók, meghallgathatók.') + '</p>')
@@ -9134,6 +9134,14 @@ var ST_SP = {
   p21: 'rynek|day|mate', p22: 'ulica|day|mate,zdjecie', p23: 'kawiarnia|day|kasia,kubek', p24: 'kawiarnia|dusk|kasia,mate', p25: 'kawiarnia|dusk|kasia,list', p26: 'wawel|dusk|kasia,mate', p27: 'wawel|dusk|smok', p28: 'ulica|night|kasia,mate', p29: 'pokoj|night|mate,list', p30: 'peron|dawn|kasia,mate',
   p31: 'jasna|day|mate', p32: 'ulica|day|mate,plecak', p33: 'ulica|day|sasiadka,mate', p34: 'ogrod|day|babcia', p35: 'kuchnia|day|babcia,pierogi', p36: 'kuchnia|dusk|babcia,mate', p37: 'ogrod|dusk|babcia,telefon', p38: 'pokoj|night|babcia,zdjecie', p39: 'kuchnia|dawn|sloik', p40: 'pociag|day|mate,notes',
   p41: 'wroclaw|day|mate,plecak', p42: 'wroclaw|day|krasnal', p43: 'galeria|day|mate', p44: 'galeria|day|tomek,mate', p45: 'most|dusk|ola', p46: 'most|dusk|ola,mate', p47: 'most|dusk|ola,aparat', p48: 'galeria|night|ola,tomek,mate', p49: 'galeria|dusk|ola,babcia,kasia', p50: 'most|dawn|ola,mate,krasnal',
+  /* v25: a felső hét állomás (Poznań → Warszawa); az első kép mindig az odavezető út */
+  p51: 'peron|dusk|ola,mate,telefon', p52: 'rynek|day|ola,mate', p53: 'kawiarnia|day|ola,mate,kubek', p54: 'ulica|dusk|kolega,mate', p55: 'pokoj|night|mate,telefon',
+  p56: 'pociag|day|ola,mate', p57: 'morze|day|mate,ola', p58: 'ulica|day|sasiadka,mate,sloik', p59: 'morze|night|ola,mate', p60: 'kawiarnia|day|sasiadka,mate,sloik',
+  p61: 'morze|dawn|mate,ola', p62: 'most|day|ola,mate', p63: 'galeria|day|babcia,mate', p64: 'ulica|dusk|mate,telefon', p65: 'pokoj|dawn|list',
+  p66: 'droga|night|babcia,mate', p67: 'jasna|day|mate', p68: 'most|dusk|ola,mate', p69: 'galeria|day|kasia,mate,ola', p70: 'jezioro|dusk|ola,mate',
+  p71: 'pociag|dusk|ola,mate,notes', p72: 'ulica|day|ola,mate', p73: 'wawel|day|ola,mate', p74: 'kawiarnia|night|ola,mate', p75: 'pokoj|night|ola,telefon',
+  p76: 'droga|day|ola,mate,plecak', p77: 'ogrod|day|ola,mate', p78: 'ogrod|dusk|mate,ola', p79: 'galeria|dusk|ola,mate', p80: 'kuchnia|night|ola,mate,notes',
+  p81: 'pociag|day|mate,ola', p82: 'rynek|day|ola,mate', p83: 'most|rain|kolega,pies', p84: 'peron|day|babcia,ola,mate', p85: 'galeria|dusk|ola,mate,zdjecie',
   e1: 'pokoj|night|szabla,list', e2: 'schronisko|rain|bence', e3: 'ulica|day|bence,zdjecie', e4: 'jasna|day|bence', e5: 'most|rain|bence', e6: 'wroclaw|day|bence,ola', e7: 'morze|day|bence,ola', e8: 'ulica|snow|bence,ola', e9: 'pokoj|dawn|babcia,bence', e10: 'ogrod|dusk|ola,bence,szabla',
   e11: 'ulica|day|bence,pierscien', e12: 'kopalnia|night|bence', e13: 'kopalnia|night|pierscien', e14: 'jasna|day|ola,bence', e15: 'pociag|dusk|ola,list', e16: 'wroclaw|dusk|ola,bence,piernik', e17: 'droga|night|notes', e18: 'most|day|ola,bence', e19: 'jezioro|day|babcia,bence', e20: 'jasna|day|ola,bence,pierscien' };
 function stIm(e) { return scn(ST_SP[e.id] || e.im || ST_IM[e.id], e.hu); }
@@ -17514,10 +17522,11 @@ HZ = HZ.filter(function (P) { return !P.w; });
 })();
 
 /* v21: a folytatásos történet kezdő évada: «Plecak» (A hátizsák). Saját, kitalált történet, A0 → B1, öt állomás, állomásonként tíz rövid rész.
+   v25: a folytatás a felső hét állomáson a 48b.js-ben (p51–p85), így az évad az Út mind a tizenkét állomását lefedi.
    A nyelvtan az Út állomásait követi: Budapesten csak jelen idő és alapmondatok, Zakopanéban tárgy- és birtokos eset, Krakkóban múlt idő,
    Częstochowában jövő idő és felszólítás, Wrocławban összetett mondatok.
    Sor: [lengyel, magyar, hang ('m' = férfi szereplő, 'f' = női szereplő, '' = elbeszélő), bekezdés vége]; im: az illusztráció. */
-var STORY0 = { t: 'Plecak', hu: 'A hátizsák', em: 'letter', s: 'Kezdőknek, az első naptól: Máté talál egy hátizsákot a Keleti pályaudvaron, és elindul, hogy visszaadja a gazdájának. Öt város, ötven rövid rész; a szöveg veled együtt nehezedik.', eps: [] };
+var STORY0 = { t: 'Plecak', hu: 'A hátizsák', em: 'letter', s: 'Az Út története, az első naptól a C2-ig: Máté talál egy hátizsákot a Keleti pályaudvaron, és elindul, hogy visszaadja a gazdájának. Az Út mind a tizenkét állomásán és a köztük vezető utakon játszódik; a szöveg veled együtt nehezedik.', eps: [] };
 function Ep0(o) { STORY0.eps.push(o); }
 
 /* ---------- 1. Budapest (A0) ---------- */
@@ -18106,7 +18115,469 @@ Ep0({ id: 'p50', city: 'Wrocław', lvl: 'B1', im: 'plecak', t: 'Czyj to plecak?'
   ['Na moście za nimi mały krasnal z brązu trzymał w ręku kłódkę i się uśmiechał.', 'Mögöttük a hídon egy kis bronztörpe lakatot tartott a kezében, és mosolygott.', '', 1]],
   g: [['we dwoje', 'kettesben'], ['nieść', 'vinni'], ['z przyzwyczajenia', 'megszokásból'], ['zostawić sobie', 'megtartani'], ['i tak', 'úgyis'], ['bym zgubiła', 'elveszíteném (nő mondja)'], ['jeśli', 'ha'], ['kilka', 'néhány']],
   x: [['mc', 'Mit ad Ola Máténak?', ['az új telefonszámát és a zöld hátizsákot', 'a fényképezőgépét', 'egy vonatjegyet', 'egy képet a kiállításról'], ''], ['mc', 'Mit tesz Ola, ha Máté elveszíti a hátizsákot?', ['elmegy Budapestre megkeresni', 'haragudni fog', 'vesz egy újat', 'semmit'], '']],
-  next: 'Vége az első évadnak. A második évadban Bence, egy budapesti történelemtanár talál valamit a nagymamája szekrényében.' });
+  next: 'Este indul a budapesti vonat. De a peronon megcsörren Ola telefonja.' });
+
+/* v25: a «Plecak» folytatása a felső hét állomáson (p51–p85), hogy a történet egy az egyben kövesse az Utat:
+   minden állomásnak öt része van, az első mindig az odavezető úton játszódik, a többi a városban.
+   Poznań B1, Szczecin B1, Gdańsk B2, Vilnius B2, Lublin C1, Czarnolas C1, Warszawa C2. A nyelvtan az állomás tananyagát követi.
+   A vezérfonal: hét város, hét „híd, amely nem látszik” – lengyel–magyar kapcsolatok, állomásonként egy.
+   Saját, kitalált történet; a szereplők kitaláltak. A történelmi tények valósak (1956-os véradás, paprykarz, borostyánút,
+   Báthory és a vilniusi egyetem, a lublini unió, Kochanowski és Balassi, az 1920-as lőszerszállítmány, az 1939-es menekültek).
+   Bem nem szerepel. Idézet csak 1929 előtt megjelent műből van (Mickiewicz 1834, Kochanowski 1580 és 1584). */
+
+/* ---------- 6. Poznań (B1) ---------- */
+Ep0({ id: 'p51', city: 'Poznań', lvl: 'B1', im: 'dworzec', t: 'Peron trzeci', hu: 'A harmadik vágány', tx: [
+  ['Wieczorem Máté stał na dworcu we Wrocławiu i czekał na pociąg do Budapesztu.', 'Este Máté a wrocławi pályaudvaron állt, és a budapesti vonatra várt.'],
+  ['Miał bilet, zielony plecak i dziwne uczucie, że coś się kończy za wcześnie.', 'Volt jegye, zöld hátizsákja, és az a furcsa érzése, hogy valami túl korán ér véget.', '', 1],
+  ['– Máté! Poczekaj! – Ola biegła przez peron z telefonem w ręku.', '– Máté! Várj! – Ola telefonnal a kezében futott végig a peronon.', 'f'],
+  ['– Dzwoniła kuratorka z Warszawy. Była wczoraj na wernisażu. Chce zrobić moją wystawę w Warszawie, za trzy tygodnie!', '– Telefonált egy varsói kurátor. Ott volt tegnap a megnyitón. Meg akarja rendezni a kiállításomat Varsóban, három hét múlva!', 'f'],
+  ['– To wspaniale! Masz przecież zdjęcia.', '– Ez nagyszerű! Hiszen megvannak a képeid.', 'm'],
+  ['– Nie te. Chce nowych. Siedem miast, siedem zdjęć. I tytuł już ma: „Mosty, których nie widać”.', '– Nem ezek kellenek neki. Újakat akar. Hét város, hét kép. És a címe is megvan már: „Hidak, amelyek nem látszanak”.', 'f', 1],
+  ['– To twój tytuł, Máté. Gdybyś pojechał ze mną, łatwiej bym je znalazła.', '– Ez a te címed, Máté. Ha velem jönnél, könnyebben megtalálnám őket.', 'f'],
+  ['Máté spojrzał na swój bilet, a potem na tablicę odjazdów.', 'Máté ránézett a jegyére, aztán az indulási táblára.'],
+  ['– Dokąd jedzie pociąg z peronu trzeciego?', '– Hová megy a vonat a harmadik vágányról?', 'm'],
+  ['– Do Poznania. Za sześć minut.', '– Poznańba. Hat perc múlva.', 'f', 1]],
+  g: [['uczucie', 'érzés'], ['kończyć się', 'véget érni'], ['biec', 'futni'], ['kuratorka', 'kurátor (nő)'], ['wystawa', 'kiállítás'], ['przecież', 'hiszen'], ['gdybyś pojechał', 'ha (el)jönnél'], ['łatwiej', 'könnyebben'], ['tablica odjazdów', 'indulási tábla']],
+  x: [['mc', 'Mit akar a varsói kurátor?', ['hét új képet hét városból', 'a régi budapesti képeket', 'hogy Ola Varsóba költözzön', 'egy képet Mátéról'], '«Siedem miast, siedem zdjęć.»'], ['mc', 'Miért kéri Ola, hogy Máté vele menjen?', ['mert vele könnyebben megtalálná a láthatatlan hidakat', 'mert nem tud egyedül vonatjegyet venni', 'mert fél egyedül', 'mert Máté jól fényképez'], '«Gdybyś pojechał ze mną, łatwiej bym je znalazła.»']],
+  next: 'Poznań főterén délben mindenki felfelé néz.' });
+Ep0({ id: 'p52', city: 'Poznań', lvl: 'B1', im: 'rynek', t: 'Koziołki', hu: 'A kecskék', tx: [
+  ['W Poznaniu na Starym Rynku stał tłum ludzi i wszyscy patrzyli w górę.', 'Poznańban az Óváros főterén tömeg állt, és mindenki felfelé nézett.'],
+  ['– Na co oni czekają? – zapytał Máté.', '– Mire várnak? – kérdezte Máté.', 'm'],
+  ['– Na koziołki. Jest prawie dwunasta – powiedziała Ola.', '– A kecskékre. Mindjárt tizenkettő – mondta Ola.', 'f', 1],
+  ['Kiedy zegar na ratuszu zaczął bić, nad nim otworzyły się małe drzwiczki.', 'Amikor a városháza órája ütni kezdett, fölötte kinyílt egy kis ajtó.'],
+  ['Wyszły z nich dwa blaszane koziołki i dwanaście razy stuknęły się rogami.', 'Két bádogkecske jött ki rajta, és tizenkétszer összekoccantotta a szarvát.', '', 1],
+  ['Dzieci liczyły głośno, a dorośli robili zdjęcia telefonami.', 'A gyerekek hangosan számoltak, a felnőttek telefonnal fényképeztek.'],
+  ['Tylko Ola stała tyłem do ratusza i fotografowała ludzi, którzy patrzyli w górę.', 'Csak Ola állt háttal a városházának, és azokat fényképezte, akik felfelé néztek.', '', 1],
+  ['– A gdzie tu jest nasz most? – zapytał Máté.', '– És hol van itt a mi hidunk? – kérdezte Máté.', 'm'],
+  ['– Nie wiem. Po to tu jesteśmy, żeby go znaleźć.', '– Nem tudom. Azért vagyunk itt, hogy megtaláljuk.', 'f', 1]],
+  g: [['tłum', 'tömeg'], ['patrzeć w górę', 'felfelé nézni'], ['ratusz', 'városháza'], ['bić', 'ütni (óra)'], ['drzwiczki', 'kis ajtó'], ['blaszany', 'bádog-'], ['stuknąć się rogami', 'összekoccantani a szarvukat'], ['tyłem do', 'háttal valaminek'], ['po to, żeby', 'azért, hogy']],
+  x: [['mc', 'Mi történik délben a poznańi városházán?', ['két bádogkecske tizenkétszer összekoccantja a szarvát', 'megszólal egy trombita', 'kinyitják a kaput', 'harangoznak a templomban'], ''], ['mc', 'Mit fényképez Ola?', ['az embereket, akik felfelé néznek', 'a kecskéket', 'a városházát', 'Mátét'], '«stała tyłem do ratusza»']],
+  next: 'Egy kávézó, két kifli és egy szó, amit Máté nem ért.' });
+Ep0({ id: 'p53', city: 'Poznań', lvl: 'B1', im: 'kawiarnia', t: 'Pyry i rogale', hu: 'Krumpli és kifli', tx: [
+  ['Po południu usiedli w małej kawiarni przy rynku.', 'Délután leültek egy kis kávézóban a főtér mellett.'],
+  ['– Dwa rogale świętomarcińskie i dwie kawy – zamówiła Ola.', '– Két Szent Márton-kiflit és két kávét – rendelt Ola.', 'f'],
+  ['Rogal był ciężki, słodki i pełny białego maku.', 'A kifli nehéz volt, édes, és tele fehér mákkal.', '', 1],
+  ['– Smakuje wam, tej? – zapytała kelnerka.', '– Ízlik, tej? – kérdezte a pincérnő.', 'f'],
+  ['– „Tej”? Co to znaczy? – szepnął Máté.', '– „Tej”? Az mit jelent? – suttogta Máté.', 'm'],
+  ['– Nic. Tak się tu mówi. W Poznaniu mówi się też „pyry”, a nie „ziemniaki”.', '– Semmit. Itt így mondják. Poznańban a krumplit is úgy mondják, hogy „pyry”, nem úgy, hogy „ziemniaki”.', 'f', 1],
+  ['– Czyli muszę się nauczyć jeszcze jednego polskiego?', '– Vagyis még egy lengyelt meg kell tanulnom?', 'm'],
+  ['– Spokojnie. Żeby zrozumieć poznaniaka, wystarczy zjeść z nim rogala – zaśmiała się kelnerka.', '– Nyugalom. Ahhoz, hogy megérts egy poznańit, elég megenni vele egy kiflit – nevetett a pincérnő.', 'f', 1]],
+  g: [['rogal świętomarciński', 'Szent Márton-kifli (poznańi mákos sütemény)'], ['mak', 'mák'], ['kelnerka', 'pincérnő'], ['tak się mówi', 'így mondják'], ['pyry', 'krumpli (poznańi tájszó)'], ['nauczyć się', 'megtanulni'], ['wystarczy', 'elég'], ['poznaniak', 'poznańi ember']],
+  x: [['mc', 'Mit jelent Poznańban a «pyry»?', ['krumpli', 'kifli', 'kávé', 'kecske'], '«pyry, a nie ziemniaki»'], ['mc', 'Mi kell a pincérnő szerint ahhoz, hogy megérts egy poznańit?', ['megenni vele egy kiflit', 'megtanulni a tájszólást', 'tíz évig ott lakni', 'szótárt venni'], '']],
+  next: 'Egy tér két magas kereszttel, és egy idős úr, aki 1956-ban tizenhét éves volt.' });
+Ep0({ id: 'p54', city: 'Poznań', lvl: 'B1', im: 'miasto', t: 'Cztery godziny', hu: 'Négy óra', tx: [
+  ['Wieczorem doszli do placu, na którym stały dwa wysokie krzyże.', 'Este egy térre értek, ahol két magas kereszt állt.'],
+  ['– To pomnik Czerwca pięćdziesiątego szóstego roku – powiedziała Ola. – Robotnicy wyszli wtedy na ulice.', '– Ez az 1956. júniusi emlékmű – mondta Ola. – A munkások akkor az utcára vonultak.', 'f'],
+  ['Na ławce obok siedział starszy pan i słuchał, jak rozmawiają.', 'A mellettük lévő padon egy idős úr ült, és hallgatta, ahogy beszélgetnek.', '', 1],
+  ['– Pan jest z Węgier? – zapytał. – To ja panu coś powiem.', '– Ön magyar? – kérdezte. – Akkor mondok önnek valamit.', 'm'],
+  ['– Jesienią tamtego roku, kiedy walczył Budapeszt, całe miasto oddawało dla was krew.', '– Annak az évnek az őszén, amikor Budapest harcolt, az egész város vért adott nektek.', 'm'],
+  ['– Miałem siedemnaście lat. Stałem w kolejce cztery godziny i bałem się tylko, że mi powiedzą: „Jesteś za młody”.', '– Tizenhét éves voltam. Négy órát álltam sorban, és csak attól féltem, hogy azt mondják: „Túl fiatal vagy.”', 'm', 1],
+  ['Máté chciał podziękować, ale nie znalazł żadnego słowa.', 'Máté meg akarta köszönni, de egyetlen szót sem talált.'],
+  ['Starszy pan położył mu rękę na ramieniu, a Ola podniosła aparat.', 'Az idős úr a vállára tette a kezét, Ola pedig felemelte a fényképezőgépet.', '', 1]],
+  g: [['krzyż', 'kereszt'], ['pomnik', 'emlékmű'], ['robotnik', 'munkás'], ['wyjść na ulice', 'az utcára vonulni'], ['jesienią', 'ősszel'], ['walczyć', 'harcolni'], ['oddawać krew', 'vért adni'], ['kolejka', 'sor'], ['bać się', 'félni'], ['ramię', 'váll']],
+  x: [['mc', 'Mit tettek a poznańiak 1956 őszén?', ['vért adtak a magyaroknak', 'pénzt gyűjtöttek', 'Budapestre utaztak', 'leveleket írtak'], '«całe miasto oddawało dla was krew»'], ['mc', 'Mitől félt az idős úr tizenhét évesen a sorban?', ['hogy azt mondják, túl fiatal', 'hogy elfogy a hely', 'a tűtől', 'hogy lekési a vonatot'], '']],
+  next: 'Megvan az első kép. És megszólal Máté telefonja.' });
+Ep0({ id: 'p55', city: 'Poznań', lvl: 'B1', im: 'telefon', t: 'Pierwsze zdjęcie', hu: 'Az első kép', tx: [
+  ['W hostelu Ola pokazała mu zdjęcie na małym ekranie aparatu.', 'A hostelben Ola megmutatta neki a képet a gép kis kijelzőjén.'],
+  ['Była na nim stara ręka na młodym ramieniu. Nic więcej.', 'Egy öreg kéz volt rajta egy fiatal vállon. Semmi több.'],
+  ['– To jest pierwszy most – powiedziała. – Teraz potrzebuję podpisu. Napiszesz?', '– Ez az első híd – mondta. – Most kell hozzá egy képaláírás. Megírod?', 'f', 1],
+  ['Máté myślał długo, a potem napisał: „Poznań. Cztery godziny w kolejce”.', 'Máté sokáig gondolkodott, aztán ezt írta: „Poznań. Négy óra sorban állás.”'],
+  ['Wtedy zadzwonił jego telefon. To był Bálint.', 'Ekkor megszólalt a telefonja. Bálint volt az.', '', 1],
+  ['– Gdzie ty jesteś? Pierwszego września masz egzamin poprawkowy!', '– Hol vagy? Szeptember elsején pótvizsgád van!', 'm'],
+  ['– Wiem. Wrócę na czas. Ale chciałbym najpierw coś skończyć.', '– Tudom. Időben hazaérek. De előbb szeretnék befejezni valamit.', 'm'],
+  ['Ola udawała, że nie słucha. Liczyła na palcach: jedno miasto mamy, zostało sześć.', 'Ola úgy tett, mintha nem figyelne. Az ujjain számolt: egy város megvan, hat van hátra.', '', 1]],
+  g: [['ekran', 'kijelző'], ['podpis', 'képaláírás, aláírás'], ['zadzwonić', 'megcsörrenni, telefonálni'], ['egzamin poprawkowy', 'pótvizsga'], ['wrócić na czas', 'időben visszaérni'], ['chciałbym', 'szeretnék'], ['udawać, że', 'úgy tenni, mintha'], ['liczyć na palcach', 'az ujján számolni'], ['zostało', 'maradt, hátravan']],
+  x: [['mc', 'Mi látszik az első képen?', ['egy öreg kéz egy fiatal vállon', 'a két kereszt', 'a kecskék a városházán', 'Ola és Máté'], ''], ['mc', 'Miért telefonál Bálint?', ['mert Máténak szeptember elsején pótvizsgája van', 'mert elveszett a hátizsák', 'mert Lengyelországba akar jönni', 'mert pénzt kér'], '«egzamin poprawkowy»']],
+  next: 'Vonat észak felé. Máté úgy tudja, Szczecin a tengernél van.' });
+
+/* ---------- 7. Szczecin (B1) ---------- */
+Ep0({ id: 'p56', city: 'Szczecin', lvl: 'B1', im: 'pociag', t: 'Na północ', hu: 'Északnak', tx: [
+  ['Pociąg do Szczecina jechał przez płaski, zielony kraj.', 'A szczecini vonat lapos, zöld vidéken haladt.'],
+  ['Za oknem były sosnowe lasy, jeziora i małe stacje, których nazw Máté nie umiał przeczytać.', 'Az ablakon túl fenyvesek, tavak és kis állomások voltak, amelyeknek a nevét Máté nem tudta kiolvasni.', '', 1],
+  ['– Zagrajmy – powiedziała Ola. – Ja mówię słowo, a ty układasz zdanie. „Zanim”.', '– Játsszunk – mondta Ola. – Én mondok egy szót, te mondatot alkotsz belőle. „Mielőtt”.', 'f'],
+  ['– Zanim cię poznałem, myślałem, że polski jest niemożliwy.', '– Mielőtt megismertelek, azt hittem, a lengyel lehetetlen.', 'm'],
+  ['– A teraz?', '– És most?', 'f'],
+  ['– Teraz myślę, że jest tylko bardzo trudny.', '– Most azt gondolom, hogy csak nagyon nehéz.', 'm', 1],
+  ['– Twoja kolej. Dlaczego ciągle coś gubisz?', '– Te jössz. Miért veszítesz el folyton valamit?', 'm'],
+  ['– Bo odkąd mam aparat, patrzę na świat tylko przez obiektyw. A plecak stoi zawsze za moimi plecami.', '– Mert amióta megvan a gépem, csak az objektíven át nézem a világot. A hátizsák meg mindig a hátam mögött áll.', 'f', 1]],
+  g: [['płaski', 'lapos'], ['sosnowy las', 'fenyves'], ['stacja', 'állomás'], ['układać zdanie', 'mondatot alkotni'], ['zanim', 'mielőtt'], ['niemożliwy', 'lehetetlen'], ['twoja kolej', 'te jössz'], ['ciągle', 'folyton'], ['gubić', 'elveszíteni'], ['odkąd', 'amióta'], ['obiektyw', 'objektív']],
+  x: [['mc', 'Mit gondolt Máté a lengyelről, mielőtt megismerte Olát?', ['hogy lehetetlen', 'hogy könnyű', 'hogy olyan, mint a magyar', 'hogy unalmas'], '«Zanim cię poznałem…»'], ['mc', 'Miért veszít el Ola folyton valamit?', ['mert csak az objektíven át nézi a világot', 'mert mindig siet', 'mert túl sok csomagja van', 'mert rossz a memóriája'], '']],
+  next: 'Szczecinben Máté megkérdezi, merre van a strand. Kinevetik.' });
+Ep0({ id: 'p57', city: 'Szczecin', lvl: 'B1', im: 'morze', t: 'Miasto bez morza', hu: 'Város tenger nélkül', tx: [
+  ['Kiedy tylko wysiedli z pociągu, Máté zapytał o drogę na plażę.', 'Amint leszálltak a vonatról, Máté megkérdezte, merre van a strand.'],
+  ['– Na plażę? – zaśmiał się taksówkarz. – Do morza jest stąd sto kilometrów!', '– A strand? – nevetett a taxis. – A tenger innen száz kilométer!', 'm'],
+  ['– Ale przecież Szczecin to port!', '– De hiszen Szczecin kikötő!', 'm'],
+  ['– Port, ale nad Odrą. Statki płyną stąd do morza rzeką i zalewem.', '– Kikötő, de az Odera partján. A hajók innen a folyón és a lagúnán át jutnak ki a tengerre.', 'm', 1],
+  ['Poszli na Wały Chrobrego, wysokie tarasy nad wodą.', 'Elmentek a Wały Chrobregóra, a víz fölötti magas teraszokra.'],
+  ['W dole stały żaglowce, a po drugiej stronie rzeki pracowały dźwigi.', 'Lent vitorlások álltak, a folyó túlpartján daruk dolgoztak.', '', 1],
+  ['– To największa rzeka, jaką widziałeś? – zapytała Ola.', '– Ez a legnagyobb folyó, amit valaha láttál? – kérdezte Ola.', 'f'],
+  ['– Przepraszam, ale mieszkam nad Dunajem – odpowiedział Máté i pierwszy raz to on się z niej śmiał.', '– Bocsánat, de én a Duna partján lakom – felelte Máté, és most először ő nevetett Olán.', 'm', 1]],
+  g: [['wysiąść', 'leszállni'], ['plaża', 'strand'], ['taksówkarz', 'taxis'], ['port', 'kikötő'], ['statek', 'hajó'], ['zalew', 'lagúna, öböl'], ['taras', 'terasz'], ['żaglowiec', 'vitorlás hajó'], ['dźwig', 'daru'], ['po drugiej stronie', 'a túloldalon']],
+  x: [['mc', 'Milyen messze van Szczecintől a tenger?', ['száz kilométerre', 'öt percre', 'a város közepén van', 'ezer kilométerre'], ''], ['mc', 'Miért nevet Máté Olán?', ['mert ő a Duna partján lakik, és az nagyobb folyó', 'mert Ola elveszítette a jegyét', 'mert Ola fél a víztől', 'mert Ola nem ismeri a várost'], '«mieszkam nad Dunajem»']],
+  next: 'Egy piros konzervdoboz a polcon, rajta egy magyar szó.' });
+Ep0({ id: 'p58', city: 'Szczecin', lvl: 'B1', im: 'sloik', t: 'Paprykarz', hu: 'A paprikás', tx: [
+  ['W małym sklepie przy porcie Máté zobaczył na półce czerwoną puszkę.', 'Egy kis boltban a kikötő mellett Máté egy piros konzervdobozt látott meg a polcon.'],
+  ['– „Paprykarz szczeciński”. Ola, to jest węgierskie słowo! U nas mówi się „paprikás”.', '– „Paprykarz szczeciński”. Ola, ez magyar szó! Nálunk úgy mondják: „paprikás”.', 'm'],
+  ['– I co jest w waszym paprykarzu?', '– És mi van a ti paprikásotokban?', 'f'],
+  ['– Mięso, cebula, papryka i śmietana.', '– Hús, hagyma, paprika és tejföl.', 'm', 1],
+  ['– A w naszym jest ryba, ryż i pomidory – powiedziała sprzedawczyni. – Wymyślono go tutaj, w zakładach rybnych, ponad pół wieku temu.', '– A miénkben hal, rizs és paradicsom van – mondta az eladónő. – Itt találták ki, a halfeldolgozóban, több mint fél évszázada.', 'f'],
+  ['Kupili puszkę i chleb, a potem usiedli na schodach nad rzeką.', 'Vettek egy dobozt és kenyeret, aztán leültek a lépcsőre a folyó fölött.', '', 1],
+  ['– I jak? – zapytała Ola.', '– Na, milyen? – kérdezte Ola.', 'f'],
+  ['– Nie ma w tym nic węgierskiego oprócz nazwy. Ale jest pyszne.', '– A nevén kívül nincs benne semmi magyar. De nagyon finom.', 'm'],
+  ['– No to mamy drugi most. Most w puszce.', '– Akkor megvan a második híd. Híd konzervdobozban.', 'f', 1]],
+  g: [['półka', 'polc'], ['puszka', 'konzervdoboz'], ['śmietana', 'tejföl'], ['ryż', 'rizs'], ['sprzedawczyni', 'eladónő'], ['wymyślić', 'kitalálni'], ['zakłady rybne', 'halfeldolgozó üzem'], ['pół wieku', 'fél évszázad'], ['oprócz', 'kívül'], ['pyszny', 'nagyon finom']],
+  x: [['mc', 'Mi van a szczecini «paprykarz»-ban?', ['hal, rizs és paradicsom', 'hús, hagyma és tejföl', 'csak paprika', 'krumpli és kolbász'], ''], ['mc', 'Mi magyar benne Máté szerint?', ['csak a neve', 'az íze', 'a receptje', 'semmi, még a neve sem'], '«nic węgierskiego oprócz nazwy»']],
+  next: 'Este kigyulladnak a kikötő öreg darui, és Ola a nagyapjáról mesél.' });
+Ep0({ id: 'p59', city: 'Szczecin', lvl: 'B1', im: 'morze', t: 'Dźwigozaury', hu: 'A darusauruszok', tx: [
+  ['Wieczorem stare dźwigi w porcie zaświeciły się na niebiesko i zielono.', 'Este a kikötő régi darui kéken és zölden kigyulladtak.'],
+  ['– Ludzie mówią na nie „dźwigozaury”, bo wyglądają jak dinozaury – powiedziała Ola.', '– Az emberek „darusauruszoknak” hívják őket, mert úgy néznek ki, mint a dinoszauruszok – mondta Ola.', 'f', 1],
+  ['Długo siedzieli nad wodą i nic nie mówili.', 'Sokáig ültek a víz fölött, és nem szóltak semmit.'],
+  ['– Ten aparat dostałam od dziadka Janka – odezwała się w końcu.', '– Ezt a gépet Janek nagyapámtól kaptam – szólalt meg végül.', 'f'],
+  ['– Zawsze powtarzał: „Nie fotografuj rzeczy. Fotografuj to, co je łączy”.', '– Mindig azt hajtogatta: „Ne a dolgokat fényképezd. Azt fényképezd, ami összeköti őket.”', 'f'],
+  ['– Dlatego mosty?', '– Ezért a hidak?', 'm'],
+  ['– Dlatego mosty. Odkąd umarł, szukam ich wszędzie.', '– Ezért a hidak. Amióta meghalt, mindenütt őket keresem.', 'f', 1],
+  ['– A dlaczego akurat w Budapeszcie?', '– És miért éppen Budapesten?', 'm'],
+  ['– Tego nie wiem. Dziadek mówił, że tam jest najpiękniejszy most na świecie. Nigdy nie powiedział, który.', '– Azt nem tudom. Nagyapa azt mondta, ott van a világ legszebb hídja. Azt sosem mondta meg, melyik.', 'f', 1]],
+  g: [['zaświecić się', 'kigyulladni'], ['wyglądać jak', 'úgy néz ki, mint'], ['odezwać się', 'megszólalni'], ['powtarzać', 'ismételgetni'], ['łączyć', 'összekötni'], ['umrzeć', 'meghalni'], ['wszędzie', 'mindenütt'], ['akurat', 'éppen'], ['najpiękniejszy', 'a legszebb']],
+  x: [['mc', 'Mit tanított a nagyapa Olának?', ['hogy azt fényképezze, ami a dolgokat összeköti', 'hogy csak hidakat fényképezzen', 'hogy soha ne utazzon egyedül', 'hogy vigyázzon a hátizsákjára'], '«Fotografuj to, co je łączy.»'], ['mc', 'Mit mondott a nagyapa Budapestről?', ['hogy ott van a világ legszebb hídja, de nem mondta meg, melyik', 'hogy soha nem járt ott', 'hogy túl messze van', 'hogy ott tanult fényképezni'], '']],
+  next: 'Válasz jön Varsóból: „Szép doboz. De hol az ember?”' });
+Ep0({ id: 'p60', city: 'Szczecin', lvl: 'B1', im: 'list', t: 'Gdzie jest człowiek?', hu: 'Hol az ember?', tx: [
+  ['Rano Ola wysłała oba zdjęcia do Warszawy.', 'Reggel Ola elküldte mindkét képet Varsóba.'],
+  ['Odpowiedź przyszła, zanim wypili kawę.', 'A válasz megjött, mielőtt megitták volna a kávét.'],
+  ['„Poznań – bardzo dobrze. Szczecin – ładna puszka. Ale gdzie jest człowiek? Zielińska”.', '„Poznań – nagyon jó. Szczecin – szép doboz. De hol az ember? Zielińska”.', 'f', 1],
+  ['– Ona ma rację – powiedziała Ola cicho. – Mosty są między ludźmi, a nie między puszkami.', '– Igaza van – mondta halkan Ola. – A hidak emberek között vannak, nem dobozok között.', 'f'],
+  ['– To wróćmy do sklepu.', '– Akkor menjünk vissza a boltba.', 'm'],
+  ['Sprzedawczyni najpierw nie chciała, ale potem poprawiła włosy i stanęła za ladą z puszką w ręku.', 'Az eladónő először nem akarta, de aztán megigazította a haját, és konzervvel a kezében beállt a pult mögé.'],
+  ['– Tylko niech pan Węgier stanie obok mnie – poprosiła. – Żeby było widać, że to prawda.', '– Csak a magyar úr álljon ide mellém – kérte. – Hogy látsszon: igaz az egész.', 'f', 1],
+  ['Po południu kupili bilety do Gdańska. Tym razem Máté sam zapytał w kasie, i to bez słownika.', 'Délután megvették a jegyeket Gdańskba. Ezúttal Máté maga kérdezett a pénztárnál, méghozzá szótár nélkül.', '', 1]],
+  g: [['wysłać', 'elküldeni'], ['odpowiedź', 'válasz'], ['mieć rację', 'igaza van'], ['między', 'között'], ['poprawić włosy', 'megigazítani a haját'], ['lada', 'pult'], ['niech stanie', 'álljon (oda)'], ['obok', 'mellett'], ['żeby było widać', 'hogy látsszon'], ['bez słownika', 'szótár nélkül']],
+  x: [['mc', 'Mi a baja a kurátornak a szczecini képpel?', ['hogy nincs rajta ember', 'hogy életlen', 'hogy színes', 'hogy túl sötét'], '«Ale gdzie jest człowiek?»'], ['mc', 'Mit kér az eladónő?', ['hogy a magyar álljon mellé a képen', 'hogy ne fényképezzék le', 'hogy fizessenek a képért', 'hogy küldjék el neki a képet'], '']],
+  next: 'Hosszú út a part mentén. Máté végre meglátja a Balti-tengert.' });
+
+/* ---------- 8. Gdańsk (B2) ---------- */
+Ep0({ id: 'p61', city: 'Gdańsk', lvl: 'B2', im: 'morze', t: 'Wzdłuż wybrzeża', hu: 'A part mentén', tx: [
+  ['Droga ze Szczecina do Gdańska zajęła im prawie cały dzień.', 'A Szczecinből Gdańskba vezető út majdnem az egész napjukat elvitte.'],
+  ['Jadąc wzdłuż wybrzeża, mijali lasy, pola i miasteczka, w których pociąg stawał tylko na minutę.', 'A part mentén haladva erdők, mezők és kisvárosok mellett mentek el, ahol a vonat csak egy percre állt meg.', '', 1],
+  ['Na jednej ze stacji mieli godzinną przesiadkę, więc Ola pociągnęła go za rękaw.', 'Az egyik állomáson egyórás átszállásuk volt, így Ola megrángatta a kabátujját.'],
+  ['– Chodź. Nie można przejechać całej Polski i nie zobaczyć morza.', '– Gyere. Nem lehet úgy végigutazni egész Lengyelországot, hogy ne lásd a tengert.', 'f'],
+  ['Za wydmami leżał Bałtyk: szary, szeroki i dużo zimniejszy, niż Máté sobie wyobrażał.', 'A dűnék mögött ott feküdt a Balti-tenger: szürkén, szélesen, és sokkal hidegebben, mint ahogy Máté elképzelte.'],
+  ['Zdjąwszy buty, wszedł do wody po kolana i natychmiast wyskoczył.', 'Miután levette a cipőjét, térdig begázolt a vízbe, és azonnal ki is ugrott.', '', 1],
+  ['– Znalazłem bursztyn! – zawołał, podnosząc z piasku żółty kamyk.', '– Borostyánt találtam! – kiáltotta, és felemelt a homokból egy sárga kavicsot.', 'm'],
+  ['– To jest szkło z butelki, wygładzone przez fale – roześmiała się Ola. – Ale zatrzymaj je. Prawdziwy bursztyn znajdziemy w Gdańsku.', '– Ez üveg egy palackból, amit simára csiszoltak a hullámok – nevetett Ola. – De tartsd meg. Igazi borostyánt Gdańskban találunk.', 'f', 1]],
+  g: [['wzdłuż wybrzeża', 'a part mentén'], ['mijać', 'elhaladni valami mellett'], ['przesiadka', 'átszállás'], ['pociągnąć za rękaw', 'megrángatni a kabátujját'], ['wydma', 'dűne'], ['wyobrażać sobie', 'elképzelni'], ['zdjąwszy buty', 'miután levette a cipőjét'], ['po kolana', 'térdig'], ['bursztyn', 'borostyán'], ['wygładzony', 'simára csiszolt'], ['fala', 'hullám']],
+  x: [['mc', 'Milyen a Balti-tenger Máté szerint?', ['szürke, széles és hidegebb, mint képzelte', 'meleg és kék', 'kicsi, mint egy tó', 'zöld, mint a Halastó'], ''], ['mc', 'Mi az a sárga kavics, amit Máté talál?', ['hullámcsiszolta palacküveg', 'igazi borostyán', 'arany', 'kagyló'], '«szkło z butelki»']],
+  next: 'Gdańsk téglából és vízből van, és egyszer nem akart beengedni egy magyart.' });
+Ep0({ id: 'p62', city: 'Gdańsk', lvl: 'B2', im: 'most', t: 'Żuraw', hu: 'A Daru', tx: [
+  ['W Gdańsku wszystko było zrobione z cegły i z wody.', 'Gdańskban minden téglából és vízből volt.'],
+  ['Nad Motławą stał Żuraw, ogromny drewniany dźwig, którym przed wiekami ładowano statki.', 'A Motława partján állt a Żuraw, a hatalmas fa daru, amellyel évszázadokkal ezelőtt a hajókat rakodták.'],
+  ['– Nareszcie prawdziwy most! – ucieszyła się Ola na widok Zielonego Mostu i zrobiła mu dziesięć zdjęć.', '– Végre egy igazi híd! – örült meg Ola a Zöld híd láttán, és tíz képet készített róla.', 'f', 1],
+  ['Przewodnik, oprowadzający obok grupę turystów, opowiadał o kupcach.', 'Egy idegenvezető, aki épp egy turistacsoportot kalauzolt mellettük, a kereskedőkről mesélt.'],
+  ['– To było bogate i dumne miasto. Kiedy królem został Stefan Batory, książę z Siedmiogrodu, Gdańsk nie chciał go uznać.', '– Gazdag és büszke város volt ez. Amikor Báthory István erdélyi fejedelem lett a király, Gdańsk nem akarta elismerni.', 'm'],
+  ['– Skończyło się oblężeniem, a po oblężeniu targiem: miasto zapłaciło, król przebaczył.', '– Ostrom lett a vége, az ostrom után pedig alku: a város fizetett, a király megbocsátott.', 'm', 1],
+  ['– Czyli pierwszy Węgier, który tu przyjechał, nie został dobrze przyjęty – szepnął Máté.', '– Vagyis az első magyart, aki idejött, nem fogadták valami jól – suttogta Máté.', 'm'],
+  ['– Za to drugi dostanie najlepsze pierogi w mieście – odpowiedziała Ola.', '– A második viszont megkapja a város legjobb pirogját – felelte Ola.', 'f', 1]],
+  g: [['cegła', 'tégla'], ['ładować', 'rakodni'], ['na widok', 'valami láttán'], ['przewodnik', 'idegenvezető'], ['oprowadzać', 'kalauzolni, körbevezetni'], ['kupiec', 'kereskedő'], ['dumny', 'büszke'], ['książę', 'fejedelem, herceg'], ['uznać', 'elismerni'], ['oblężenie', 'ostrom'], ['targ', 'alku; piac'], ['przebaczyć', 'megbocsátani']],
+  x: [['mc', 'Mi a Żuraw?', ['hatalmas régi fa daru a folyóparton', 'egy híd', 'egy templom', 'egy hajó'], ''], ['mc', 'Hogyan végződött Gdańsk és Báthory vitája?', ['ostrommal, aztán alkuval: a város fizetett, a király megbocsátott', 'a király lerombolta a várost', 'Gdańsk győzött, a király lemondott', 'soha nem ért véget'], '«miasto zapłaciło, król przebaczył»']],
+  next: 'Egy műhely a Mariacka utcában, és egy út, amely kétezer éve a Dunáig vezetett.' });
+Ep0({ id: 'p63', city: 'Gdańsk', lvl: 'B2', im: 'miasto', t: 'Bursztynowy szlak', hu: 'A borostyánút', tx: [
+  ['Na ulicy Mariackiej w każdym oknie leżał bursztyn: żółty, miodowy, prawie czerwony.', 'A Mariacka utcában minden ablakban borostyán feküdt: sárga, mézszínű, majdnem vörös.'],
+  ['W jednej z pracowni starsza pani szlifowała kamień, nie podnosząc głowy.', 'Az egyik műhelyben egy idős hölgy követ csiszolt, fel sem emelve a fejét.'],
+  ['– Proszę spojrzeć pod światło – powiedziała, podając mu kawałek z maleńką muchą w środku. – Czterdzieści milionów lat w jednej kropli.', '– Tartsa a fény felé – mondta, és odanyújtott neki egy darabot, amelynek a közepén apró légy volt. – Negyvenmillió év egyetlen cseppben.', 'f', 1],
+  ['– Skąd pan przyjechał? Z Węgier? To pan jest ze szlaku.', '– Honnan jött? Magyarországról? Akkor maga az útról való.', 'f'],
+  ['– Z jakiego szlaku?', '– Miféle útról?', 'm'],
+  ['– Z bursztynowego. Dwa tysiące lat temu wożono stąd bursztyn na południe, przez góry, aż nad Dunaj i dalej do Rzymu.', '– A borostyánútról. Kétezer éve innen vitték a borostyánt délre, a hegyeken át egészen a Dunáig, és tovább Rómába.', 'f'],
+  ['– Czyli ktoś szedł tędy do mnie do domu, zanim była Polska i zanim były Węgry.', '– Vagyis valaki erre járt hazafelé hozzám, mielőtt lett volna Lengyelország, és mielőtt lett volna Magyarország.', 'm', 1],
+  ['Starsza pani wsunęła mu do ręki mały, nieoszlifowany kamyk, a Ola nacisnęła migawkę.', 'Az idős hölgy egy kicsi, csiszolatlan kavicsot csúsztatott a kezébe, Ola pedig megnyomta a kioldógombot.'],
+  ['– Niech pan go zawiezie nad Dunaj. Niech wróci starą drogą.', '– Vigye el a Dunához. Hadd menjen vissza a régi úton.', 'f', 1]],
+  g: [['miodowy', 'mézszínű'], ['pracownia', 'műhely'], ['szlifować', 'csiszolni'], ['pod światło', 'a fény felé'], ['mucha', 'légy'], ['kropla', 'csepp'], ['szlak', 'út, útvonal'], ['wozić', 'szállítani'], ['aż nad Dunaj', 'egészen a Dunáig'], ['tędy', 'erre'], ['wsunąć', 'becsúsztatni'], ['migawka', 'kioldó, zár (fényképezőgépen)'], ['zawieźć', 'elvinni (járművel)']],
+  x: [['mc', 'Merre vezetett a borostyánút?', ['a Balti-tengertől délre, a Dunán át Rómáig', 'Gdańskból Vilniusba', 'a tenger mentén nyugatra', 'Krakkóból Varsóba'], '«aż nad Dunaj i dalej do Rzymu»'], ['mc', 'Mit kér az idős hölgy Mátétól?', ['hogy vigye el a borostyánt a Dunához', 'hogy fizessen a kőért', 'hogy maradjon Gdańskban', 'hogy csiszolja meg a követ'], '']],
+  next: 'A hajógyár kapuja, friss virágok, és egy magyar szó, amit Ola megért.' });
+Ep0({ id: 'p64', city: 'Gdańsk', lvl: 'B2', im: 'telefon', t: 'Brama numer dwa', hu: 'A kettes kapu', tx: [
+  ['Przed bramą stoczni wisiały świeże kwiaty, choć od tamtego sierpnia minęło prawie pół wieku.', 'A hajógyár kapuja előtt friss virág lógott, pedig az óta az augusztus óta majdnem fél évszázad telt el.'],
+  ['– Tu w osiemdziesiątym roku strajkowali robotnicy. Stąd wzięła się „Solidarność” – powiedziała Ola.', '– Itt sztrájkoltak a munkások nyolcvanban. Innen indult a Szolidaritás – mondta Ola.', 'f', 1],
+  ['Robiła zdjęcia długo i w skupieniu, więc Máté odszedł na bok, żeby oddzwonić do matki.', 'Sokáig, elmélyülten fényképezett, ezért Máté félrehúzódott, hogy visszahívja az anyját.'],
+  ['Mówił po węgiersku, szybko i cicho, ale jedno słowo powtórzył trzy razy.', 'Magyarul beszélt, gyorsan és halkan, de egy szót háromszor is elismételt.'],
+  ['– Co znaczy „otthon”? – zapytała Ola, kiedy skończył.', '– Mit jelent az, hogy „otthon”? – kérdezte Ola, amikor befejezte.', 'f'],
+  ['– „W domu”. Obiecałem, że przed pierwszym września będę w domu.', '– „Otthon”. Megígértem, hogy szeptember elseje előtt otthon leszek.', 'm', 1],
+  ['Ola schowała aparat do plecaka wolniej niż zwykle.', 'Ola a szokottnál lassabban tette el a gépet a hátizsákba.'],
+  ['– No tak. Wszyscy w końcu wracają do domu – powiedziała i do wieczora nie odezwała się ani słowem.', '– Hát persze. Végül mindenki hazamegy – mondta, és estig egy szót sem szólt.', 'f', 1]],
+  g: [['stocznia', 'hajógyár'], ['brama', 'kapu'], ['choć', 'pedig, bár'], ['minąć', 'eltelni'], ['strajkować', 'sztrájkolni'], ['wziąć się skądś', 'eredni valahonnan'], ['w skupieniu', 'elmélyülten'], ['odejść na bok', 'félrehúzódni'], ['oddzwonić', 'visszahívni'], ['obiecać', 'megígérni'], ['schować', 'eltenni'], ['ani słowem', 'egy szóval sem']],
+  x: [['mc', 'Mi indult a gdański hajógyárból 1980-ban?', ['a Szolidaritás', 'a borostyánút', 'az első lengyel hajó', 'a lengyel rádió'], ''], ['mc', 'Miért hallgat el Ola?', ['mert megértette, hogy Máté hamarosan hazamegy', 'mert elromlott a gépe', 'mert fáradt', 'mert nem tetszik neki a hajógyár'], '«Wszyscy w końcu wracają do domu.»']],
+  next: 'Reggel Ola ágya üres. A párnán egy cédula.' });
+Ep0({ id: 'p65', city: 'Gdańsk', lvl: 'B2', im: 'list', t: 'Jeden dzień za wcześnie', hu: 'Egy nappal korábban', tx: [
+  ['Rano łóżko Oli było puste i starannie zasłane.', 'Reggel Ola ágya üres volt, és gondosan be volt vetve.'],
+  ['Na poduszce leżała kartka wyrwana z notesu.', 'A párnán a füzetből kitépett lap feküdt.'],
+  ['„Pojechałam do Wilna. Nie musisz jechać dalej, i tak zrobiłeś dla mnie więcej niż ktokolwiek. Dziękuję. O.”', '„Elmentem Vilniusba. Nem kell tovább jönnöd, így is többet tettél értem, mint bárki. Köszönöm. O.”', 'f', 1],
+  ['Máté przeczytał ją dwa razy. Rozumiał każde słowo i właśnie dlatego bolało.', 'Máté kétszer is elolvasta. Minden szavát értette, és éppen ezért fájt.'],
+  ['Znowu to zrobiła: uciekła o jeden dzień za wcześnie.', 'Megint megtette: egy nappal korábban szökött el.'],
+  ['Pod łóżkiem został statyw, o którym oczywiście zapomniała.', 'Az ágy alatt ott maradt az állvány, amelyről természetesen megfeledkezett.', '', 1],
+  ['Mógł pojechać na lotnisko i wieczorem być w Budapeszcie.', 'Kimehetett volna a repülőtérre, és estére Budapesten lehetett volna.'],
+  ['Zamiast tego wziął statyw pod pachę i poszedł na dworzec autobusowy.', 'Ehelyett a hóna alá csapta az állványt, és elment a buszpályaudvarra.'],
+  ['– Jeden bilet do Wilna, proszę. Na dziś. Tym razem się nie spóźnię.', '– Egy jegyet kérek Vilniusba. Mára. Ezúttal nem kések el.', 'm', 1]],
+  g: [['starannie zasłany', 'gondosan bevetett'], ['poduszka', 'párna'], ['wyrwany', 'kitépett'], ['ktokolwiek', 'bárki'], ['boleć', 'fájni'], ['uciec', 'elszökni'], ['statyw', 'állvány'], ['lotnisko', 'repülőtér'], ['zamiast tego', 'ehelyett'], ['pod pachę', 'a hóna alá'], ['spóźnić się', 'elkésni']],
+  x: [['mc', 'Mit ír Ola a cédulán?', ['hogy elment Vilniusba, és Máténak nem kell tovább jönnie', 'hogy hazament Wrocławba', 'hogy várja őt a pályaudvaron', 'hogy elveszett a gépe'], ''], ['mc', 'Mit tesz Máté?', ['fogja az ottfelejtett állványt, és jegyet vesz Vilniusba', 'hazarepül Budapestre', 'felhívja a nagymamát', 'Gdańskban marad és vár'], '«Jeden bilet do Wilna, proszę.»']],
+  next: 'Éjszakai busz a Mazuri-tavak mellett, át a határon.' });
+
+/* ---------- 9. Vilnius (B2) ---------- */
+Ep0({ id: 'p66', city: 'Vilnius', lvl: 'B2', im: 'autobus', t: 'Nocny autobus', hu: 'Éjszakai busz', tx: [
+  ['Autobus do Wilna wyjechał z Gdańska o zmierzchu i jechał całą noc.', 'A vilniusi busz alkonyatkor indult Gdańskból, és egész éjjel ment.'],
+  ['Za Olsztynem zaczęły się jeziora: jedno, drugie, dziesiąte, a w każdym leżał ten sam księżyc.', 'Olsztyn után elkezdődtek a tavak: egy, kettő, tíz, és mindegyikben ugyanaz a hold feküdt.', '', 1],
+  ['Granicę przejechali nad ranem, nawet się nie zatrzymując.', 'A határt hajnalban lépték át, meg sem állva.'],
+  ['Nie było szlabanu ani żołnierzy, tylko niebieska tablica z napisem „Lietuvos Respublika”.', 'Nem volt sorompó, sem katonák, csak egy kék tábla ezzel a felirattal: „Lietuvos Respublika”.', '', 1],
+  ['– Pan do Wilna? – zapytała starsza pani z sąsiedniego fotela, mówiąc po polsku miękko i śpiewnie.', '– Vilniusba megy? – kérdezte egy idős hölgy a szomszéd ülésről; lágyan, éneklő hangon beszélt lengyelül.', 'f'],
+  ['– Tak. A pani?', '– Igen. És ön?', 'm'],
+  ['– Ja do domu. Jestem Polką z Wilna, od urodzenia. U nas się mówi: granice się przesuwają, a ludzie zostają.', '– Én haza. Vilniusi lengyel vagyok, születésem óta. Nálunk azt mondják: a határok elmozdulnak, az emberek maradnak.', 'f'],
+  ['– Szukam kogoś, kto nie umie zostać – powiedział Máté.', '– Én olyasvalakit keresek, aki nem tud maradni – mondta Máté.', 'm'],
+  ['– To niech pan szuka nad wodą. Kto ucieka, ten zawsze w końcu staje nad wodą.', '– Akkor a víznél keresse. Aki menekül, az végül mindig a víznél áll meg.', 'f', 1]],
+  g: [['o zmierzchu', 'alkonyatkor'], ['księżyc', 'hold'], ['nad ranem', 'hajnalban'], ['szlaban', 'sorompó'], ['tablica', 'tábla'], ['sąsiedni', 'szomszédos'], ['śpiewnie', 'éneklő hangon'], ['od urodzenia', 'születése óta'], ['przesuwać się', 'elmozdulni'], ['zostać', 'maradni'], ['uciekać', 'menekülni']],
+  x: [['mc', 'Milyen a határ Lengyelország és Litvánia között?', ['nincs sorompó, csak egy kék tábla', 'hosszú sor áll és katonák', 'egy híd a folyó fölött', 'zárva van éjszaka'], ''], ['mc', 'Mit tanácsol az idős hölgy?', ['hogy a víznél keresse, aki menekül', 'hogy menjen haza', 'hogy tanuljon litvánul', 'hogy kérdezze meg a rendőrséget'], '«Kto ucieka, ten zawsze w końcu staje nad wodą.»']],
+  next: 'Vilnius napfényben ébred. Máté három hét óta először megint semmit sem ért.' });
+Ep0({ id: 'p67', city: 'Vilnius', lvl: 'B2', im: 'klasztor', t: 'Ostra Brama', hu: 'Az Ostra Brama', tx: [
+  ['Wilno obudziło się w słońcu, pełne wież, dzwonów i stromych, brukowanych uliczek.', 'Vilnius napfényben ébredt, tele tornyokkal, harangokkal és meredek, macskaköves utcácskákkal.'],
+  ['Na szyldach były litewskie napisy, z których Máté nie rozumiał ani jednego.', 'A cégtáblákon litván feliratok álltak, amelyekből Máté egyetlen egyet sem értett.'],
+  ['Po raz pierwszy od kilku tygodni znów był cudzoziemcem, który nie zna języka.', 'Hetek óta először megint idegen volt, aki nem tudja a nyelvet.', '', 1],
+  ['Ulica zaprowadziła go pod Ostrą Bramę, jedyną bramę, jaka została z dawnych murów miasta.', 'Az utca az Ostra Bramához vezette, az egyetlen kapuhoz, amely a régi városfalakból megmaradt.'],
+  ['W kaplicy nad bramą ludzie modlili się po litewsku i po polsku, jedni obok drugich.', 'A kapu fölötti kápolnában litvánul és lengyelül imádkoztak az emberek, egymás mellett.', '', 1],
+  ['– Przepraszam, czy jest tu gdzieś most z kłódkami? – zapytał kobietę sprzedającą obwarzanki.', '– Elnézést, van itt valahol egy lakatos híd? – kérdezte egy perecet áruló asszonytól.', 'm'],
+  ['– Na Zarzeczu. Proszę iść w dół, aż usłyszy pan rzekę.', '– A Zarzeczén. Menjen lefelé, amíg meg nem hallja a folyót.', 'f'],
+  ['– Dziękuję. A jak jest „dziękuję” po litewsku?', '– Köszönöm. És hogy van litvánul a „köszönöm”?', 'm'],
+  ['– „Ačiū”. Jak kichnięcie – uśmiechnęła się.', '– „Ačiū”. Mint egy tüsszentés – mosolygott.', 'f', 1]],
+  g: [['wieża', 'torony'], ['dzwon', 'harang'], ['stromy', 'meredek'], ['brukowany', 'macskaköves'], ['szyld', 'cégtábla'], ['cudzoziemiec', 'külföldi, idegen'], ['mur', 'fal'], ['kaplica', 'kápolna'], ['modlić się', 'imádkozni'], ['kłódka', 'lakat'], ['w dół', 'lefelé'], ['kichnięcie', 'tüsszentés']],
+  x: [['mc', 'Miért érzi magát Máté megint idegennek?', ['mert a litván feliratokból semmit sem ért', 'mert elveszítette az útlevelét', 'mert senki sem beszél vele', 'mert esik az eső'], ''], ['mc', 'Hol van a lakatos híd?', ['a Zarzeczén, lent a folyónál', 'az Ostra Brama fölött', 'az egyetem udvarán', 'a pályaudvarnál'], '«Na Zarzeczu.»']],
+  next: 'Egy negyed, amely tréfából köztársaság lett, és egy kis híd, rajta valaki.' });
+Ep0({ id: 'p68', city: 'Vilnius', lvl: 'B2', im: 'most', t: 'Zarzecze', hu: 'A Zarzecze', tx: [
+  ['Za rzeczką Wilenką zaczynało się Zarzecze, dzielnica artystów, która żartem ogłosiła się republiką.', 'A Wilenka patakon túl kezdődött a Zarzecze, a művészek negyede, amely tréfából köztársasággá kiáltotta ki magát.'],
+  ['Na murze wisiała jej konstytucja, przetłumaczona na kilkadziesiąt języków.', 'A falon ott lógott az alkotmánya, több tucat nyelvre lefordítva.'],
+  ['Máté odnalazł polską tablicę i przeczytał, że każdy ma prawo się mylić.', 'Máté megkereste a lengyel táblát, és azt olvasta rajta, hogy mindenkinek joga van tévedni.', '', 1],
+  ['Ola stała na mostku, oparta o poręcz, dokładnie tak jak wtedy we Wrocławiu.', 'Ola a kis hídon állt, a korlátnak támaszkodva, pontosan úgy, mint akkor Wrocławban.'],
+  ['– Zapomniałaś statywu – powiedział, stawiając go obok niej.', '– Itt felejtetted az állványt – mondta, és letette mellé.', 'm'],
+  ['– Znowu mnie znalazłeś.', '– Megint megtaláltál.', 'f'],
+  ['– Znowu uciekłaś. Dlaczego?', '– Megint elszöktél. Miért?', 'm'],
+  ['– Bo wolę odejść pierwsza, niż patrzeć, jak ktoś odjeżdża. Usłyszałam „otthon” i pomyślałam, że to już koniec.', '– Mert inkább én megyek el elsőnek, mint hogy nézzem, ahogy valaki elutazik. Meghallottam, hogy „otthon”, és azt hittem, vége.', 'f', 1],
+  ['– Do pierwszego września zostało jedenaście dni i cztery miasta. Wolałbym je przejechać z tobą niż za tobą.', '– Szeptember elsejéig tizenegy nap és négy város van hátra. Szívesebben utaznám végig veled, mint utánad.', 'm'],
+  ['– Na tamtej tablicy jest napisane, że każdy ma prawo się mylić – powiedziała po chwili. – Więc chyba mi wolno.', '– Azon a táblán az áll, hogy mindenkinek joga van tévedni – mondta kis idő múlva. – Úgyhogy azt hiszem, nekem is szabad.', 'f', 1]],
+  g: [['dzielnica', 'negyed'], ['żartem', 'tréfából'], ['ogłosić się', 'kikiáltani magát'], ['konstytucja', 'alkotmány'], ['przetłumaczony', 'lefordított'], ['mieć prawo', 'joga van'], ['mylić się', 'tévedni'], ['oparty o poręcz', 'a korlátnak támaszkodva'], ['woleć … niż', 'inkább …, mint'], ['odjeżdżać', 'elutazni'], ['wolno mi', 'szabad nekem']],
+  x: [['mc', 'Miért szökött el Ola megint?', ['mert inkább ő megy el elsőnek, mint hogy nézze, ahogy más elutazik', 'mert megharagudott Mátéra', 'mert a kurátor hívta', 'mert elfogyott a pénze'], '«wolę odejść pierwsza»'], ['mc', 'Mit mond Máté a hátralévő útról?', ['hogy szívesebben menne Olával, mint Ola után', 'hogy holnap hazamegy', 'hogy elege van az utazásból', 'hogy egyedül folytatja'], '«z tobą niż za tobą»']],
+  next: 'Az egyetem udvarán megint felbukkan egy ismerős király.' });
+Ep0({ id: 'p69', city: 'Vilnius', lvl: 'B2', im: 'galeria', t: 'Uniwersytet Batorego', hu: 'Báthory egyeteme', tx: [
+  ['Dziedzińce uniwersytetu łączyły się ze sobą jak pokoje w starym domu.', 'Az egyetem udvarai úgy nyíltak egymásba, mint a szobák egy régi házban.'],
+  ['Oprowadzała ich Rasa, studentka historii, która polskiego nauczyła się od babci.', 'Rasa kalauzolta őket, egy történelem szakos diáklány, aki a nagymamájától tanult meg lengyelül.', '', 1],
+  ['– Uniwersytet założył w tysiąc pięćset siedemdziesiątym dziewiątym roku król Stefan Batory.', '– Az egyetemet 1579-ben alapította Báthory István király.', 'f'],
+  ['– Znowu on! – zawołał Máté. – W Gdańsku nie chcieli go wpuścić do miasta.', '– Már megint ő! – kiáltott fel Máté. – Gdańskban be sem akarták engedni a városba.', 'm'],
+  ['– A u nas ma swoją tablicę i ludzie są mu wdzięczni. Ponad dwieście lat później studiował tu Adam Mickiewicz.', '– Nálunk viszont emléktáblája van, és hálásak neki az emberek. Több mint kétszáz évvel később itt tanult Adam Mickiewicz.', 'f', 1],
+  ['– Niech pan pomyśli: założył go Węgier, przez wieki wykładali tu Polacy, a dziś uczą się Litwini.', '– Gondoljon bele: egy magyar alapította, évszázadokon át lengyelek tanítottak benne, ma pedig litvánok tanulnak itt.', 'f'],
+  ['– I oprowadza po nim Litwinka mówiąca po polsku – dodała Ola, podnosząc aparat.', '– És egy lengyelül beszélő litván lány vezet körbe benne – tette hozzá Ola, és felemelte a gépet.', 'f'],
+  ['– Proszę się nie ruszać. Oboje. To jest most numer cztery.', '– Ne mozduljanak. Egyikük se. Ez a négyes számú híd.', 'f', 1]],
+  g: [['dziedziniec', 'udvar'], ['łączyć się', 'összekapcsolódni'], ['oprowadzać', 'körbevezetni'], ['założyć', 'alapítani'], ['wpuścić', 'beengedni'], ['wdzięczny', 'hálás'], ['wykładać', 'előadni, tanítani (egyetemen)'], ['Litwin, Litwinka', 'litván férfi, litván nő'], ['nie ruszać się', 'nem mozdulni'], ['oboje', 'mindketten']],
+  x: [['mc', 'Ki alapította a vilniusi egyetemet?', ['Báthory István király, 1579-ben', 'Adam Mickiewicz', 'a város polgárai', 'Jagelló Ulászló'], ''], ['mc', 'Mi a negyedik „híd” Ola szerint?', ['Máté és a lengyelül beszélő litván diáklány együtt', 'a lakatos híd', 'az egyetem kapuja', 'Mickiewicz szobája'], '«Oboje. To jest most numer cztery.»']],
+  next: 'Egy domb a város fölött, és a lengyel költészet leghíresebb első sora.' });
+Ep0({ id: 'p70', city: 'Vilnius', lvl: 'B2', im: 'gory', t: 'Litwo, ojczyzno moja', hu: 'Litvánia, én hazám', tx: [
+  ['Pod wieczór weszli na wzgórze, z którego widać było całe miasto.', 'Estefelé felmentek egy dombra, ahonnan az egész várost látni lehetett.'],
+  ['Dachy były czerwone, wieże białe, a dwie rzeki świeciły między nimi jak rozsypane szkło.', 'A tetők pirosak voltak, a tornyok fehérek, közöttük pedig a két folyó úgy csillogott, mint a szétszórt üveg.', '', 1],
+  ['– Znasz najsłynniejszy pierwszy wers polskiej poezji? – zapytała Ola.', '– Ismered a lengyel költészet leghíresebb első sorát? – kérdezte Ola.', 'f'],
+  ['– „Litwo! Ojczyzno moja! ty jesteś jak zdrowie”.', '– „Litvánia! Hazám! olyan vagy, mint az egészség.”', 'f'],
+  ['– Zaraz. Najsłynniejszy polski wiersz zaczyna się od słowa „Litwo”?', '– Várjunk csak. A leghíresebb lengyel vers azzal a szóval kezdődik, hogy „Litvánia”?', 'm'],
+  ['– Mickiewicz urodził się na tych ziemiach, pisał po polsku, a umarł daleko stąd. U nas nic nie jest proste.', '– Mickiewicz ezen a földön született, lengyelül írt, és messze innen halt meg. Nálunk semmi sem egyszerű.', 'f', 1],
+  ['– U nas też nie. Nasz hymn to modlitwa napisana przez poetę, który nigdy nie usłyszał, jak ją śpiewają.', '– Nálunk sem. A mi himnuszunk egy ima; a költője soha nem hallotta, ahogy éneklik.', 'm'],
+  ['Telefon Oli zabrzęczał. Przeczytała wiadomość na głos: „Wilno – nareszcie jest człowiek. Dwoje ludzi. Czekam na resztę. Z.”', 'Megrezzent Ola telefonja. Hangosan felolvasta az üzenetet: „Vilnius – végre van ember. Kettő is. Várom a többit. Z.”', 'f'],
+  ['– Jutro czeka nas najdłuższa droga – powiedziała. – I tym razem pojedziemy nią razem.', '– Holnap vár ránk a leghosszabb út – mondta. – És ezúttal együtt megyünk végig rajta.', 'f', 1]],
+  g: [['wzgórze', 'domb'], ['dach', 'tető'], ['rozsypany', 'szétszórt'], ['wers', 'verssor'], ['ojczyzna', 'haza'], ['zdrowie', 'egészség'], ['urodzić się', 'születni'], ['ziemia', 'föld'], ['hymn', 'himnusz'], ['modlitwa', 'ima'], ['zabrzęczeć', 'megrezzenni'], ['na głos', 'hangosan']],
+  x: [['mc', 'Melyik szóval kezdődik a leghíresebb lengyel vers?', ['„Litvánia”', '„Lengyelország”', '„Varsó”', '„Isten”'], '«Litwo! Ojczyzno moja!»'], ['mc', 'Mit üzen a kurátor a vilniusi képről?', ['hogy végre van rajta ember, kettő is', 'hogy nem jó', 'hogy túl sötét', 'hogy küldjenek másikat'], '']],
+  next: 'Egész napos út dél felé, vissza a határon. Lublin a Kelet kapuja.' });
+
+/* ---------- 10. Lublin (C1) ---------- */
+Ep0({ id: 'p71', city: 'Lublin', lvl: 'C1', im: 'autobus', t: 'Najdłuższa droga', hu: 'A leghosszabb út', tx: [
+  ['Z Wilna do Lublina jechali cały dzień, z przesiadką w Białymstoku, gdzie zdążyli jedynie kupić drożdżówki i rozprostować nogi.', 'Vilniusból Lublinba egész nap utaztak, białystoki átszállással, ahol éppen csak arra volt idejük, hogy péksüteményt vegyenek és megmozgassák a lábukat.'],
+  ['Im dalej na południe, tym częściej za oknem migały drewniane domy, cebulaste kopuły cerkwi i bocianie gniazda na słupach.', 'Minél délebbre jártak, annál gyakrabban villantak fel az ablakban faházak, pravoszláv templomok hagymakupolái és gólyafészkek az oszlopokon.', '', 1],
+  ['Ola zasnęła z głową opartą o szybę, a Máté, nie mając nic lepszego do roboty, wyjął jej notes.', 'Ola az ablaküvegnek dőlve elaludt, Máté pedig, jobb dolga nem lévén, elővette a lány füzetét.'],
+  ['Jeszcze miesiąc temu sylabizował w nim pojedyncze wyrazy; teraz przyłapał się na tym, że poprawia w myślach przecinki.', 'Egy hónapja még szótagolva betűzte benne az egyes szavakat; most azon kapta magát, hogy gondolatban a vesszőket javítja.', '', 1],
+  ['– Co cię tak bawi? – mruknęła, nie otwierając oczu.', '– Min mulatsz ilyen jól? – dünnyögte Ola, ki sem nyitva a szemét.', 'f'],
+  ['– Śniło mi się dzisiaj coś po polsku. Kłóciłem się z konduktorem o miejsce przy oknie i, co gorsza, wygrałem.', '– Ma éjjel lengyelül álmodtam valamit. A kalauzzal veszekedtem az ablak melletti helyért, és ami még rosszabb: én nyertem.', 'm'],
+  ['– To znaczy, że już po tobie. Kto zaczyna śnić w obcym języku, ten przestaje być w nim gościem.', '– Akkor neked már véged. Aki egy idegen nyelven kezd álmodni, az már nem vendég benne.', 'f', 1],
+  ['Za szybą stado bocianów krążyło nad ścierniskiem, zbierając się do odlotu.', 'Az ablakon túl gólyacsapat körözött a tarló fölött, készülődve az elrepülésre.', '', 1]],
+  g: [['rozprostować nogi', 'megmozgatni a lábát'], ['im … tym', 'minél …, annál'], ['migać', 'felvillanni'], ['cerkiew', 'pravoszláv templom'], ['bocianie gniazdo', 'gólyafészek'], ['sylabizować', 'szótagolva olvasni'], ['przyłapać się na czymś', 'azon kapni magát, hogy'], ['przecinek', 'vessző'], ['śniło mi się', 'azt álmodtam'], ['co gorsza', 'ami még rosszabb'], ['już po tobie', 'neked már véged'], ['ściernisko', 'tarló'], ['odlot', 'elrepülés']],
+  x: [['mc', 'Min kapja magát Máté a füzet olvasása közben?', ['hogy gondolatban a vesszőket javítja', 'hogy semmit sem ért', 'hogy elalszik', 'hogy hangosan olvas'], '«poprawia w myślach przecinki»'], ['mc', 'Mit jelent Ola szerint, ha valaki idegen nyelven álmodik?', ['hogy már nem vendég abban a nyelvben', 'hogy fáradt', 'hogy haza kell mennie', 'hogy túl sokat tanult'], '']],
+  next: 'Lublinba egy kapun át lép be az ember, mint egy kulcslyukon.' });
+Ep0({ id: 'p72', city: 'Lublin', lvl: 'C1', im: 'miasto', t: 'Brama Krakowska', hu: 'A Krakkói kapu', tx: [
+  ['Do lubelskiego Starego Miasta wchodzi się przez Bramę Krakowską, jak przez dziurkę od klucza.', 'A lublini Óvárosba a Krakkói kapun át lép be az ember, mint egy kulcslyukon.'],
+  ['Za nią ulice zwężały się i plątały, a z okien odrapanych kamienic patrzyły stare fotografie dawnych mieszkańców.', 'Mögötte az utcák összeszűkültek és összegabalyodtak, a kopott bérházak ablakaiból pedig a hajdani lakók régi fényképei néztek le.', '', 1],
+  ['– Lublin zawsze leżał na styku – powiedziała Ola. – Tędy szło się z Krakowa do Wilna, z Zachodu na Wschód i z powrotem.', '– Lublin mindig is határvidéken feküdt – mondta Ola. – Erre vitt az út Krakkóból Vilniusba, Nyugatról Keletre és vissza.', 'f'],
+  ['W piekarni przy bramie kupili cebularze, jeszcze gorące placki z cebulą i makiem.', 'A kapu melletti pékségben cebularzt vettek, még forró, hagymás-mákos lepényt.'],
+  ['– Na lubelskie jarmarki zjeżdżali kupcy z połowy Europy – opowiadał piekarz, pakując im trzeciego gratis. – Węgrzy, proszę pana, przywozili wino. Dobre wino.', '– A lublini vásárokra fél Európából jöttek a kereskedők – mesélte a pék, miközben ráadásnak becsomagolt nekik egy harmadikat. – A magyarok, kérem, bort hoztak. Jó bort.', 'm', 1],
+  ['– I co za nie dostawali?', '– És mit kaptak érte?', 'm'],
+  ['– Sukno, futra i polskie przysłowie – wtrąciła Ola. – „Nie masz wina nad węgrzyna”.', '– Posztót, prémet és egy lengyel közmondást – szólt közbe Ola. – „Nincs jobb bor a magyar bornál.”', 'f'],
+  ['Máté ugryzł cebularza i uznał, że są w tym kraju rzeczy, których nie da się przetłumaczyć, tylko trzeba je zjeść.', 'Máté beleharapott a cebularzba, és megállapította, hogy vannak ebben az országban dolgok, amelyeket nem lehet lefordítani, csak megenni.', '', 1]],
+  g: [['dziurka od klucza', 'kulcslyuk'], ['zwężać się', 'összeszűkülni'], ['plątać się', 'összegabalyodni'], ['odrapany', 'kopott, málló'], ['kamienica', 'bérház'], ['na styku', 'határvidéken, találkozási ponton'], ['z powrotem', 'vissza'], ['placek', 'lepény'], ['jarmark', 'vásár'], ['zjeżdżać', 'összesereglni, érkezni'], ['gratis', 'ráadásnak, ingyen'], ['sukno', 'posztó'], ['futro', 'prém'], ['wtrącić', 'közbeszólni'], ['uznać', 'megállapítani']],
+  x: [['mc', 'Mit hoztak a magyar kereskedők a lublini vásárokra?', ['bort', 'posztót', 'prémet', 'borostyánt'], '«Węgrzy przywozili wino.»'], ['mc', 'Mire jut Máté a cebularz evése közben?', ['hogy vannak dolgok, amelyeket nem lefordítani kell, hanem megenni', 'hogy nem szereti a hagymát', 'hogy Lublin unalmas', 'hogy meg kell tanulnia sütni'], '']],
+  next: 'Egy gótikus kápolna, amely belülről egészen más, mint kívülről.' });
+Ep0({ id: 'p73', city: 'Lublin', lvl: 'C1', im: 'wawel', t: 'Kaplica', hu: 'A kápolna', tx: [
+  ['Kaplica zamkowa wyglądała z zewnątrz jak każdy gotycki kościół: strzeliste okna, ceglane żebra, surowość.', 'A várkápolna kívülről olyan volt, mint bármelyik gótikus templom: csúcsíves ablakok, téglabordák, szigor.'],
+  ['W środku jednak nie było ani skrawka gołej ściany: od posadzki po sklepienie pokrywały ją bizantyjskie malowidła, złote, granatowe i ciemnoczerwone.', 'Belül azonban egy tenyérnyi csupasz fal sem volt: a padlótól a boltozatig bizánci falfestmények borították, aranyak, sötétkékek és mélyvörösek.', '', 1],
+  ['– Ufundował je Władysław Jagiełło – mówiła półgłosem przewodniczka. – Litwin, który został królem Polski, poślubiwszy Jadwigę.', '– Jagelló Ulászló rendelte meg őket – mondta félhangon az idegenvezető. – A litván, aki azzal lett lengyel király, hogy feleségül vette Hedviget.', 'f'],
+  ['– A Jadwiga wychowała się na węgierskim dworze, jako córka króla Ludwika – dopowiedział Máté.', '– Hedvig pedig a magyar udvarban nevelkedett, Lajos király lányaként – egészítette ki Máté.', 'm'],
+  ['– Właśnie. Zachodnie mury, wschodnie malowidła, król z Litwy, królowa z Węgier. Wszystko to mieści się w jednej sali.', '– Úgy van. Nyugati falak, keleti festmények, litván király, magyarországi királyné. Mindez elfér egyetlen teremben.', 'f', 1],
+  ['Fotografować nie było wolno, więc Ola schowała aparat i po raz pierwszy od dawna po prostu patrzyła.', 'Fényképezni nem volt szabad, így Ola eltette a gépet, és hosszú idő óta először egyszerűen csak nézett.'],
+  ['Dopiero na dziedzińcu odwróciła się gwałtownie i zrobiła zdjęcie jemu, zanim zdążył zmrużyć oczy od słońca.', 'Csak az udvaron fordult meg hirtelen, és őt fényképezte le, még mielőtt hunyoríthatott volna a naptól.'],
+  ['– Miałeś na twarzy to wszystko, czego tam nie mogłam sfotografować – wyjaśniła.', '– Az arcodon volt mindaz, amit odabent nem fényképezhettem le – magyarázta.', 'f', 1]],
+  g: [['z zewnątrz', 'kívülről'], ['strzelisty', 'csúcsíves, égbe törő'], ['żebro', 'borda'], ['surowość', 'szigor'], ['ani skrawka', 'egy darabka sem'], ['posadzka', 'padló'], ['sklepienie', 'boltozat'], ['malowidło', 'falfestmény'], ['ufundować', 'megrendelni, a költségét állni'], ['półgłosem', 'félhangon'], ['poślubić', 'feleségül venni'], ['wychować się', 'nevelkedni'], ['mieścić się', 'elférni'], ['gwałtownie', 'hirtelen'], ['zmrużyć oczy', 'hunyorítani']],
+  x: [['mc', 'Mi a különös a lublini várkápolnában?', ['kívül gótikus, belül bizánci falfestmények borítják', 'nincs teteje', 'a föld alatt van', 'fából épült'], ''], ['mc', 'Mit fényképez le végül Ola?', ['Máté arcát az udvaron', 'a falfestményeket titokban', 'az idegenvezetőt', 'semmit'], '«zrobiła zdjęcie jemu»']],
+  next: 'Egy borospince, egy 1569-es unió, és egy beszélgetés, amely nem a történelemről szól.' });
+Ep0({ id: 'p74', city: 'Lublin', lvl: 'C1', im: 'kawiarnia', t: 'Unia', hu: 'Az unió', tx: [
+  ['Wieczorem zeszli do piwnicy pod jedną z kamienic, gdzie od stuleci leżakowało wino.', 'Este lementek az egyik bérház pincéjébe, ahol évszázadok óta bor érlelődött.'],
+  ['– W tym mieście w tysiąc pięćset sześćdziesiątym dziewiątym roku Polska i Litwa zawarły unię – zaczęła Ola, obracając kieliszek w palcach.', '– Ebben a városban kötött uniót 1569-ben Lengyelország és Litvánia – kezdte Ola, miközben az ujjai között forgatta a poharat.', 'f'],
+  ['– Dwa państwa, jeden król, jeden sejm. A jednak każde zachowało własne wojsko, własny skarb i własne prawa.', '– Két állam, egy király, egy országgyűlés. És mégis mindegyik megtartotta a saját hadseregét, a saját kincstárát és a saját törvényeit.', 'f', 1],
+  ['– Czyli unia nie polega na tym, żeby się w sobie rozpuścić – powiedział powoli Máté.', '– Vagyis az unió nem arról szól, hogy feloldódjunk egymásban – mondta lassan Máté.', 'm'],
+  ['– Nie. Polega na tym, żeby iść w jedną stronę, nie przestając być sobą. O ile, rzecz jasna, obie strony tego chcą.', '– Nem. Arról szól, hogy egy irányba menjünk, és közben megmaradjunk önmagunknak. Feltéve persze, hogy mindkét fél akarja.', 'f'],
+  ['Zapadła cisza, w której oboje doskonale wiedzieli, że od dłuższej chwili nie rozmawiają już o historii.', 'Csend lett, és mindketten pontosan tudták, hogy egy ideje már nem a történelemről beszélnek.', '', 1],
+  ['– Egészségedre – powiedziała Ola bez śladu obcego akcentu.', '– Egészségedre – mondta Ola, az idegen akcentus legkisebb nyoma nélkül.', 'f'],
+  ['– Skąd to umiesz?!', '– Ezt meg honnan tudod?!', 'm'],
+  ['– Od babci. Zna po węgiersku dwa słowa i jest przekonana, że z nimi da się przeżyć całe życie.', '– A nagymamától. Két szót tud magyarul, és meg van győződve róla, hogy ezzel egy egész életet végig lehet élni.', 'f', 1]],
+  g: [['piwnica', 'pince'], ['leżakować', 'érlelődni'], ['zawrzeć unię', 'uniót kötni'], ['sejm', 'országgyűlés'], ['zachować', 'megtartani'], ['skarb', 'kincstár'], ['polegać na czymś', 'abban áll, arról szól'], ['rozpuścić się', 'feloldódni'], ['o ile', 'feltéve, hogy'], ['rzecz jasna', 'természetesen'], ['zapadła cisza', 'csend lett'], ['bez śladu', 'a legkisebb nyoma nélkül'], ['być przekonanym', 'meg van győződve']],
+  x: [['mc', 'Mit tartott meg a két állam az unió után is?', ['a saját hadseregét, kincstárát és törvényeit', 'a saját királyát', 'a saját országgyűlését', 'semmit, teljesen egybeolvadtak'], '«własne wojsko, własny skarb i własne prawa»'], ['mc', 'Miről szól valójában a beszélgetés a végére?', ['kettejükről', 'a borról', 'a kiállításról', 'a vizsgáról'], '«nie rozmawiają już o historii»']],
+  next: 'Ola végre felhívja a nagymamáját. A nagymama Varsóba készül, és hoz valamit.' });
+Ep0({ id: 'p75', city: 'Lublin', lvl: 'C1', im: 'telefon', t: 'Telefon do babci', hu: 'Telefon a nagymamának', tx: [
+  ['Tej nocy Ola zrobiła wreszcie to, co odkładała od trzech tygodni: zadzwoniła do babci.', 'Aznap éjjel Ola végre megtette, amit három hete halogatott: felhívta a nagymamáját.'],
+  ['Máté słyszał z korytarza tylko jej stronę rozmowy, przerywaną długimi pauzami.', 'Máté a folyosóról csak az ő felét hallotta a beszélgetésnek, hosszú szünetekkel megszakítva.', '', 1],
+  ['– Tak, babciu, jem. Tak, on też je. Nie, nie schudł, raczej przeciwnie.', '– Igen, nagymama, eszem. Igen, ő is eszik. Nem, nem fogyott le, inkább ellenkezőleg.', 'f'],
+  ['– Do Warszawy? Ty? Przecież nie ruszałaś się z Częstochowy od lat!', '– Varsóba? Te? De hiszen évek óta ki sem mozdultál Częstochowából!', 'f'],
+  ['– Co przywieziesz? Jaką kopertę? Babciu, mów jaśniej…', '– Mit hozol? Milyen borítékot? Nagymama, beszélj világosabban…', 'f', 1],
+  ['Kiedy wróciła do pokoju, miała minę kogoś, komu właśnie przestawiono meble w głowie.', 'Amikor visszajött a szobába, olyan arcot vágott, mint akinek épp átrendezték a bútorokat a fejében.'],
+  ['– Powiedziała, że przyjedzie na wernisaż i przywiezie coś, co „należy do wystawy, choć jeszcze o tym nie wiemy”.', '– Azt mondta, eljön a megnyitóra, és hoz valamit, ami „a kiállításhoz tartozik, csak még nem tudunk róla”.', 'f'],
+  ['– I że dziadek nie pojechał wtedy nad Balaton przypadkiem. Rozumiesz coś z tego?', '– És hogy a nagyapa annak idején nem véletlenül ment a Balatonra. Értesz ebből valamit?', 'f'],
+  ['– Ani słowa. Ale po raz pierwszy cieszę się, że twoja babcia mówi tak dużo.', '– Egy szót sem. De most először örülök, hogy a nagymamád ilyen sokat beszél.', 'm', 1]],
+  g: [['odkładać', 'halogatni'], ['korytarz', 'folyosó'], ['przerywany', 'megszakított'], ['schudnąć', 'lefogyni'], ['raczej przeciwnie', 'inkább ellenkezőleg'], ['ruszać się', 'kimozdulni'], ['koperta', 'boríték'], ['mów jaśniej', 'beszélj világosabban'], ['mieć minę', 'arcot vágni'], ['przestawić meble', 'átrendezni a bútorokat'], ['należeć do', 'tartozni valamihez'], ['przypadkiem', 'véletlenül']],
+  x: [['mc', 'Mit ígér a nagymama?', ['hogy eljön Varsóba, és hoz valamit, ami a kiállításhoz tartozik', 'hogy pirogot küld postán', 'hogy felhívja a kurátort', 'hogy Częstochowában várja őket'], ''], ['mc', 'Mit mond a nagymama a nagyapa balatoni útjáról?', ['hogy nem véletlenül ment oda', 'hogy rossz volt az idő', 'hogy soha nem járt ott', 'hogy ott veszett el a fényképezőgép'], '«nie pojechał wtedy nad Balaton przypadkiem»']],
+  next: 'Helyi busz, aztán gyalog a földeken át: Czarnolas falu, nem város.' });
+
+/* ---------- 11. Czarnolas (C1) ---------- */
+Ep0({ id: 'p76', city: 'Czarnolas', lvl: 'C1', im: 'autobus', t: 'Przez pola', hu: 'A földeken át', tx: [
+  ['Do Czarnolasu nie dojeżdżał żaden pociąg, a autobus z Lublina wysadził ich na rozstaju dróg, sześć kilometrów przed celem.', 'Czarnolasba semmilyen vonat nem járt, a lublini busz pedig egy útkereszteződésnél tette le őket, hat kilométerrel a cél előtt.'],
+  ['Ruszyli więc piechotą, miedzą między polami, na których po żniwach zostało już tylko złote ściernisko.', 'Elindultak hát gyalog, a mezsgyén a földek között, amelyeken az aratás után már csak az aranyló tarló maradt.', '', 1],
+  ['Powietrze pachniało słomą, kurzem i końcem lata.', 'A levegőnek szalma-, por- és nyárvégeszaga volt.'],
+  ['Po półgodzinie dogonił ich traktor z przyczepą; kierowca, nie pytając o nic, wskazał kciukiem za siebie.', 'Fél óra múlva utolérte őket egy pótkocsis traktor; a vezetője, semmit sem kérdezve, a hüvelykujjával maga mögé bökött.'],
+  ['– Do Kochanowskiego? – zawołał, przekrzykując silnik. – Wszyscy do niego. Do mnie nikt nie przyjeżdża, a też tu mieszkam od urodzenia!', '– Kochanowskihoz? – kiáltotta, túlharsogva a motort. – Mindenki őhozzá jön. Énhozzám senki, pedig én is itt lakom születésem óta!', 'm', 1],
+  ['Siedzieli na belach słomy, trzymając się burty, a plecak podskakiwał między nimi jak trzeci pasażer.', 'Szalmabálákon ültek, az oldalfalba kapaszkodva, a hátizsák pedig úgy ugrált közöttük, mint egy harmadik utas.'],
+  ['– Wiesz, co jest najdziwniejsze? – odezwała się Ola. – Że od Wrocławia ani razu go nie zgubiłam.', '– Tudod, mi a legfurcsább? – szólalt meg Ola. – Hogy Wrocław óta egyszer sem veszítettem el.', 'f'],
+  ['– Bo od Wrocławia nosisz go rzadziej niż ja – zauważył Máté, a ona, wyjątkowo, nie znalazła na to odpowiedzi.', '– Mert Wrocław óta ritkábban van nálad, mint nálam – jegyezte meg Máté, és Ola, kivételesen, nem talált erre választ.', 'm', 1]],
+  g: [['rozstaj dróg', 'útkereszteződés'], ['wysadzić', 'letenni (járműről)'], ['piechotą', 'gyalog'], ['miedza', 'mezsgye'], ['żniwa', 'aratás'], ['słoma', 'szalma'], ['kurz', 'por'], ['dogonić', 'utolérni'], ['przyczepa', 'pótkocsi'], ['kciuk', 'hüvelykujj'], ['przekrzykiwać', 'túlkiabálni'], ['bela', 'bála'], ['burta', 'oldalfal'], ['wyjątkowo', 'kivételesen']],
+  x: [['mc', 'Hogyan jutnak el végül Czarnolasba?', ['egy traktor pótkocsiján, szalmabálákon', 'vonattal', 'taxival', 'végig gyalog'], ''], ['mc', 'Miért nem veszítette el Ola a hátizsákot Wrocław óta?', ['mert többnyire Máté viszi', 'mert megtanult vigyázni rá', 'mert ráírta a nevét', 'mert a hostelben hagyja'], '«nosisz go rzadziej niż ja»']],
+  next: 'Egy park, egy fiatal hársfa, és egy vers, amelyben a fa szólítja meg a vándort.' });
+Ep0({ id: 'p77', city: 'Czarnolas', lvl: 'C1', im: 'ogrod', t: 'Lipa', hu: 'A hársfa', tx: [
+  ['Z dawnego dworu poety nie zostało prawie nic; stoi tu późniejszy dwór, w którym urządzono muzeum, a wokół niego stary park.', 'A költő hajdani udvarházából szinte semmi sem maradt; egy későbbi kúria áll itt, amelyben múzeumot rendeztek be, körülötte pedig öreg park.'],
+  ['Nie przetrwała też lipa, pod którą Jan Kochanowski pisał cztery i pół wieku temu.', 'Nem maradt fenn a hársfa sem, amely alatt Jan Kochanowski négy és fél évszázada írt.'],
+  ['W parku rosną jednak jej młodsze siostry, a Ola, stanąwszy pod największą z nich, wyrecytowała początek fraszki, którą w Polsce zna każde dziecko.', 'A parkban azonban ott nőnek a fiatalabb testvérei, és Ola, megállva a legnagyobb alatt, elszavalta annak a versnek az elejét, amelyet Lengyelországban minden gyerek ismer.', '', 1],
+  ['– „Gościu, siądź pod mym liściem, a odpocznij sobie!”', '– „Vendég, ülj le lombom alá, és pihenj meg!”', 'f'],
+  ['– To drzewo mówi?', '– A fa beszél?', 'm'],
+  ['– Drzewo. Zaprasza wędrowca do cienia i obiecuje mu chłód, śpiew ptaków i spokój. Nic więcej. Żadnej wojny, żadnego króla.', '– A fa. Árnyékba hívja a vándort, és hűvöset, madárdalt meg nyugalmat ígér neki. Semmi többet. Se háború, se király.', 'f', 1],
+  ['– I od tego zaczęła się polska literatura? Od zaproszenia, żeby usiąść?', '– És ebből lett a lengyel irodalom? Egy meghívásból, hogy üljünk le?', 'm'],
+  ['– Niezupełnie od tego. Ale Kochanowski pierwszy pokazał, że po polsku można powiedzieć wszystko to, co dotąd wypadało pisać tylko po łacinie.', '– Nem egészen ebből. De Kochanowski mutatta meg elsőként, hogy lengyelül mindent el lehet mondani, amit addig csak latinul illett leírni.', 'f'],
+  ['Usiedli więc, skoro ich zaproszono, i przez długą chwilę żadne z nich nie czuło potrzeby, żeby cokolwiek mówić.', 'Leültek hát, ha már meghívták őket, és hosszú ideig egyikük sem érezte szükségét, hogy bármit mondjon.', '', 1]],
+  g: [['dwór', 'udvarház, kúria'], ['urządzić', 'berendezni'], ['przetrwać', 'fennmaradni'], ['lipa', 'hársfa'], ['fraszka', 'rövid, csattanós vers'], ['wyrecytować', 'elszavalni'], ['liść', 'levél, lomb'], ['wędrowiec', 'vándor'], ['cień', 'árnyék'], ['chłód', 'hűvös'], ['niezupełnie', 'nem egészen'], ['dotąd', 'addig'], ['wypadało', 'illett'], ['po łacinie', 'latinul'], ['skoro', 'ha már, mivel']],
+  x: [['mc', 'Ki beszél Kochanowski versében?', ['a hársfa, amely árnyékba hívja a vándort', 'a király', 'a költő lánya', 'egy katona'], '«Gościu, siądź pod mym liściem»'], ['mc', 'Mit mutatott meg Kochanowski elsőként?', ['hogy lengyelül is el lehet mondani mindent, amit addig latinul írtak', 'hogy a hársfa alatt jó pihenni', 'hogy a vers lehet hosszú', 'hogy latinul könnyebb írni'], '']],
+  next: 'Máté elmeséli, ki írt ugyanebben a században magyarul, és hová menekült, ha baj volt.' });
+Ep0({ id: 'p78', city: 'Czarnolas', lvl: 'C1', im: 'ogrod', t: 'Balassi', hu: 'Balassi', tx: [
+  ['– W tym samym stuleciu mieliśmy na Węgrzech poetę, który zrobił dokładnie to samo – odezwał się w końcu Máté.', '– Ugyanabban a században nekünk is volt egy költőnk Magyarországon, aki pontosan ugyanezt tette – szólalt meg végül Máté.', 'm'],
+  ['– Nazywał się Bálint Balassi. Był żołnierzem, awanturnikiem i pierwszym, który pisał po węgiersku wielką poezję.', '– Balassi Bálintnak hívták. Katona volt, kalandor, és az első, aki magyarul nagy költészetet írt.', 'm', 1],
+  ['– I co on ma wspólnego z nami?', '– És mi köze hozzánk?', 'f'],
+  ['– Więcej, niż myślisz. Ilekroć w kraju robiło się dla niego za gorąco, uciekał do Polski. Spędził tu w sumie kilka lat. A wcześniej, jeszcze w Siedmiogrodzie, żył przez jakiś czas na dworze Batorego.', '– Több, mint gondolnád. Valahányszor odahaza égni kezdett a talaj a lába alatt, Lengyelországba menekült. Összesen néhány évet töltött itt. Korábban pedig, még Erdélyben, egy ideig Báthory udvarában élt.', 'm'],
+  ['– Znowu Batory. Ten człowiek jest w każdym mieście, do którego przyjeżdżamy.', '– Már megint Báthory. Ez az ember ott van minden városban, ahová megérkezünk.', 'f', 1],
+  ['– Kochanowski i Balassi zapewne nigdy się nie spotkali. A jednak obaj, niezależnie od siebie, uwierzyli we własny język akurat wtedy, gdy uczeni pisali wyłącznie po łacinie.', '– Kochanowski és Balassi valószínűleg soha nem találkozott. És mégis mindketten, egymástól függetlenül, éppen akkor hittek a saját nyelvükben, amikor a tudósok kizárólag latinul írtak.', 'm'],
+  ['– Jak most, który buduje się z dwóch brzegów naraz, chociaż budowniczowie się nie znają – powiedziała Ola.', '– Mint egy híd, amelyet a két partról egyszerre építenek, pedig az építők nem is ismerik egymást – mondta Ola.', 'f'],
+  ['– Mój przyjaciel Bálint nosi jego imię i nie przeczytał w życiu ani jednego jego wiersza. Opowiem mu o tym, kiedy wrócę.', '– A barátom, Bálint az ő nevét viseli, és életében egyetlen versét sem olvasta. Elmesélem neki, ha hazaérek.', 'm'],
+  ['– Kiedy wrócisz – powtórzyła Ola i tym razem nie odwróciła wzroku.', '– Ha hazaérsz – ismételte Ola, és ezúttal nem fordította el a tekintetét.', 'f', 1]],
+  g: [['stulecie', 'évszázad'], ['żołnierz', 'katona'], ['awanturnik', 'kalandor'], ['mieć coś wspólnego', 'köze van valamihez'], ['ilekroć', 'valahányszor'], ['robiło się za gorąco', 'égni kezdett a talaj (szó szerint: túl forró lett)'], ['w sumie', 'összesen'], ['dwór', 'udvar (fejedelmi)'], ['zapewne', 'valószínűleg'], ['niezależnie od siebie', 'egymástól függetlenül'], ['uczony', 'tudós'], ['wyłącznie', 'kizárólag'], ['naraz', 'egyszerre'], ['budowniczy', 'építő'], ['odwrócić wzrok', 'elfordítani a tekintetét']],
+  x: [['mc', 'Mi a közös Kochanowskiban és Balassiban?', ['mindketten a saját nyelvükön írtak, amikor a tudósok latinul', 'együtt tanultak Vilniusban', 'mindketten katonák voltak', 'ugyanabban a faluban éltek'], '«uwierzyli we własny język»'], ['mc', 'Hová menekült Balassi, ha otthon baj volt?', ['Lengyelországba', 'Rómába', 'Bécsbe', 'a Balatonhoz'], '«uciekał do Polski»']],
+  next: 'A múzeum utolsó terme csendesebb a többinél. Ola elmondja, miért megy el mindig egy nappal korábban.' });
+Ep0({ id: 'p79', city: 'Czarnolas', lvl: 'C1', im: 'list', t: 'Treny', hu: 'A gyászversek', tx: [
+  ['W ostatniej sali muzeum było ciszej niż w pozostałych.', 'A múzeum utolsó termében nagyobb volt a csend, mint a többiben.'],
+  ['Opowiadano w niej o Urszulce, córeczce poety, która zmarła, nie skończywszy trzech lat, i o „Trenach”, które po niej napisał.', 'Orsolyáról szólt, a költő kislányáról, aki még hároméves sem volt, amikor meghalt, és a „Treny”-ről, a gyászversekről, amelyeket az apja írt utána.', '', 1],
+  ['Ola przeczytała półgłosem dwa wersy wypisane na ścianie.', 'Ola félhangon felolvasott két sort a falról.'],
+  ['„Wielkieś mi uczyniła pustki w domu moim, moja droga Orszulo, tym zniknienim swoim”.', '„Nagy ürességet hagytál a házamban, drága Orsolyám, ezzel az eltűnéseddel.”', 'f', 1],
+  ['– Kiedy dziadek leżał w szpitalu, miałam do niego pojechać w sobotę – powiedziała, nie odrywając oczu od ściany. – Pojechałam w góry robić zdjęcia. Myślałam, że zdążę w niedzielę.', '– Amikor a nagyapa kórházban feküdt, szombaton kellett volna elmennem hozzá – mondta, le sem véve a szemét a falról. – Elmentem a hegyekbe fényképezni. Azt hittem, vasárnap még odaérek.', 'f'],
+  ['– I nie zdążyłaś.', '– És nem értél oda.', 'm'],
+  ['– Nie zdążyłam. Od tamtej pory wyjeżdżam zawsze dzień wcześniej, zanim ktoś inny zdąży mi zniknąć.', '– Nem értem oda. Azóta mindig egy nappal korábban megyek el, mielőtt valaki más tűnhetne el előlem.', 'f', 1],
+  ['Máté nie próbował jej pocieszać. Stanął tylko obok, na tyle blisko, żeby wiedziała, że nigdzie się nie wybiera.', 'Máté nem próbálta vigasztalni. Csak odaállt mellé, elég közel ahhoz, hogy a lány tudja: nem készül sehová.'],
+  ['– Kochanowski napisał dziewiętnaście trenów – odezwała się po długim milczeniu. – Ja mam siedem zdjęć. Może to też jest jakiś sposób.', '– Kochanowski tizenkilenc gyászverset írt – szólalt meg hosszú hallgatás után. – Nekem hét képem van. Talán ez is egyfajta mód.', 'f', 1]],
+  g: [['pozostały', 'a többi'], ['córeczka', 'kislány'], ['zmarła', 'meghalt (nő)'], ['tren', 'gyászvers'], ['wers', 'verssor'], ['pustka', 'üresség'], ['zniknienim', 'eltűnéseddel (régies alak; ma: zniknięciem)'], ['nie odrywając oczu', 'le sem véve a szemét'], ['zdążyć', 'odaérni, még időben megtenni'], ['od tamtej pory', 'azóta'], ['pocieszać', 'vigasztalni'], ['na tyle blisko', 'elég közel'], ['wybierać się', 'készülni valahová'], ['milczenie', 'hallgatás'], ['sposób', 'mód']],
+  x: [['mc', 'Miért megy el Ola mindig egy nappal korábban?', ['mert a nagyapjához annak idején nem ért oda időben', 'mert nem szeret búcsúzni a pályaudvaron', 'mert mindig siet a munkája miatt', 'mert fél a vonatoktól'], '«Myślałam, że zdążę w niedzielę.»'], ['mc', 'Mit tesz Máté?', ['nem vigasztal, csak odaáll mellé', 'hosszan magyaráz', 'kimegy a teremből', 'megöleli és elviszi'], '«Stanął tylko obok»']],
+  next: 'Hat kép, hat képaláírás, és egyetlen vessző, amely szándékosan kimarad.' });
+Ep0({ id: 'p80', city: 'Czarnolas', lvl: 'C1', im: 'notes', t: 'Jeden przecinek', hu: 'Egyetlen vessző', tx: [
+  ['Nocowali w gospodarstwie agroturystycznym, gdzie gospodyni, ledwie ich zobaczyła, postawiła na stole pierogi z kaszą i zsiadłe mleko.', 'Egy falusi vendégházban szálltak meg, ahol a háziasszony, alighogy meglátta őket, kásás pirogot és aludttejet tett az asztalra.'],
+  ['Po kolacji Ola rozłożyła na ceracie sześć próbnych odbitek, a Máté dostał długopis i zadanie: podpisy.', 'Vacsora után Ola hat próbanyomatot terített ki a viaszosvászonra, Máté pedig tollat és feladatot kapott: a képaláírásokat.', '', 1],
+  ['Pisał powoli, skreślał, zaczynał od nowa, szukając słów, które nie tłumaczyłyby zdjęć, tylko stały obok nich.', 'Lassan írt, kihúzott, újrakezdte, olyan szavakat keresve, amelyek nem megmagyarázzák a képeket, csak ott állnak mellettük.'],
+  ['Pod szóstym, tym spod lipy, napisał: „Czarnolas. Zaproszenie, które jest ważne od czterystu pięćdziesięciu lat”.', 'A hatodik, a hársfa alatt készült kép alá ezt írta: „Czarnolas. Meghívás, amely négyszázötven éve érvényes.”', '', 1],
+  ['Ola czytała wszystkie sześć bardzo długo, z ołówkiem w ręku.', 'Ola nagyon sokáig olvasta mind a hatot, ceruzával a kezében.'],
+  ['– Pamiętasz list, który napisałeś do mnie w Krakowie? Kasia mi go pokazała. Były w nim trzy błędy.', '– Emlékszel a levélre, amit Krakkóban írtál nekem? Kasia megmutatta. Három hiba volt benne.', 'f'],
+  ['– A tutaj?', '– És ebben?', 'm'],
+  ['– Tutaj brakuje jednego przecinka. I nie zamierzam go dopisywać. Niech zostanie ślad, że pisał to ktoś, kto przyjechał z daleka.', '– Ebből egyetlen vessző hiányzik. És eszem ágában sincs odaírni. Maradjon nyoma, hogy olyasvalaki írta, aki messziről jött.', 'f', 1],
+  ['Brakowało już tylko siódmego zdjęcia. Tego z Warszawy.', 'Már csak a hetedik kép hiányzott. A varsói.', '', 1]],
+  g: [['gospodarstwo agroturystyczne', 'falusi vendégház'], ['gospodyni', 'háziasszony'], ['ledwie', 'alighogy'], ['kasza', 'kása'], ['zsiadłe mleko', 'aludttej'], ['cerata', 'viaszosvászon'], ['odbitka próbna', 'próbanyomat'], ['skreślać', 'kihúzni'], ['od nowa', 'elölről'], ['zaproszenie', 'meghívás'], ['ważny', 'érvényes; fontos'], ['ołówek', 'ceruza'], ['brakować', 'hiányozni'], ['nie zamierzam', 'nem áll szándékomban'], ['ślad', 'nyom']],
+  x: [['mc', 'Hány hiba van Máté képaláírásaiban?', ['egyetlen hiányzó vessző', 'három hiba, mint a krakkói levélben', 'egy sem', 'minden mondatban egy'], '«brakuje jednego przecinka»'], ['mc', 'Miért nem javítja ki Ola a hibát?', ['hogy maradjon nyoma: olyan írta, aki messziről jött', 'mert nem veszi észre', 'mert siet', 'mert nem tudja, hová kell a vessző'], '']],
+  next: 'Az utolsó útszakasz. Varsóban hét keret vár, és csak hat kép van.' });
+
+/* ---------- 12. Warszawa (C2) ---------- */
+Ep0({ id: 'p81', city: 'Warszawa', lvl: 'C2', im: 'pociag', t: 'Ostatni odcinek', hu: 'Az utolsó szakasz', tx: [
+  ['Im bliżej było Warszawy, tym gęściej zabudowywał się horyzont, aż wreszcie spoza podmiejskich sadów wyłoniły się wieżowce, z daleka podobne do garści szklanych odłamków wbitych w równinę.', 'Minél közelebb értek Varsóhoz, annál sűrűbben épült be a látóhatár, mígnem a városszéli gyümölcsösök mögül végül előbukkantak a toronyházak, messziről olyanok, mint egy marék üvegszilánk, amelyet a síkságba szúrtak.'],
+  ['Pociąg zwolnił na moście i przez kilkanaście sekund pod kołami płynęła Wisła: szeroka, leniwa, łachami piasku przypominająca rzekę, której nikt nigdy nie próbował ujarzmić.', 'A vonat lelassított a hídon, és jó tíz másodpercig a kerekek alatt ott folyt a Visztula: szélesen, lustán, homokzátonyaival olyan folyóra emlékeztetve, amelyet soha senki nem próbált megzabolázni.', '', 1],
+  ['Máté złapał się na tym, że liczy: cztery tygodnie, jedenaście miast, jeden egzamin, do którego nie otworzył ani jednej książki.', 'Máté azon kapta magát, hogy számol: négy hét, tizenegy város, egy vizsga, amelyre egyetlen könyvet sem nyitott ki.'],
+  ['Dziwne, ale nie czuł z tego powodu najmniejszych wyrzutów sumienia.', 'Különös módon emiatt a legcsekélyebb lelkifurdalást sem érezte.', '', 1],
+  ['– O czym myślisz? – zapytała Ola.', '– Mire gondolsz? – kérdezte Ola.', 'f'],
+  ['– O tym, że wyjechałem z domu, żeby oddać komuś plecak, a wracam z językiem, o który nikogo nie prosiłem.', '– Arra, hogy azért indultam el otthonról, hogy visszaadjak valakinek egy hátizsákot, és egy nyelvvel térek haza, amelyet senkitől sem kértem.', 'm'],
+  ['– Żałujesz?', '– Bánod?', 'f'],
+  ['– Ani trochę. Tego akurat nie da się oddać w biurze rzeczy znalezionych. Musiałbym go najpierw zgubić, a na to, obawiam się, jest już za późno.', '– Egy cseppet sem. Ezt éppenséggel nem lehet leadni a talált tárgyak irodájában. Előbb el kellene veszítenem, arra pedig, attól tartok, már késő.', 'm', 1]],
+  g: [['gęsto', 'sűrűn'], ['zabudowywać się', 'beépülni'], ['sad', 'gyümölcsös'], ['wyłonić się', 'előbukkanni'], ['wieżowiec', 'toronyház'], ['odłamek', 'szilánk'], ['równina', 'síkság'], ['leniwy', 'lusta'], ['łacha piasku', 'homokzátony'], ['ujarzmić', 'megzabolázni'], ['złapać się na czymś', 'azon kapni magát, hogy'], ['wyrzuty sumienia', 'lelkifurdalás'], ['żałować', 'bánni, sajnálni'], ['biuro rzeczy znalezionych', 'talált tárgyak irodája'], ['obawiam się', 'attól tartok']],
+  x: [['mc', 'Mivel tér haza Máté, amit senkitől sem kért?', ['egy nyelvvel', 'egy fényképezőgéppel', 'egy új hátizsákkal', 'egy vizsgajeggyel'], '«wracam z językiem»'], ['mc', 'Miért nem lehet a nyelvet „leadni” a talált tárgyak irodájában?', ['mert előbb el kellene veszíteni, arra pedig már késő', 'mert az iroda zárva van', 'mert túl nehéz', 'mert Ola nem engedi'], '']],
+  next: 'Egy óváros, amely fiatalabb, mint amilyennek látszik, és egy szigorú tekintetű kurátor.' });
+Ep0({ id: 'p82', city: 'Warszawa', lvl: 'C2', im: 'rynek', t: 'Miasto, które jest własną kopią', hu: 'A város, amely önmaga másolata', tx: [
+  ['Warszawska Starówka sprawia wrażenie, jakby stała tu od średniowiecza, tymczasem jest młodsza od niejednej babci, która prowadza tędy wnuki.', 'A varsói Óváros azt a benyomást kelti, mintha a középkor óta állna itt, holott fiatalabb nem egy nagymamánál, aki erre sétáltatja az unokáit.'],
+  ['Po wojnie nie zostało z niej nic prócz gruzów; odbudowano ją kamień po kamieniu, posiłkując się starymi obrazami, fotografiami i pamięcią tych, którzy przeżyli.', 'A háború után romokon kívül semmi sem maradt belőle; kőről kőre építették újjá, régi festményekre, fényképekre és a túlélők emlékezetére támaszkodva.', '', 1],
+  ['– Czyli to wszystko jest kopią? – zapytał Máté, przesuwając dłonią po chropowatym murze.', '– Vagyis ez mind másolat? – kérdezte Máté, végighúzva a tenyerét az érdes falon.', 'm'],
+  ['– Kopią czegoś, czego już nie ma, zrobioną po to, żeby jednak było – odparła Ola. – Jeśli szukasz mostu między tym, co minęło, a tym, co jest, to właśnie po nim chodzisz.', '– Másolata valaminek, ami már nincs, és azért készült, hogy mégis legyen – felelte Ola. – Ha hidat keresel a között, ami elmúlt, és a között, ami van, épp azon jársz.', 'f', 1],
+  ['Galeria mieściła się na skarpie nad rzeką. Pani Zielińska okazała się drobną kobietą o spojrzeniu celnika.', 'A galéria a folyó fölötti magasparton volt. Zielińska asszonyról kiderült, hogy apró termetű nő, a tekintete pedig akár egy vámosé.'],
+  ['– Sześć jest bardzo dobrych – oznajmiła, nie tracąc czasu na powitania. – Rama numer siedem wisi pusta, a wernisaż mamy pojutrze. Rozumiem, że mają państwo plan?', '– Hat nagyon jó – közölte, nem vesztegetve időt az üdvözlésre. – A hetes számú keret üresen lóg, a megnyitó pedig holnapután lesz. Feltételezem, van tervük?', 'f'],
+  ['– Naturalnie – skłamała Ola bez mrugnięcia okiem.', '– Természetesen – hazudta Ola szemrebbenés nélkül.', 'f', 1]],
+  g: [['sprawiać wrażenie', 'benyomást kelteni'], ['średniowiecze', 'középkor'], ['tymczasem', 'holott, miközben'], ['niejeden', 'nem egy'], ['gruzy', 'romok'], ['odbudować', 'újjáépíteni'], ['posiłkować się', 'támaszkodni valamire'], ['chropowaty', 'érdes'], ['odeprzeć', 'felelni, visszavágni'], ['skarpa', 'magaspart'], ['drobny', 'apró termetű'], ['celnik', 'vámos'], ['oznajmić', 'közölni'], ['pojutrze', 'holnapután'], ['bez mrugnięcia okiem', 'szemrebbenés nélkül']],
+  x: [['mc', 'Miért „önmaga másolata” a varsói Óváros?', ['mert a háború után romokból építették újjá, festmények és emlékezet alapján', 'mert Krakkó mintájára épült', 'mert díszlet egy filmhez', 'mert minden háza egyforma'], '«odbudowano ją kamień po kamieniu»'], ['mc', 'Mi a gond a kiállítással?', ['a hetedik keret üres, és holnapután megnyitó', 'elveszett a hat kép', 'a kurátor lemondta', 'nincs terem'], '«Rama numer siedem wisi pusta»']],
+  next: 'Egy nap a Visztula hídjain, egy idős úr tacskóval, és valami, amit nem lehet lefényképezni.' });
+Ep0({ id: 'p83', city: 'Warszawa', lvl: 'C2', im: 'most', t: 'Czego nie da się sfotografować', hu: 'Amit nem lehet lefényképezni', tx: [
+  ['Przez cały następny dzień krążyli po mieście, jakby siódme zdjęcie mogło leżeć gdzieś na chodniku.', 'Egész másnap a várost rótták, mintha a hetedik kép ott heverhetne valahol a járdán.'],
+  ['Ola fotografowała mosty na Wiśle, jeden po drugim, i jeden po drugim kasowała.', 'Ola sorra fényképezte a Visztula hídjait, és sorra törölte is őket.'],
+  ['– Są za prawdziwe – powtarzała z rosnącą rozpaczą. – Każdy je widzi. A ja potrzebuję takiego, którego nie widać.', '– Túl valódiak – ismételgette egyre kétségbeesettebben. – Mindenki látja őket. Nekem pedig olyan kell, amelyik nem látszik.', 'f', 1],
+  ['Na bulwarze przysiadł się do nich starszy pan z jamnikiem, z tych, którzy historię miasta noszą w kieszeni jak drobne.', 'A rakparton melléjük telepedett egy idős úr egy tacskóval, azok közül való, akik úgy hordják a zsebükben a város történetét, mint az aprót.'],
+  ['– Węgier? No proszę. W sierpniu dwudziestego roku, kiedy pod Warszawą kończyła się amunicja, przyszły pociągi z Węgier. Mało kto dziś o tym pamięta, a mogło wtedy być po nas.', '– Magyar? No lám. Húsz augusztusában, amikor Varsó alatt fogytán volt a lőszer, vonatok jöttek Magyarországról. Ma már kevesen emlékeznek rá, pedig akkor végünk lehetett volna.', 'm'],
+  ['– I gdzie mogłabym to sfotografować? – spytała Ola bez większej nadziei.', '– És ezt hol tudnám lefényképezni? – kérdezte Ola különösebb remény nélkül.', 'f'],
+  ['– Nigdzie, proszę pani. Tych pociągów nie ma od stu lat. Są tylko w tym, że pani kolega siedzi tu na ławce i nikt się temu nie dziwi.', '– Sehol, kisasszony. Azok a vonatok száz éve nincsenek. Csak abban vannak meg, hogy a barátja itt ül a padon, és ezen senki sem csodálkozik.', 'm', 1],
+  ['Wieczorem zaczęło padać. Ola schowała aparat pod kurtkę i po raz pierwszy, odkąd ją znał, powiedziała, że nie umie.', 'Estére eleredt az eső. Ola a kabátja alá dugta a gépet, és amióta Máté ismerte, most először mondta ki, hogy nem megy.', '', 1]],
+  g: [['krążyć', 'róni, körözni'], ['chodnik', 'járda'], ['kasować', 'törölni'], ['rozpacz', 'kétségbeesés'], ['bulwar', 'rakpart, sétány'], ['przysiąść się', 'odatelepedni valaki mellé'], ['jamnik', 'tacskó'], ['drobne', 'aprópénz'], ['amunicja', 'lőszer'], ['mało kto', 'kevesen'], ['być po nas', 'végünk van'], ['bez większej nadziei', 'különösebb remény nélkül'], ['dziwić się', 'csodálkozni'], ['kurtka', 'dzseki, kabát']],
+  x: [['mc', 'Miért törli Ola sorra a hídképeket?', ['mert túl valódiak, mindenki látja őket', 'mert életlenek', 'mert megtelt a gép', 'mert esik az eső'], '«Są za prawdziwe»'], ['mc', 'Miről mesél az idős úr?', ['hogy 1920 augusztusában lőszerrel teli vonatok jöttek Magyarországról', 'hogy 1920-ban Budapesten járt', 'hogy a tacskója magyar fajta', 'hogy a Visztulán régen nem volt híd'], '«przyszły pociągi z Węgier»']],
+  next: 'Másnap délben a pályaudvaron egész küldöttség száll le a vonatról. A nagymamánál boríték van.' });
+Ep0({ id: 'p84', city: 'Warszawa', lvl: 'C2', im: 'list', t: 'Koperta', hu: 'A boríték', tx: [
+  ['Nazajutrz w południe na Dworcu Centralnym wysiadła z pociągu cała delegacja: babcia Halina w kapeluszu, Tomek z jej walizką, Kasia z Krakowa i pan Staszek, który po raz pierwszy od dziesięciu lat zjechał z gór.', 'Másnap délben a Központi pályaudvaron egész küldöttség szállt le a vonatról: Halina nagymama kalapban, Tomek a nagymama bőröndjével, Kasia Krakkóból és Staszek úr, aki tíz év óta először jött le a hegyekből.'],
+  ['Babcia, wyściskawszy wszystkich po kolei, wyjęła z torebki pożółkłą kopertę i podała ją wnuczce z miną kogoś, kto czekał z tym o wiele za długo.', 'A nagymama, miután sorra megölelgetett mindenkit, megsárgult borítékot vett elő a retiküljéből, és odanyújtotta az unokájának, olyan arccal, mint aki ezzel túlságosan is sokáig várt.', '', 1],
+  ['W środku była fotografia: młody mężczyzna w wojskowym płaszczu na tle wiszącego mostu, a na odwrocie napis ołówkiem: „Budapeszt, rok czterdziesty”.', 'Egy fénykép volt benne: fiatal férfi katonaköpenyben, mögötte függőhíd, a hátoldalán ceruzával: „Budapest, 1940”.'],
+  ['– To twój pradziadek Stanisław – powiedziała babcia. – We wrześniu trzydziestego dziewiątego przeszedł z wojskiem przez granicę na Węgry. Przyjęli go tam obcy ludzie, jak swojego.', '– Ez a dédapád, Stanisław – mondta a nagymama. – Harminckilenc szeptemberében a csapatával átlépte a határt Magyarországra. Idegen emberek fogadták be ott, mintha közülük való volna.', 'f'],
+  ['– Mieszkał nad Balatonem, a w Budapeszcie, za pierwsze zarobione pieniądze, kupił aparat. Ten aparat, Oleńko. Przywiózł go do domu po wojnie i zostawił Jankowi.', '– A Balatonnál lakott, Budapesten pedig az első megkeresett pénzéből vett egy fényképezőgépet. Ezt a gépet, Oleńka. A háború után hazahozta, és Janekra hagyta.', 'f', 1],
+  ['Ola patrzyła to na zdjęcie, to na aparat, który przez całe życie uważała za zwyczajną pamiątkę po dziadku.', 'Ola hol a képre nézett, hol a gépre, amelyet egész életében egyszerű nagyapai emléknek tartott.'],
+  ['– Czyli kiedy zostawiłam plecak na Keleti…', '– Vagyis amikor a Keletiben hagytam a hátizsákot…', 'f'],
+  ['– …to aparat po prostu wrócił na chwilę do siebie – dokończył Máté. – I poczekał na ławce, aż ktoś go odprowadzi z powrotem.', '– …akkor a gép egyszerűen hazament egy percre – fejezte be Máté. – És megvárta a padon, míg valaki visszakíséri.', 'm', 1],
+  ['– Ten most – szepnęła Ola, wskazując fotografię – to jest Łańcuchowy. Mam go w aparacie. Z tego samego brzegu.', '– Ez a híd – suttogta Ola a fényképre mutatva – a Lánchíd. Megvan a gépemben. Ugyanarról a partról.', 'f', 1]],
+  g: [['nazajutrz', 'másnap'], ['delegacja', 'küldöttség'], ['walizka', 'bőrönd'], ['zjechać z gór', 'lejönni a hegyekből'], ['wyściskać', 'megölelgetni'], ['po kolei', 'sorra'], ['pożółkły', 'megsárgult'], ['wnuczka', 'lányunoka'], ['płaszcz wojskowy', 'katonaköpeny'], ['na tle', 'valami előtt (a háttérben)'], ['na odwrocie', 'a hátoldalán'], ['pradziadek', 'dédapa'], ['przyjąć jak swojego', 'befogadni, mintha közülük való volna'], ['zarobiony', 'megkeresett'], ['pamiątka', 'emléktárgy'], ['odprowadzić', 'elkísérni']],
+  x: [['mc', 'Honnan való valójában a fényképezőgép?', ['Budapestről: a dédapa vette 1940-ben, menekültként', 'Wrocławból, egy boltból', 'Zakopanéból, Staszek úrtól', 'Varsóból, a kurátortól'], '«w Budapeszcie kupił aparat»'], ['mc', 'Mi látszik a régi fényképen a dédapa mögött?', ['a Lánchíd', 'a Balaton', 'a Wawel', 'a Keleti pályaudvar'], '«to jest Łańcuchowy»']],
+  next: 'Az utolsó rész: a hetedik keret, a megnyitó, és egy hajnali vonat.' });
+Ep0({ id: 'p85', city: 'Warszawa', lvl: 'C2', im: 'plecak', t: 'Most, którego nie widać', hu: 'A híd, amely nem látszik', tx: [
+  ['W siódmej ramie zawisły ostatecznie dwa zdjęcia zamiast jednego: Most Łańcuchowy z czterdziestego roku i ten sam most sfotografowany tego lata, tym samym aparatem, przez prawnuczkę człowieka, który zrobił pierwsze.', 'A hetedik keretbe végül egy kép helyett kettő került: a Lánchíd 1940-ből, és ugyanaz a híd, ahogy ezen a nyáron, ugyanazzal a géppel lefényképezte annak az embernek a dédunokája, aki az elsőt készítette.'],
+  ['Podpis był najkrótszy ze wszystkich: „Ten most przez kilka lat nie istniał. Wysadzono go w czterdziestym piątym i odbudowano, jak to miasto. Warszawa–Budapeszt, z jednego brzegu”.', 'A képaláírás a legrövidebb volt mind közül: „Ez a híd néhány évig nem létezett. Negyvenötben felrobbantották, aztán újjáépítették, akárcsak ezt a várost. Varsó–Budapest, egyazon partról.”', '', 1],
+  ['Na wernisaż przyszło tyle ludzi, że pani Zielińska dwukrotnie kazała otwierać okna.', 'A megnyitóra annyian jöttek el, hogy Zielińska asszony kétszer is kinyittatta az ablakokat.'],
+  ['Bálint, który przyjechał nocnym pociągiem z Budapesztu, mając w zanadrzu jedno jedyne polskie zdanie, powtarzał je każdemu z osobna: „Polak, Węgier, dwa bratanki!”', 'Bálint, aki az éjszakai vonattal érkezett Budapestről, tarsolyában egyetlenegy lengyel mondattal, mindenkinek külön-külön elmondta: „Polak, Węgier, dwa bratanki!”'],
+  ['Babcia Halina płakała przed siódmą ramą i nie omieszkała poinformować zebranych, ile pierogów zjadł u niej autor podpisów.', 'Halina nagymama a hetedik keret előtt sírt, és nem mulasztotta el tájékoztatni az egybegyűlteket, hány pirogot evett meg nála a képaláírások szerzője.', '', 1],
+  ['O świcie poszli we dwoje na dworzec. Pociąg do Budapesztu stał już przy peronie.', 'Hajnalban kettesben mentek ki a pályaudvarra. A budapesti vonat már bent állt.'],
+  ['– Tym razem nie ucieknę dzień wcześniej – powiedziała Ola, wyjmując z kieszeni drugi bilet. – Wyjeżdżam dokładnie o czasie.', '– Ezúttal nem szököm el egy nappal korábban – mondta Ola, és elővett a zsebéből egy második jegyet. – Pontosan időben indulok.', 'f'],
+  ['– Mówiłam ci, że mam tam jeszcze kilka mostów. A ty masz egzamin, przed którym ktoś musi cię przepytać.', '– Mondtam, hogy van ott még néhány hidam. Neked meg vizsgád van, ami előtt valakinek ki kell kérdeznie.', 'f'],
+  ['– A plecak? Czyj on teraz właściwie jest?', '– És a hátizsák? Kié most tulajdonképpen?', 'm'],
+  ['– Nasz – odparła, zarzucając mu go na ramię. – Pilnuj go. Ja i tak bym go zgubiła gdzieś za Krakowem.', '– A miénk – felelte, és a vállára lendítette. – Vigyázz rá. Én úgyis elveszíteném valahol Krakkó után.', 'f', 1]],
+  g: [['zawisnąć', 'felkerülni (a falra), lógni'], ['prawnuczka', 'dédunoka (lány)'], ['istnieć', 'létezni'], ['wysadzić', 'felrobbantani'], ['dwukrotnie', 'kétszer'], ['kazać otwierać', 'kinyittatni'], ['mieć w zanadrzu', 'a tarsolyában tartani'], ['z osobna', 'külön-külön'], ['nie omieszkać', 'nem mulasztani el'], ['zebrani', 'az egybegyűltek'], ['o świcie', 'hajnalban'], ['przepytać', 'kikérdezni'], ['zarzucić na ramię', 'a vállára vetni'], ['pilnować', 'vigyázni valamire']],
+  x: [['mc', 'Mi került a hetedik keretbe?', ['két kép a Lánchídról: 1940-ből és az idei nyárról, ugyanazzal a géppel', 'egy kép a Visztula hídjáról', 'a nagymama portréja', 'üresen maradt'], ''], ['mc', 'Mit tesz Ola a pályaudvaron?', ['elővesz egy második jegyet, és Mátéval utazik Budapestre', 'elbúcsúzik és Varsóban marad', 'megint elszökik egy nappal korábban', 'odaadja Máténak a fényképezőgépet'], '«wyjmując z kieszeni drugi bilet»'], ['mc', 'Kié most a zöld hátizsák?', ['kettejüké', 'Oláé', 'Mátéé', 'a nagymamáé'], '«Nasz.»']],
+  next: 'Vége. Tizenkét állomás, egy hátizsák, és egy vonat vissza oda, ahonnan az egész elindult.' });
 
 /* v21: Szólások, második száz. [lengyel, szó szerint, magyar megfelelő vagy jelentés] */
 PROV = PROV.concat([
@@ -18527,9 +18998,9 @@ Rd({ id: 'w30', w: 1, wt: 'Ajánlólevél egy volt kollégádnak, aki lengyel c�
     x: [['mc', 'Kinek ír a levél írója?', ['a nagymamájának', 'a tanárának', 'a barátjának'], '«Kochana Babciu»: megszólító eset.'], ['mc', 'Mi tűnt fel neki az idős hölgy beszédében?', ['az éneklő hanglejtés', 'a sok idegen szó', 'hogy nagyon gyorsan beszélt'], '«zaśpiew».'], ['mc', 'Mit visz haza a nagymamának?', ['fekete kenyeret és egy fényképet', 'egy könyvet és bort', 'borostyánt'], ''], ['mc', 'Mit jelent: «na pamięć»?', ['fejből', 'emlékül', 'emlékezetből kitörölve'], '']] });
 
   /* ---------- a folytatásos történet az Útban ----------
-     Az első öt állomás a kezdő évad («Plecak») tíz-tíz részét kapja, a saját városa szerint. A felső hét állomásra a két
-     haladó évad kerül szint szerint elosztva; egy évadon belül a sorrend megmarad. */
-  var UP = { 'Poznań': ['e1', 'e2', 'e11'], 'Szczecin': ['e12', 'e3', 'e13'], 'Gdańsk': ['e4', 'e14', 'e5'], 'Vilnius': ['e15', 'e6', 'e16'], 'Lublin': ['e7', 'e17', 'e8'], 'Czarnolas': ['e18', 'e9'], 'Warszawa': ['e19', 'e10', 'e20'] };
+     Minden állomás a «Plecak» saját városában játszódó részeit kapja (az első öt tízet, a felső hét ötöt). */
+  /* v25: a «Plecak» mind a tizenkét állomáson játszódik (p1–p85); minden állomás pontosan a saját városának részeit kapja,
+     sorrendben. A két haladó évad («Szabla i szklanka», «Pierścień Kingi») kikerült az Útból, a Könyvtárban olvasható. */
   /* az Útban a történet részeinek azonosítója t + a rész azonosítója (tp1, te1), mert a p1…p7 már a prózai olvasmányoké */
   function weave(items, eps) {
     /* a történet részei egyenletesen a tananyag közé: mindig egy lecke után jön egy rész, a maradék a végére */
@@ -18541,7 +19012,6 @@ Rd({ id: 'w30', w: 1, wt: 'Ajánlólevél egy volt kollégádnak, aki lengyel c�
   }
   if (typeof STORY0 !== 'undefined') STAGES.forEach(function (s) {
     var eps = STORY0.eps.filter(function (e) { return e.city === s.name; }).map(function (e) { return e.id; });
-    if (UP[s.name]) eps = UP[s.name];
     eps = eps.map(function (id) { return 't' + id; });
     s.base = s.items.slice();           /* a tananyag a történet nélkül (vizsga, szintszámítás) */
     s.items = weave(s.items, eps);
