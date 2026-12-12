@@ -691,7 +691,7 @@ a.card.stc{display:flex;gap:14px;align-items:center;text-decoration:none;color:i
 .item.locked .t{color:var(--muted)}
 .item.locked:hover{background:transparent}
 .st-when{flex:none;text-align:right;max-width:5.5em;line-height:1.2}
-/* v11: a 2. évad döntései és az évadok listája */
+/* v11: a döntések és a fejezetek listája */
 .stch{margin:18px 0 22px;padding:14px;border:1.5px solid var(--indigo);border-radius:var(--r);background:var(--card);font:400 16px/1.4 var(--f-ui);color:var(--ink)}
 .stch.done{border-color:var(--line);background:var(--soft);padding:12px 14px}
 .stch .row{align-items:center}
@@ -1491,7 +1491,7 @@ p.kn-cal{margin-bottom:0}
 .lv-h span{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .lv p{font-size:14px;line-height:1.45;color:var(--muted);margin-top:3px}
 .lv.cur p{color:var(--ink)}
-/* történet: évadleírás */
+/* történet: fejezetleírás */
 .st-desc{display:flex;gap:12px;align-items:flex-start;padding:4px 6px 12px}
 .st-desc p{margin:0}
 details.stseason .st-desc{padding-top:10px}
@@ -3489,7 +3489,7 @@ function stItById(id) {
   var m = /^t([pe]\d+)$/.exec(id); if (!m || typeof STX === 'undefined') return null;
   if (!STE.length && typeof stInit === 'function') stInit();
   var e = STX[m[1]]; if (!e) return null;
-  return e._it || (e._it = { id: id, k: 'T', ep: e.id, t: e.t, s: 'Történet · ' + (e.k + 1) + '. rész · ' + e.hu, lvl: e.lvl });
+  return e._it || (e._it = { id: id, k: 'T', ep: e.id, t: e.t, s: 'Történet · ' + stLab(e) + ' · ' + e.hu, lvl: e.lvl });
 }
 function itemById(id) { return LES[id] || DECKS[id] || CULT[id] || READS[id] || stItById(id) || null; }
 var KIND = { K: 'Kiejtés', N: 'Nyelvtan', S: 'Szókincs', O: 'Kultúra', R: 'Olvasmány', T: 'Történet' };
@@ -4378,9 +4378,9 @@ function badgeList() {
   STAGES.forEach(function (s, i) { b.push(['st' + stK(i), s.name, (i + 1) + '. állomás: minden lecke és pakli kész', stageDone(s), 'pin', 'u']); });
   b.push(['viz1', 'Első vizsga', 'Egy letett állomásvizsga, legalább 80%-kal', typeof examsPassed === 'function' && STAGES.some(function (s, i) { return examPassed(i); }), 'medal', 'u']);
   b = b.concat([
-    ['tort0', 'A hátizsák', 'Az Út története, mind a ' + (typeof STORY0 !== 'undefined' ? STORY0.eps.length : 85) + ' rész', stl && stLeft(0) === 0, 'scroll', 'o'],
-    ['tort', 'Kard és pohár', 'A második évad mind a tíz része', stl && stSeasons().length > 1 && stLeft(1) === 0, 'scroll', 'o'],
-    ['tort2', 'Kinga gyűrűje', 'A harmadik évad mind a tíz része, öt saját döntéssel', stl && stSeasons().length > 2 && stLeft(2) === 0, 'scroll', 'o'],
+    ['tortf1', 'Első fejezet', 'A történet első fejezete, Budapest, végig elolvasva', stl && STCH.length > 0 && stLeft(0) === 0, 'scroll', 'o'],
+    ['tortf6', 'Félúton', 'A történet első hat fejezete, Budapesttől Poznańig', stl && STCH.length > 5 && [0, 1, 2, 3, 4, 5].every(function (c) { return stLeft(c) === 0; }), 'scroll', 'o'],
+    ['tort0', 'A hátizsák', 'A teljes történet: mind a ' + (STCH.length || 12) + ' fejezet, ' + (STE.length || 85) + ' rész', stl && STE.length > 0 && stLeft() === 0, 'scroll', 'o'],
     ['o10', 'Tíz olvasmány', 'Tíz elolvasott olvasmány', rdn >= 10, 'book', 'o'],
     ['o100', 'A teljes polc', 'Mind a ' + nrd + ' olvasmány elolvasva', nrd > 0 && rdn >= nrd, 'book', 'o'],
     ['olv', 'Saját olvasó', 'Tíz elolvasott saját szöveg', (r.rd || 0) >= 10, 'book', 'o'],
@@ -7030,19 +7030,18 @@ function napiTick() {
 setInterval(napiTick, 15000);
 
 /* ================= Folytatásos történet =================
-   Évadok: STORY (1. évad, «Szabla i szklanka», Kard és pohár) és STORY2 (2. évad, «Pierścień Kingi», Kinga gyűrűje),
-   évadonként tíz rész, B1-től C2-ig. Naponta egy rész nyílik: a következő azon a napon, amely után az előzőt
-   (a kérdésekkel együtt) befejezted; a 2. évad az 1. után jön.
+   v31: egyetlen történet, évadok nélkül: a «Plecak» (A hátizsák) 85 része, az Út tizenkét állomása szerint
+   fejezetekre bontva (minden állomás egy fejezet, a fejezetek sorrendje az Út sorrendje, A0-tól C2-ig).
+   A két korábbi haladó történet («Szabla i szklanka», «Pierścień Kingi») félre van téve: az adatuk megvan (STXA),
+   a felületen nem jelenik meg, az olvasottságuk és a döntéseik a mentésben érintetlenek.
    S.story  = { részazonosító: 'ÉÉÉÉ-HH-NN' }   (mikor fejezted be)
-   S.storyc = { döntés: { v: 'a' | 'b' | '', t: időbélyeg } }   (a 2. évad döntései; '' = újra dönthetsz)
-   A 2. évad sorainak ötödik eleme feltétel ('c1a' = az 1. döntésnél az első lehetőség), a döntés következménye (res)
-   a rész végén, a döntés után jelenik meg. */
+   S.storyc = { döntés: { v: 'a' | 'b' | '', t: időbélyeg } }   (a félretett «Pierścień Kingi» döntései, megőrizve) */
 var STX = {}, STE = [], STP = { id: '', i: -1 };
 var ST_BACK = 'tortenet';   /* v22: ha az Útról nyitottad meg a részt, a vissza gomb oda visz */
-/* v21: a két régi évad részeinek illusztrációja */
+/* v21: a félretett haladó történetek részeinek illusztrációja */
 var ST_IM = { e1: 'list', e2: 'schronisko', e3: 'rynek', e4: 'klasztor', e5: 'most', e6: 'miasto', e7: 'morze', e8: 'miasto', e9: 'stol', e10: 'ogrod', e11: 'list', e12: 'sloik', e13: 'zdjecie', e14: 'klasztor', e15: 'list', e16: 'miasto', e17: 'notes', e18: 'most', e19: 'jezioro', e20: 'stol' };
 I.scroll = svg('<path d="M8 3.5h10.5a2 2 0 012 2V8H17M8 3.5a2 2 0 00-2 2V18a2.5 2.5 0 002.5 2.5H18M8 3.5a2 2 0 012 2V18a2.5 2.5 0 01-2.5 2.5M12.5 9h4M12.5 12.5h4M12.5 16h3"/>');
-/* a 2. évad részeinek jelképei, az állomásjelképekkel (EMB) azonos rajzmodorban */
+/* a félretett «Pierścień Kingi» részeinek jelképei, az állomásjelképekkel (EMB) azonos rajzmodorban */
 var STEM = {
   ring: emb('<circle cx="12" cy="14.6" r="5.9"/><path d="M9.7 6.3L12 3.6l2.3 2.7L12 8.7z"/>'),
   salt: emb('<path d="M12 3.2l7.6 4.3v9L12 20.8l-7.6-4.3v-9z"/><path d="M4.4 7.5L12 11.8l7.6-4.3M12 11.8v9"/>'),
@@ -7054,18 +7053,30 @@ var STEM = {
   wave: emb('<path d="M3 14.5c1.5-1.6 3-1.6 4.5 0s3 1.6 4.5 0 3-1.6 4.5 0 3 1.6 4.5 0M3 19c1.5-1.6 3-1.6 4.5 0s3 1.6 4.5 0 3-1.6 4.5 0 3 1.6 4.5 0"/><circle cx="15.5" cy="7.2" r="2.7"/>'),
   glass: emb('<path d="M6 3.8h12l-1.6 15.4a1.8 1.8 0 01-1.8 1.6H9.4a1.8 1.8 0 01-1.8-1.6z"/><path d="M6.7 10.2h10.6M10.6 13.8h.01M13.6 15.4h.01M11.2 17.4h.01"/>')
 };
-/* v21: az első évad a kezdőké («Plecak», A0-tól), utána a két régi évad. v25: az első évad az Út teljes története (p1–p85, 12 állomás). */
-function stSeasons() { var a = []; if (typeof STORY0 !== 'undefined') a.push(STORY0); if (typeof STORY !== 'undefined') { if (!STORY.em) STORY.em = 'toast'; a.push(STORY); } if (typeof STORY2 !== 'undefined') { if (!STORY2.em) STORY2.em = 'ring'; a.push(STORY2); } return a; }
+/* v31: a történet egyetlen sorozat; a fejezet az a állomás, amelynek városában a rész játszódik (STAGES sorrendjében).
+   e.k = e.n: a rész sorszáma a teljes történetben (0-tól), e.cn: a fejezet sorszáma, e.ck: a rész sorszáma a fejezeten belül. */
+var STXA = {}, STCH = [];
+function stSeasons() { return typeof STORY0 !== 'undefined' ? [STORY0] : []; }
+function stCpOf(city) { for (var i = 0; i < STAGES.length; i++) if (STAGES[i].name === city) return i; return STAGES.length; }
 function stInit() {
-  STX = {}; STE = [];
-  stSeasons().forEach(function (s, si) {
-    if (!s.em) s.em = si ? 'ring' : 'toast';
-    s.eps.forEach(function (e, k) { e.sn = si; e.k = k; e.n = STE.length; STE.push(e); STX[e.id] = e; });
-  });
+  STX = {}; STE = []; STXA = {}; STCH = [];
+  var s = typeof STORY0 !== 'undefined' ? STORY0 : null;
+  if (s) {
+    if (!s.em) s.em = 'letter';
+    s.eps.map(function (e, i) { return { e: e, i: i, c: stCpOf(e.city) }; }).sort(function (a, b) { return a.c - b.c || a.i - b.i; }).forEach(function (x) {
+      var e = x.e, ch = STCH[STCH.length - 1];
+      if (!ch || ch.cp !== x.c) { ch = { cp: x.c, n: STCH.length, st: STAGES[x.c] || null, city: e.city, eps: [] }; STCH.push(ch); }
+      e.sn = 0; e.k = STE.length; e.n = STE.length; e.cn = ch.n; e.ck = ch.eps.length;
+      ch.eps.push(e); STE.push(e); STX[e.id] = e;
+    });
+  }
+  /* a félretett történetek: csak a régi hivatkozások (szókártyák forrása) miatt kereshetők */
+  [typeof STORY !== 'undefined' ? STORY : null, typeof STORY2 !== 'undefined' ? STORY2 : null].forEach(function (a) { if (a) a.eps.forEach(function (e) { STXA[e.id] = e; }); });
 }
 function stEps() { return STE; }
-function stSeason(i) { return stSeasons()[i] || null; }
-function stMulti() { return stSeasons().length > 1; }
+function stSeason() { return stSeasons()[0] || null; }
+function stMulti() { return false; }
+function stChaps() { return STCH; }
 function stMap() { if (!S.story || typeof S.story !== 'object' || Array.isArray(S.story)) S.story = {}; return S.story; }
 function stCm() { if (!S.storyc || typeof S.storyc !== 'object' || Array.isArray(S.storyc)) S.storyc = {}; return S.storyc; }
 /* a döntés: 'a' | 'b', vagy '' ha még nem döntöttél */
@@ -7081,82 +7092,76 @@ function stRes(e) {
 }
 /* a rész szövege úgy, ahogy most olvasható (a felolvasás és a szókártya is ezt használja) */
 function stVisible(e) { return stMain(e).concat(stRes(e)); }
-function stRowSrc(i) { var m = /^(.+)~v$/.exec(String(i)), e = STX[m ? m[1] : i]; return e ? { tx: stVisible(e) } : null; }
+function stRowSrc(i) { var m = /^(.+)~v$/.exec(String(i)), k = m ? m[1] : i, e = STX[k] || STXA[k]; return e ? { tx: stVisible(e) } : null; }
 function tsStat(e) {
   var m = stMap();
   if (m[e.id]) return 'done';
-  /* v21: minden évad első része nyitva van, hogy a szintednek megfelelőt kezdhesd */
-  if (!e.n || !e.k) return 'open';
+  /* az első rész mindig nyitva van, a többi az előző elolvasása után */
+  if (!e.n) return 'open';
   var p = m[STE[e.n - 1].id];
   /* v21: nincs napi zár, a következő rész rögtön olvasható */
   return !p ? 'lock' : 'open';
 }
-/* hátralévő részek: évad nélkül az összes, évaddal csak abban */
-function stLeft(si) { var m = stMap(); return STE.filter(function (e) { return !m[e.id] && (si == null || e.sn === si); }).length; }
+/* hátralévő részek: fejezet nélkül az egész történetben, fejezettel csak abban */
+function stLeft(cn) { var m = stMap(); return STE.filter(function (e) { return !m[e.id] && (cn == null || e.cn === cn); }).length; }
 function stToday() {
-  /* v23: előbb az, amit már elkezdtél; különben mindig az első évad eleje (a későbbi évadok első része is nyitva van, de nem ez az ajánlott) */
+  /* előbb az, ahol tartasz; különben a történet eleje */
   var op = STE.filter(function (e) { return tsStat(e) === 'open'; }); if (!op.length) return null;
   var started = op.filter(function (e) { return e.k > 0; });
   return started.length ? started[0] : op[0];
 }
-/* az aktuális évad: amelyikben a mai rész van; különben az első befejezetlen; különben az utolsó */
-function stCurSn() {
+/* az aktuális fejezet: amelyikben a mai rész van; különben az első befejezetlen; különben az utolsó */
+function stCurCh() {
   var td = stToday(), m = stMap();
-  if (td) return td.sn;
-  for (var i = 0; i < STE.length; i++) if (!m[STE[i].id]) return STE[i].sn;
-  return Math.max(0, stSeasons().length - 1);
+  if (td) return td.cn;
+  for (var i = 0; i < STE.length; i++) if (!m[STE[i].id]) return STE[i].cn;
+  return Math.max(0, STCH.length - 1);
 }
-function stLab(e) { return (stMulti() ? (e.sn + 1) + '. évad, ' : '') + (e.k + 1) + '. rész'; }
+function stLab(e) { return e.cn == null ? (e.k + 1) + '. rész' : (e.cn + 1) + '. fejezet, ' + (e.ck + 1) + '. rész'; }
 function stStage(e) { for (var i = 0; i < STAGES.length; i++) if (STAGES[i].name === e.city) return STAGES[i]; return null; }
 function stEm(e) { var sg = stStage(e); return (e.em && (STEM[e.em] || EMB[e.em])) || (sg && EMB[sg.em]) || I.scroll; }
 function stSEm(s) { return (s && (STEM[s.em] || EMB[s.em])) || I.scroll; }
 function stHasCh(s) { return s.eps.some(function (e) { return !!e.ch; }); }
-function stEndTxt(si) {
-  var s = stSeason(si);
-  return s && stHasCh(s) ? 'Végigolvastad. A döntéseid most megváltoztathatók: nyiss meg egy részt, és nézd meg, mi lett volna, ha másképp döntesz.' : 'Végigolvastad. Bármelyik rész újraolvasható.';
-}
+function stEndTxt() { return 'Végigolvastad a történetet, mind a ' + STCH.length + ' fejezetet. Bármelyik rész újraolvasható.'; }
 var ST_LAB = { done: 'elolvasva', open: 'olvasható', tomorrow: 'holnap nyílik', lock: 'később' };
 
-/* az Olvasó tetején: az aktuális évad */
+/* az Olvasás tetején: az aktuális fejezet */
 function stShelf() {
   if (!STE.length) return '';
-  var sn = stCurSn(), s = stSeason(sn), es = s.eps, m = stMap(), dn = es.filter(function (e) { return m[e.id]; }).length, td = stToday();
-  var sub = td ? (dn ? 'Itt tartasz: ' : 'Kezdd itt: ') + (td.k + 1) + '. rész, ' + esc(td.city) + ', ' + esc(td.lvl) : dn >= es.length ? (stHasCh(s) ? 'Végigolvastad. A döntéseid most megváltoztathatók.' : 'Végigolvastad. Bármelyik rész újraolvasható.') : 'A következő rész holnap nyílik.';
-  return '<a class="card stc" href="#tortenet"><span class="st-em">' + stSEm(s) + '</span><span class="grow"><span class="eyebrow">Folytatásos történet · ' + (stMulti() ? (sn + 1) + '. évad · ' : '') + dn + ' / ' + es.length + ' rész</span>'
+  var cn = stCurCh(), c = STCH[cn], s = stSeason(), m = stMap(), dn = STE.filter(function (e) { return m[e.id]; }).length, td = stToday();
+  var sub = td ? (dn ? 'Itt tartasz: ' : 'Kezdd itt: ') + stLab(td) + ', ' + esc(td.city) + ', ' + esc(td.lvl) : dn >= STE.length ? stEndTxt() : 'A következő rész az előző elolvasása után nyílik.';
+  return '<a class="card stc" href="#tortenet"><span class="st-em">' + stSEm(s) + '</span><span class="grow"><span class="eyebrow">Folytatásos történet · ' + (cn + 1) + '. fejezet: ' + esc(c ? c.city : '') + ' · ' + dn + ' / ' + STE.length + ' rész</span>'
     + '<span class="stc-t"><i class="plq" lang="pl">' + esc(s.t) + '</i></span><span class="small muted">' + sub + '</span></span><span class="go">' + I.chev + '</span></a>';
 }
 
 function stItem(e) {
   var s = tsStat(e);
   var th = typeof thumbBox === 'function' && typeof ST_SP !== 'undefined' && ST_SP[e.id] ? thumbBox({ sc: ST_SP[e.id] }, 'kind T') : '';
-  var inner = (th || '<span class="kind R st-k">' + stEm(e) + '</span>') + '<span class="grow"><span class="t"><i class="plq" lang="pl">' + (e.k + 1) + '. ' + esc(e.t) + '</i></span><span class="s">' + esc(e.hu) + ' · ' + esc(e.city) + ' · ' + esc(e.lvl) + '</span></span>'
+  var inner = (th || '<span class="kind R st-k">' + stEm(e) + '</span>') + '<span class="grow"><span class="t"><i class="plq" lang="pl">' + (e.ck + 1) + '. ' + esc(e.t) + '</i></span><span class="s">' + esc(e.hu) + ' · ' + esc(e.lvl) + '</span></span>'
     + (s === 'done' ? '<span class="tick">' + I.check + '</span>' : s === 'open' ? '<span class="go">' + I.chev + '</span>' : '<span class="tiny muted st-when">' + ST_LAB[s] + '</span>');
   return s === 'done' || s === 'open' ? '<a class="item hasth' + (s === 'done' ? ' isdone' : '') + '" href="#tortenet-' + e.id + '">' + inner + '</a>' : '<div class="item hasth locked" aria-disabled="true">' + inner + '</div>';
 }
-/* egy évad részei; az aktuális nyitva, a többi összecsukva */
-function stList(si, open) {
-  var s = stSeason(si), m = stMap(), dn = s.eps.filter(function (e) { return m[e.id]; }).length;
-  var head = '<h3>' + (si + 1) + '. évad · <i class="plq" lang="pl">' + esc(s.t) + '</i></h3><span class="cnt">' + dn + ' / ' + s.eps.length + '</span>';
-  /* v23: minden évad a saját leírásával áll, az évadok mindig sorrendben (1., 2., 3.) */
-  var desc = '<div class="st-desc"><span class="st-em sm">' + stSEm(s) + '</span><p class="small"><b>' + esc(s.hu) + '.</b> ' + esc(s.s) + '</p></div>';
-  /* v21: a hosszú évadban a részek városonként csoportosítva */
-  var lastc = '', items = '<div class="items">' + s.eps.map(function (e) { var hd = s.eps.length > 12 && e.city !== lastc ? '<div class="st-city">' + esc(e.city) + ' · ' + esc(e.lvl.slice(0, 2)) + '</div>' : ''; lastc = e.city; return hd + stItem(e); }).join('') + '</div>';
-  if (!stMulti()) return '<section class="stage">' + items + '</section>';
-  if (open) return '<section class="stage"><div class="stage-h">' + head + '</div>' + desc + items + '</section>';
-  return '<details class="stage stseason"><summary class="stage-h">' + head + '<span class="st-chev">' + I.chev + '</span></summary>' + desc + items + '</details>';
+/* egy fejezet (állomás) részei; az aktuális nyitva, a többi összecsukva */
+function stChList(cn, open) {
+  var c = STCH[cn], m = stMap(), dn = c.eps.filter(function (e) { return m[e.id]; }).length, st = c.st;
+  var head = '<h3>' + (cn + 1) + '. fejezet · ' + esc(c.city) + '</h3><span class="cnt">' + dn + ' / ' + c.eps.length + '</span>';
+  var desc = st ? '<div class="st-desc"><span class="st-em sm">' + (EMB[st.em] || I.scroll) + '</span><p class="small"><b>' + esc(st.lvl) + '</b> · ' + esc(st.tie || '') + '</p></div>' : '';
+  var items = '<div class="items">' + c.eps.map(stItem).join('') + '</div>';
+  if (open) return '<section class="stage stchap"><div class="stage-h">' + head + '</div>' + desc + items + '</section>';
+  return '<details class="stage stseason stchap"><summary class="stage-h">' + head + '<span class="st-chev">' + I.chev + '</span></summary>' + desc + items + '</details>';
 }
 
 ROUTES.tortenet = function () {
   if (!STE.length) { go('olvasas'); return; }
   ST_BACK = 'tortenet';
-  var ss = stSeasons(), cs = stCurSn(), m = stMap(), dn = STE.filter(function (e) { return m[e.id]; }).length, td = stToday();
-  var h = topBar('Folytatásos történet', ss.length + ' évad · ' + STE.length + ' rész', 'olvasas') + '<div class="stack">';
-  h += '<section class="card key"><p class="small">' + (stMulti() ? 'Az első évad az Út története: mind a tizenkét állomáson és a köztük vezető utakon játszódik, A0-tól C2-ig, a részei az Úton is ott vannak, az állomások leckéi között. A második és a harmadik évad önálló történet a haladóknak, csak itt olvasható.' : esc(ss[0].s)) + '</p>'
+  var s = stSeason(), cc = stCurCh(), m = stMap(), dn = STE.filter(function (e) { return m[e.id]; }).length, td = stToday();
+  var h = topBar('Folytatásos történet', STCH.length + ' fejezet · ' + STE.length + ' rész', 'olvasas') + '<div class="stack">';
+  h += '<section class="card key"><p class="small"><i class="plq" lang="pl">' + esc(s.t) + '</i> (' + esc(s.hu) + '). ' + esc(s.s) + ' Minden állomás egy fejezet; a részei az Úton is ott vannak, az állomás leckéi között.</p>'
     + '<div class="row" style="margin-top:12px"><div class="bignum">' + dn + ' <small>/ ' + STE.length + ' rész</small></div></div>'
-    + (td ? '<a class="btn wide" style="margin-top:12px" href="#tortenet-' + td.id + '">' + (dn ? 'Itt tartasz: ' : 'Az első rész: ') + '<i class="plq" lang="pl">' + esc(td.t) + '</i></a><p class="tiny muted center" style="margin-top:8px">' + (stMulti() ? (td.sn + 1) + '. évad, ' : '') + (td.k + 1) + '. rész · ' + esc(td.city) + ' · ' + esc(td.lvl) + '</p>'
-      : '<p class="small" style="margin-top:10px">' + (dn >= STE.length ? stEndTxt(cs) : 'A régi részek újraolvashatók, meghallgathatók.') + '</p>')
+    + (td ? '<a class="btn wide" style="margin-top:12px" href="#tortenet-' + td.id + '">' + (dn ? 'Itt tartasz: ' : 'Az első rész: ') + '<i class="plq" lang="pl">' + esc(td.t) + '</i></a><p class="tiny muted center" style="margin-top:8px">' + stLab(td) + ' · ' + esc(td.city) + ' · ' + esc(td.lvl) + '</p>'
+      : '<p class="small" style="margin-top:10px">' + (dn >= STE.length ? stEndTxt() : 'A régi részek újraolvashatók, meghallgathatók.') + '</p>')
     + '</section>';
-  ss.forEach(function (x, i) { h += stList(i, i === cs); });
+  STCH.forEach(function (c, i) { h += stChList(i, i === cc); });
   h += '<p class="tiny muted" style="padding:0 4px">Saját, kitalált történet; minden szereplője kitalált. A lengyel szöveget nem lektorálta anyanyelvi szerkesztő. A felolvasás gépi hang (Piper), nem színész.</p>';
   view.innerHTML = h + '</div>';
 };
@@ -7170,7 +7175,7 @@ function stChHtml(e) {
   if (v) {
     var i = v === 'b' ? 1 : 0;
     return '<div class="stch done" id="stch"><div class="eyebrow">Így döntöttél</div>' + q + stOpt(c.o[i], i, true, '')
-      + (stLeft(e.sn) === 0 ? '<button type="button" class="btn sm quiet" data-a="stredo" data-id="' + esc(e.id) + '">Máshogy döntök</button>' : '') + '</div>';
+      + (stLeft() === 0 ? '<button type="button" class="btn sm quiet" data-a="stredo" data-id="' + esc(e.id) + '">Máshogy döntök</button>' : '') + '</div>';
   }
   var sel = STP.id === e.id ? STP.i : -1;
   return '<div class="stch" id="stch" role="group" aria-label="Döntés"><div class="row"><span class="eyebrow grow">Döntés: rajtad múlik a folytatás</span><button type="button" class="btn sm quiet" data-a="togglehu">Magyarul</button></div>' + q
@@ -7197,7 +7202,7 @@ PARAM.tortenet = function (id) {
   if (!e) { cur = 'tortenet'; ROUTES.tortenet(); return; }
   var s = tsStat(e);
   if (s === 'lock' || s === 'tomorrow') { cur = 'tortenet'; ROUTES.tortenet(); toast(s === 'tomorrow' ? 'Ez a rész holnap nyílik.' : 'Előbb az előző részeket olvasd el.'); return; }
-  var nx = STE[e.n + 1], ns = nx ? tsStat(nx) : '', nOpen = ns === 'open' || ns === 'done', newS = nx && nx.sn !== e.sn;
+  var nx = STE[e.n + 1], ns = nx ? tsStat(nx) : '', nOpen = ns === 'open' || ns === 'done', newS = nx && nx.cn !== e.cn;
   var main = stMain(e), res = stRes(e), si = 0, vid = id + '~v';
   /* v29: a párbeszéd beszélője kis színes címkén, és két belső kép a szöveg közben (ST_WHO, ST_IL a data/55.js-ben) */
   var who = (typeof ST_WHO !== 'undefined' && ST_WHO[id]) || {}, il = (typeof ST_IL !== 'undefined' && ST_IL[id]) || [], ilm = {};
@@ -7209,20 +7214,20 @@ PARAM.tortenet = function (id) {
     return r;
   };
   /* v27: könyvszerű olvasó – teljes szélességű kép a cím alatt, lapozó, nagy betűs szöveg iniciáléval, felolvasósáv */
-  var pv = STE[e.n - 1], pvOk = pv && pv.sn === e.sn, nxOk = nx && nx.sn === e.sn && nOpen, sea = stSeason(e.sn);
+  var pv = STE[e.n - 1], pvOk = !!pv, nxOk = nx && nOpen, chp = STCH[e.cn];
   var h = topBar('«' + e.t + '»', stLab(e) + ' · ' + e.city + ' · ' + e.lvl, ST_BACK === 'ut' ? 'ut' : 'tortenet') + '<div class="stack book">';
   /* v29: a felirat a kép alá került, hogy ne lógjon bele a rajzba */
   h += '<section class="bk-hero">' + (typeof stIm === 'function' ? stIm(e) : '') + '</section><header class="bk-cap"><span class="bk-k">' + esc(stLab(e)) + ' · ' + esc(e.city) + ' · ' + esc(e.lvl) + '</span><h2 class="bk-t" lang="pl">' + esc(e.t) + '</h2><span class="bk-hu">' + esc(e.hu) + '</span></header>';
   h += '<nav class="bk-nav" aria-label="Lapozás">' + (pvOk ? '<a class="bk-pg" href="#tortenet-' + pv.id + '" aria-label="Előző rész">' + I.chev + '</a>' : '<span class="bk-pg off" aria-hidden="true">' + I.chev + '</span>')
-    + '<span class="bk-pos"><span><b>' + (e.k + 1) + '</b> / ' + sea.eps.length + ' · ' + esc(sea.t) + '</span><span class="bk-pb"><i style="width:' + Math.round(100 * (e.k + 1) / sea.eps.length) + '%"></i></span></span>'
+    + '<span class="bk-pos"><span><b>' + (e.ck + 1) + '</b> / ' + chp.eps.length + ' · ' + (e.cn + 1) + '. fejezet: ' + esc(chp.city) + '</span><span class="bk-pb"><i style="width:' + Math.round(100 * (e.ck + 1) / chp.eps.length) + '%"></i></span></span>'
     + (nxOk ? '<a class="bk-pg nx" href="#tortenet-' + nx.id + '" aria-label="Következő rész">' + I.chev + '</a>' : '<span class="bk-pg nx off" aria-hidden="true">' + I.chev + '</span>') + '</nav>';
   h += '<section class="card bk-page">' + rdBar('t', id)
     + '<div id="rd" class="rdr rdp hidehu bk-text" style="margin-top:14px">' + main.map(row).join('') + (e.ch ? stChHtml(e) : '') + res.map(row).join('') + '</div>'
     + '<p class="tiny muted bk-help">Koppints bármelyik szóra: szótári alak, jelentés, ragozás, és egy gombbal a kártyáid közé teheted. A Fordítás gomb mondatonként mutatja a magyart; felolvasás közben a mondat ki van emelve.</p></section>';
   if (e.g && e.g.length) h += '<section class="card bk-notes"><div class="eyebrow">Szószedet</div><div class="gloss">' + e.g.map(function (g) { return '<span class="pl" lang="pl" role="button" tabindex="0">' + esc(g[0]) + '</span><span>' + esc(g[1]) + '</span>'; }).join('') + '</div></section>';
   if (s === 'done') {
-    var eb = !nx ? 'Vége' : newS ? (nOpen ? 'Folytatás: ' + (nx.sn + 1) + '. évad' : 'Holnap kezdődik a ' + (nx.sn + 1) + '. évad') : nOpen ? 'A következő rész' : 'Holnap folytatódik';
-    h += '<section class="card bk-next">' + (nx && nOpen && typeof thumbBox === 'function' && ST_SP[nx.id] ? '<a class="bk-nim" href="#tortenet-' + nx.id + '">' + thumbBox({ sc: ST_SP[nx.id] }) + '</a>' : '') + '<div class="eyebrow">' + eb + '</div><p style="margin-top:6px">' + (e.next ? soft(esc(e.next)) : stEndTxt(e.sn)) + '</p>'
+    var eb = !nx ? 'Vége' : newS ? 'Következő fejezet: ' + (nx.cn + 1) + '. ' + nx.city : nOpen ? 'A következő rész' : 'Holnap folytatódik';
+    h += '<section class="card bk-next">' + (nx && nOpen && typeof thumbBox === 'function' && ST_SP[nx.id] ? '<a class="bk-nim" href="#tortenet-' + nx.id + '">' + thumbBox({ sc: ST_SP[nx.id] }) + '</a>' : '') + '<div class="eyebrow">' + eb + '</div><p style="margin-top:6px">' + (e.next ? soft(esc(e.next)) : !nx ? stEndTxt() : newS ? 'A(z) ' + esc(chp.city) + ' fejezet véget ért. A következő állomás: ' + esc(nx.city) + ', ' + esc(nx.lvl) + '.' : '') + '</p>'
       + (nx && nOpen ? '<a class="btn wide alt" style="margin-top:12px" href="#tortenet-' + nx.id + '">' + stLab(nx) + ': <i class="plq" lang="pl">' + esc(nx.t) + '</i></a>' : '') + (ST_BACK === 'ut' ? '<a class="btn wide" style="margin-top:10px" href="#ut">Tovább az Úton</a>' : '') + '</section>';
   }
   h += '</div><div class="cta"><button class="btn wide" data-a="stq" data-id="' + esc(id) + '">' + (s === 'done' ? 'Kérdések újra · ' : 'Elolvastam · ') + (e.x || []).length + ' kérdés</button></div>';
@@ -7552,7 +7557,7 @@ function maTiles() {
   var due = dueCards().length, ri = rankIdx(S.xp), td = typeof stToday === 'function' ? stToday() : null;
   var t = [
     ['szotar', I.cards, 'Szókártyák', due ? due + ' vár ismétlésre' : learnedCount() + ' tanult szó', 'hu-zold'],
-    ['tortenet', I.scroll, 'Történet', td ? (td.sn + 1) + '. évad, ' + (td.k + 1) + '. rész' : 'végigolvasva', 'hu-korall'],
+    ['tortenet', I.scroll, 'Történet', td ? stLab(td) : 'végigolvasva', 'hu-korall'],
     ['olvaso', I.book, 'Olvasmányok', (typeof rdDoneN === 'function' ? rdDoneN() : 0) + ' / ' + (typeof rdKeys === 'function' ? rdKeys().length : 0) + ' elolvasva', 'hu-rozsa'],
     ['kanon', ICN.gem, 'Kincstár', (typeof knSeenN === 'function' ? knSeenN() : 0) + ' megnézett darab', 'hu-arany'],
     ['haladas', I.gauge, 'Haladás', 'szint és heti mérleg', 'hu-kek'],
@@ -7657,7 +7662,7 @@ function libGroups() {
     toolRow({ h: 'hallas', i: I.ear, t: 'Hallás', s: 'szövegek füllel, valódi hangok, rádiók', k: 'hallasterem valodi hangok emberi hang radio podcast' }),
     toolRow({ h: 'kiejtes', i: I.mic, t: 'Kiejtés és beszéd', s: 'mondd ki, mondd utána, hangok és nyelvtörők', k: 'beszedterem kiejtes labor utanamondas shadowing hangterkep nyelvtoro mikrofon' })]);
   var OR = {
-    tortenet: typeof STE !== 'undefined' && STE.length ? toolRow({ h: 'tortenet', i: I.scroll, t: 'Folytatásos történet', s: 'az Út története 85 részben, és két önálló évad', k: 'tortenet evad' }) : '',
+    tortenet: typeof STE !== 'undefined' && STE.length ? toolRow({ h: 'tortenet', i: I.scroll, t: 'Folytatásos történet', s: 'az Út története: ' + STCH.length + ' fejezet, ' + STE.length + ' rész', k: 'tortenet fejezet' }) : '',
     olvaso: toolRow({ h: 'olvaso', i: I.book, t: 'Olvasmányok', s: nr + ' szöveg A1-től a klasszikusokig, és a lengyel–magyar kultúra', k: 'olvaso olvasmany proza klasszikus kultura' }),
     sajat: toolRow({ h: 'sajat', i: I.file, t: 'Saját szövegek', s: TX.length ? TX.length + ' szöveg a polcodon' : 'olvass bármit lengyelül' }),
     kanon: toolRow({ h: 'kanon', i: I.landmark, t: 'Kincstár', s: KANON.length + ' név, mű és hely, képekkel', k: 'kanon kincstar kultura' }),
@@ -7694,7 +7699,7 @@ function gyTop() {
 function libCarousel() {
   var c = [];
   var td = typeof stToday === 'function' ? stToday() : null;
-  if (td) c.push(['tortenet-' + td.id, { sc: ST_SP[td.id] }, 'korall', 'Történet · ' + td.city, td.t, (td.k + 1) + '. rész · ' + td.hu]);
+  if (td) c.push(['tortenet-' + td.id, { sc: ST_SP[td.id] }, 'korall', 'Történet · ' + td.city, td.t, stLab(td) + ' · ' + td.hu]);
   if (typeof rdKeys === 'function') {
     var rk = rdKeys().filter(function (k) { return !S.done[k]; }), r = rk[0] && READS[rk[0]];
     if (r) c.push(['lecke-' + r.id, thumbSpecOf(r), 'zold', 'Olvasmány · ' + String(r.lvl || '').slice(0, 2), plain(r.t), plain(r.s || '')]);
@@ -11261,7 +11266,7 @@ function msgAv(who, big) {
   var a = MSG_AV[who] || 'ola', s = typeof psSvg === 'function' ? psSvg('pokoj|day|' + a, true) : '';
   return '<span class="msg-av' + (big ? ' big' : '') + ' w-' + (WHO_C[who.split(' ')[0]] || 'ola') + '" aria-hidden="true"><svg viewBox="96 70 44 44" preserveAspectRatio="xMidYMid slice">' + s + '</svg></span>';
 }
-function msgEpT(m) { var e = typeof STX !== 'undefined' ? STX[m.after] : null; return e ? (e.k + 1) + '. rész után' : ''; }
+function msgEpT(m) { var e = typeof STX !== 'undefined' ? STX[m.after] : null; return e ? stLab(e) + ' után' : ''; }
 ROUTES.uzenetek = function () {
   var L = msgList().slice().reverse(), M = msgMap(), all = typeof MSGS === 'undefined' ? 0 : MSGS.length;
   var h = topBar('Üzenetek', L.length ? L.length + ' / ' + all + ' beszélgetés' : 'a szereplők a történet közben írnak', 'olvasas') + '<div class="stack">';
@@ -11338,7 +11343,7 @@ function msgScroll() { try { var c = el('msg-x'); if (c && c.scrollIntoView) c.s
 /* szabad válasz Claude-dal: a szereplő hangján, A1–B1-es lengyelséggel, finom javítással */
 function msgRules(m) {
   return TUTOR + ' Most egy magyar lengyeltanuló levelezőtársa vagy egy üzenetküldő alkalmazásban, egy folytatásos történet szereplőjeként. ' + (MSG_WHO[m.who] || '')
-    + ' A tanuló a történetet a ' + (STX[m.after] ? (STX[m.after].k + 1) : '') + '. részig olvasta: a későbbi eseményekről semmit ne árulj el. A tanuló szintje: ' + S.lvl + ' (' + LVL_HINT[S.lvl] + '); a lengyeled ehhez igazodjon, rövid, élő, kedves üzenetekkel, ahogy barátok írnak egymásnak.'
+    + ' A tanuló a történetet a ' + (STX[m.after] ? (STX[m.after].k + 1) : '') + '. részig (' + (STX[m.after] ? stLab(STX[m.after]) : '') + ') olvasta: a későbbi eseményekről semmit ne árulj el. A tanuló szintje: ' + S.lvl + ' (' + LVL_HINT[S.lvl] + '); a lengyeled ehhez igazodjon, rövid, élő, kedves üzenetekkel, ahogy barátok írnak egymásnak.'
     + ' A tanulót tegezd, de a nemére ne következtess: kerüld a nemmel ragozott múlt idejű alakokat, ha róla beszélsz.'
     + ' Minden válaszod KIZÁRÓLAG egyetlen JSON-objektum legyen, más szöveg nélkül: "pl": a válaszod lengyelül (1–2 rövid mondat, a szerepben maradva, ha jól esik, kérdéssel); "hu": ennek magyar fordítása; '
     + '"jav": tömb a tanuló LEGUTÓBBI üzenetének nyelvi hibáiról, elemenként {"rossz": a hibás részlet, "jo": a javított alak, "miert": egymondatos magyar magyarázat}; ha nem volt hiba, üres tömb. A hiányzó ékezetet is javítsd, a stílusbeli apróságot ne.';
@@ -11780,7 +11785,7 @@ function rcById(id) { for (var i = 0; i < RCP.length; i++) if (RCP[i].id === id)
 function rcMap() { if (!S.rc || typeof S.rc !== 'object' || Array.isArray(S.rc)) S.rc = {}; return S.rc; }
 function rcDoneN() { var M = rcMap(), n = 0; for (var k in M) if (M[k] && M[k].n) n++; return n; }
 function rcFrom(r) {
-  if (r.ep && typeof STX !== 'undefined' && STX[r.ep]) { var e = STX[r.ep], st = typeof tsStat === 'function' ? tsStat(e) : 'done'; return st === 'open' || st === 'done' ? '<a href="#tortenet-' + e.id + '">' + esc(stLab(e)) + ': «' + esc(e.t) + '»</a>' : 'a történet ' + (e.k + 1) + '. részéből'; }
+  if (r.ep && typeof STX !== 'undefined' && STX[r.ep]) { var e = STX[r.ep], st = typeof tsStat === 'function' ? tsStat(e) : 'done'; return st === 'open' || st === 'done' ? '<a href="#tortenet-' + e.id + '">' + esc(stLab(e)) + ': «' + esc(e.t) + '»</a>' : 'a történet ' + (e.cn + 1) + '. fejezetéből'; }
   if (r.un && typeof unById === 'function') { var u = unById(r.un); return u ? '<a href="#unnep-' + u.id + '" lang="pl">' + esc(u.n) + '</a>' : ''; }
   return '';
 }
@@ -12168,7 +12173,7 @@ function merge(Rm) {
   for (k in (Rm.oe || {})) { var oa = S.oe[k], ob = Rm.oe[k]; if (ob && typeof ob === 'object' && (!oa || (ob.u || 0) > (oa.u || 0))) S.oe[k] = ob; }
   /* történet: a korábbi befejezési nap marad (a következő rész attól nyílik) */
   for (k in (Rm.story || {})) { var sa = S.story[k], sb = Rm.story[k]; if (typeof sb === 'string' && (!sa || sb < sa)) S.story[k] = sb; }
-  /* a 2. évad döntései: a később hozott döntés győz (az újradöntés is döntés) */
+  /* a döntések (a félretett «Pierścień Kingi»-ből): a később hozott döntés győz (az újradöntés is döntés) */
   for (k in (Rm.vh || {})) { var va = S.vh[k] || [0, 0], vb = Rm.vh[k]; if (Array.isArray(vb)) S.vh[k] = [Math.max(va[0] || 0, vb[0] || 0), Math.max(va[1] || 0, vb[1] || 0)]; }
   for (k in (Rm.ut || {})) { var ua = S.ut[k] || [0, 0], ub = Rm.ut[k]; if (Array.isArray(ub)) S.ut[k] = [Math.max(ua[0] || 0, ub[0] || 0), Math.max(ua[1] || 0, ub[1] || 0)]; }
   /* v19: napi számlálók: naponként és kulcsonként a nagyobb */
@@ -16854,7 +16859,7 @@ C({ id: 'o25', t: 'A Kultúrpalota', s: 'Az épület, amelyet a varsóiak szeret
     ['tf', 'A Palota ma színházaknak és múzeumoknak is otthont ad.', true, '']
   ] });
 
-/* v11: a folytatásos történet 2. évada, „Pierścień Kingi” (Kinga gyűrűje). Saját, kitalált történet, B1 → C2.
+/* v11 (v31 óta félretéve): „Pierścień Kingi” (Kinga gyűrűje). Saját, kitalált történet, B1 → C2.
    Sor: [lengyel, magyar, hang ('m' = férfi), bekezdés vége, feltétel ('c1a' = az 1. döntésnél az első lehetőséget választottad)].
    ch: a rész végi döntés; o[i].res a döntés közvetlen következménye. A kérdések csak a mindkét ágban közös szövegre kérdeznek. */
 var STORY2 = { t: 'Pierścień Kingi', hu: 'Kinga gyűrűje', s: 'Egy ezüstgyűrű nyomában, amelyet 1946-ban egy magyar asszony adott egy lengyel kislánynak. Öt döntésed lesz, lengyelül, és mindegyik megváltoztatja a későbbi részeket; a befejezés is rajtad múlik.', eps: [] };
@@ -20469,8 +20474,8 @@ HZ = HZ.filter(function (P) { return !P.w; });
   HZ = [NEW[0]].concat(HZ, NEW.slice(1));
 })();
 
-/* v21: a folytatásos történet kezdő évada: «Plecak» (A hátizsák). Saját, kitalált történet, A0 → B1, öt állomás, állomásonként tíz rövid rész.
-   v25: a folytatás a felső hét állomáson a 48b.js-ben (p51–p85), így az évad az Út mind a tizenkét állomását lefedi.
+/* v21: a folytatásos történet: «Plecak» (A hátizsák). Saját, kitalált történet, A0 → B1, öt állomás, állomásonként tíz rövid rész.
+   v25: a folytatás a felső hét állomáson a 48b.js-ben (p51–p85), így a történet az Út mind a tizenkét állomását lefedi.
    A nyelvtan az Út állomásait követi: Budapesten csak jelen idő és alapmondatok, Zakopanéban tárgy- és birtokos eset, Krakkóban múlt idő,
    Częstochowában jövő idő és felszólítás, Wrocławban összetett mondatok.
    Sor: [lengyel, magyar, hang ('m' = férfi szereplő, 'f' = női szereplő, '' = elbeszélő), bekezdés vége]; im: az illusztráció. */
@@ -21948,7 +21953,7 @@ Rd({ id: 'w30', w: 1, wt: 'Ajánlólevél egy volt kollégádnak, aki lengyel c�
   /* ---------- a folytatásos történet az Útban ----------
      Minden állomás a «Plecak» saját városában játszódó részeit kapja (az első öt tízet, a felső hét ötöt). */
   /* v25: a «Plecak» mind a tizenkét állomáson játszódik (p1–p85); minden állomás pontosan a saját városának részeit kapja,
-     sorrendben. A két haladó évad («Szabla i szklanka», «Pierścień Kingi») kikerült az Útból, a Könyvtárban olvasható. */
+     sorrendben. A két haladó történet («Szabla i szklanka», «Pierścień Kingi») kikerült az Útból, a Könyvtárban olvasható. */
   /* az Útban a történet részeinek azonosítója t + a rész azonosítója (tp1, te1), mert a p1…p7 már a prózai olvasmányoké */
   function weave(items, eps) {
     /* a történet részei egyenletesen a tananyag közé: mindig egy lecke után jön egy rész, a maradék a végére */
