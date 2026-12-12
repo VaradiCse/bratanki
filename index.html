@@ -1491,6 +1491,9 @@ p.kn-cal{margin-bottom:0}
 .lv-h span{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .lv p{font-size:14px;line-height:1.45;color:var(--muted);margin-top:3px}
 .lv.cur p{color:var(--ink)}
+/* v32: a helykitöltő a fejezetlistában */
+.item.st-ph{opacity:.62;border-style:dashed}
+.st-phk{font:600 15px/1 var(--f-pl);color:var(--muted);background:transparent;border:1.5px dashed var(--line)}
 /* történet: fejezetleírás */
 .st-desc{display:flex;gap:12px;align-items:flex-start;padding:4px 6px 12px}
 .st-desc p{margin:0}
@@ -4378,9 +4381,9 @@ function badgeList() {
   STAGES.forEach(function (s, i) { b.push(['st' + stK(i), s.name, (i + 1) + '. állomás: minden lecke és pakli kész', stageDone(s), 'pin', 'u']); });
   b.push(['viz1', 'Első vizsga', 'Egy letett állomásvizsga, legalább 80%-kal', typeof examsPassed === 'function' && STAGES.some(function (s, i) { return examPassed(i); }), 'medal', 'u']);
   b = b.concat([
-    ['tortf1', 'Első fejezet', 'A történet első fejezete, Budapest, végig elolvasva', stl && STCH.length > 0 && stLeft(0) === 0, 'scroll', 'o'],
-    ['tortf6', 'Félúton', 'A történet első hat fejezete, Budapesttől Poznańig', stl && STCH.length > 5 && [0, 1, 2, 3, 4, 5].every(function (c) { return stLeft(c) === 0; }), 'scroll', 'o'],
-    ['tort0', 'A hátizsák', 'A teljes történet: mind a ' + (STCH.length || 12) + ' fejezet, ' + (STE.length || 85) + ' rész', stl && STE.length > 0 && stLeft() === 0, 'scroll', 'o'],
+    ['tortf1', 'Első fejezet', 'Budapest minden része elolvasva', stl && STCH.length > 0 && stLeft(0) === 0, 'scroll', 'o'],
+    ['tortf6', 'Félúton', 'Az első hat fejezet minden kész része, Budapesttől Poznańig', stl && STCH.length > 5 && [0, 1, 2, 3, 4, 5].every(function (c) { return stLeft(c) === 0; }), 'scroll', 'o'],
+    ['tort0', 'A hátizsák', 'Mind a ' + (STCH.length || 12) + ' fejezet minden kész része', stl && STE.length > 0 && stLeft() === 0, 'scroll', 'o'],
     ['o10', 'Tíz olvasmány', 'Tíz elolvasott olvasmány', rdn >= 10, 'book', 'o'],
     ['o100', 'A teljes polc', 'Mind a ' + nrd + ' olvasmány elolvasva', nrd > 0 && rdn >= nrd, 'book', 'o'],
     ['olv', 'Saját olvasó', 'Tíz elolvasott saját szöveg', (r.rd || 0) >= 10, 'book', 'o'],
@@ -7053,9 +7056,11 @@ var STEM = {
   wave: emb('<path d="M3 14.5c1.5-1.6 3-1.6 4.5 0s3 1.6 4.5 0 3-1.6 4.5 0 3 1.6 4.5 0M3 19c1.5-1.6 3-1.6 4.5 0s3 1.6 4.5 0 3-1.6 4.5 0 3 1.6 4.5 0"/><circle cx="15.5" cy="7.2" r="2.7"/>'),
   glass: emb('<path d="M6 3.8h12l-1.6 15.4a1.8 1.8 0 01-1.8 1.6H9.4a1.8 1.8 0 01-1.8-1.6z"/><path d="M6.7 10.2h10.6M10.6 13.8h.01M13.6 15.4h.01M11.2 17.4h.01"/>')
 };
-/* v31: a történet egyetlen sorozat; a fejezet az a állomás, amelynek városában a rész játszódik (STAGES sorrendjében).
-   e.k = e.n: a rész sorszáma a teljes történetben (0-tól), e.cn: a fejezet sorszáma, e.ck: a rész sorszáma a fejezeten belül. */
-var STXA = {}, STCH = [];
+/* v32: a történet 12 fejezet × 10 rész. ST_LAYOUT: fejezetenként (az Út sorrendjében) a tíz hely; 0 = helykitöltő,
+   amelynek a szövege még nincs meg. A kész részek sorozata (STE) az olvasási sorrend; a helykitöltőket az olvasás átugorja.
+   e.k = e.n: a kész rész sorszáma (0-tól), e.cn: a fejezet, e.ck: a hely a fejezeten belül (0–9). */
+var STXA = {}, STCH = [], ST_SLOTS = 10;
+var ST_LAYOUT = [["p1","p2","p3","p4","p5","p6","p7","p8","p9","p10"],["p11","p12","p13","p14","p15","p16","p17","p18","p19","p20"],["p21","p22","p23","p24","p25","p26","p27","p28","p29","p30"],["p31","p32","p33","p34","p35","p36","p37","p38","p39","p40"],["p41","p42","p43","p44","p45","p46","p47","p48","p49","p50"],["p51",0,0,"p52",0,"p53",0,"p54",0,"p55"],["p56",0,"p57",0,"p58",0,"p59",0,0,"p60"],["p61",0,"p62",0,"p63",0,"p64",0,0,"p65"],["p66",0,"p67",0,"p68",0,"p69",0,0,"p70"],["p71",0,"p72",0,"p73",0,"p74",0,0,"p75"],["p76",0,"p77","p78",0,0,"p79",0,0,"p80"],["p81",0,"p82",0,0,"p83",0,"p84",0,"p85"]];
 function stSeasons() { return typeof STORY0 !== 'undefined' ? [STORY0] : []; }
 function stCpOf(city) { for (var i = 0; i < STAGES.length; i++) if (STAGES[i].name === city) return i; return STAGES.length; }
 function stInit() {
@@ -7063,16 +7068,35 @@ function stInit() {
   var s = typeof STORY0 !== 'undefined' ? STORY0 : null;
   if (s) {
     if (!s.em) s.em = 'letter';
-    s.eps.map(function (e, i) { return { e: e, i: i, c: stCpOf(e.city) }; }).sort(function (a, b) { return a.c - b.c || a.i - b.i; }).forEach(function (x) {
-      var e = x.e, ch = STCH[STCH.length - 1];
-      if (!ch || ch.cp !== x.c) { ch = { cp: x.c, n: STCH.length, st: STAGES[x.c] || null, city: e.city, eps: [] }; STCH.push(ch); }
-      e.sn = 0; e.k = STE.length; e.n = STE.length; e.cn = ch.n; e.ck = ch.eps.length;
-      ch.eps.push(e); STE.push(e); STX[e.id] = e;
+    var by = {}; s.eps.forEach(function (e) { by[e.id] = e; });
+    var used = {};
+    STAGES.forEach(function (st, cn) {
+      var lay = (ST_LAYOUT[cn] || []).slice(0, ST_SLOTS);
+      /* ha egy kész rész nincs a tervben, a fejezete első szabad helyére kerül */
+      s.eps.forEach(function (e) { if (stCpOf(e.city) === cn && lay.indexOf(e.id) < 0) { var f = lay.indexOf(0); if (f < 0 && lay.length < ST_SLOTS) lay.push(e.id); else if (f >= 0) lay[f] = e.id; } });
+      while (lay.length < ST_SLOTS) lay.push(0);
+      var ch = { cp: cn, n: cn, st: st, city: st.name, eps: [], slots: [] };
+      lay.forEach(function (id, ck) {
+        var e = id && by[id];
+        if (e && !used[id]) { used[id] = 1; e.sn = 0; e.cn = cn; e.ck = ck; ch.eps.push(e); ch.slots.push(e); }
+        else ch.slots.push({ ph: 1, id: 'x' + (cn + 1) + '-' + (ck + 1), cn: cn, ck: ck, city: st.name, lvl: '' });
+      });
+      /* a helykitöltő célszintje: a következő kész részé, a fejezet végén az előzőé, különben az állomásé */
+      ch.slots.forEach(function (x, k) {
+        if (!x.ph) return;
+        for (var q = k + 1; q < ch.slots.length; q++) if (!ch.slots[q].ph) { x.lvl = ch.slots[q].lvl; x.nx = ch.slots[q].id; break; }
+        for (q = k - 1; q >= 0; q--) if (!ch.slots[q].ph) { x.pv = ch.slots[q].id; if (!x.lvl) x.lvl = ch.slots[q].lvl; break; }
+        if (!x.lvl) x.lvl = st.lvl;
+      });
+      STCH.push(ch);
+      ch.eps.forEach(function (e) { e.k = STE.length; e.n = STE.length; STE.push(e); STX[e.id] = e; });
     });
   }
   /* a félretett történetek: csak a régi hivatkozások (szókártyák forrása) miatt kereshetők */
   [typeof STORY !== 'undefined' ? STORY : null, typeof STORY2 !== 'undefined' ? STORY2 : null].forEach(function (a) { if (a) a.eps.forEach(function (e) { STXA[e.id] = e; }); });
 }
+function stAll() { return STCH.length * ST_SLOTS; }
+function stPh(cn) { var n = 0; STCH.forEach(function (c, i) { if (cn == null || i === cn) c.slots.forEach(function (x) { if (x.ph) n++; }); }); return n; }
 function stEps() { return STE; }
 function stSeason() { return stSeasons()[0] || null; }
 function stMulti() { return false; }
@@ -7122,7 +7146,8 @@ function stStage(e) { for (var i = 0; i < STAGES.length; i++) if (STAGES[i].name
 function stEm(e) { var sg = stStage(e); return (e.em && (STEM[e.em] || EMB[e.em])) || (sg && EMB[sg.em]) || I.scroll; }
 function stSEm(s) { return (s && (STEM[s.em] || EMB[s.em])) || I.scroll; }
 function stHasCh(s) { return s.eps.some(function (e) { return !!e.ch; }); }
-function stEndTxt() { return 'Végigolvastad a történetet, mind a ' + STCH.length + ' fejezetet. Bármelyik rész újraolvasható.'; }
+function stGap(a, b) { var n = 0; STCH.forEach(function (c) { c.slots.forEach(function (x) { if (x.ph && (x.cn > a.cn || (x.cn === a.cn && x.ck > a.ck)) && (x.cn < b.cn || (x.cn === b.cn && x.ck < b.ck))) n++; }); }); return n; }
+function stEndTxt() { return 'Végigolvastad a történet minden kész részét, mind a ' + STCH.length + ' fejezetben' + (stPh() ? '; ' + stPh() + ' rész még készül' : '') + '. Bármelyik rész újraolvasható.'; }
 var ST_LAB = { done: 'elolvasva', open: 'olvasható', tomorrow: 'holnap nyílik', lock: 'később' };
 
 /* az Olvasás tetején: az aktuális fejezet */
@@ -7130,7 +7155,7 @@ function stShelf() {
   if (!STE.length) return '';
   var cn = stCurCh(), c = STCH[cn], s = stSeason(), m = stMap(), dn = STE.filter(function (e) { return m[e.id]; }).length, td = stToday();
   var sub = td ? (dn ? 'Itt tartasz: ' : 'Kezdd itt: ') + stLab(td) + ', ' + esc(td.city) + ', ' + esc(td.lvl) : dn >= STE.length ? stEndTxt() : 'A következő rész az előző elolvasása után nyílik.';
-  return '<a class="card stc" href="#tortenet"><span class="st-em">' + stSEm(s) + '</span><span class="grow"><span class="eyebrow">Folytatásos történet · ' + (cn + 1) + '. fejezet: ' + esc(c ? c.city : '') + ' · ' + dn + ' / ' + STE.length + ' rész</span>'
+  return '<a class="card stc" href="#tortenet"><span class="st-em">' + stSEm(s) + '</span><span class="grow"><span class="eyebrow">Folytatásos történet · ' + (cn + 1) + '. fejezet: ' + esc(c ? c.city : '') + ' · ' + dn + ' / ' + STE.length + ' kész rész</span>'
     + '<span class="stc-t"><i class="plq" lang="pl">' + esc(s.t) + '</i></span><span class="small muted">' + sub + '</span></span><span class="go">' + I.chev + '</span></a>';
 }
 
@@ -7142,11 +7167,14 @@ function stItem(e) {
   return s === 'done' || s === 'open' ? '<a class="item hasth' + (s === 'done' ? ' isdone' : '') + '" href="#tortenet-' + e.id + '">' + inner + '</a>' : '<div class="item hasth locked" aria-disabled="true">' + inner + '</div>';
 }
 /* egy fejezet (állomás) részei; az aktuális nyitva, a többi összecsukva */
+function stPhItem(x) {
+  return '<div class="item hasth locked st-ph" aria-disabled="true"><span class="kind R st-k st-phk" aria-hidden="true">' + (x.ck + 1) + '</span><span class="grow"><span class="t">' + (x.ck + 1) + '. rész · készül</span><span class="s">helykitöltő · ' + esc(x.lvl) + '</span></span></div>';
+}
 function stChList(cn, open) {
-  var c = STCH[cn], m = stMap(), dn = c.eps.filter(function (e) { return m[e.id]; }).length, st = c.st;
-  var head = '<h3>' + (cn + 1) + '. fejezet · ' + esc(c.city) + '</h3><span class="cnt">' + dn + ' / ' + c.eps.length + '</span>';
+  var c = STCH[cn], m = stMap(), dn = c.eps.filter(function (e) { return m[e.id]; }).length, st = c.st, ph = stPh(cn);
+  var head = '<h3>' + (cn + 1) + '. fejezet · ' + esc(c.city) + '</h3><span class="cnt">' + dn + ' / ' + c.eps.length + (ph ? ' · ' + ph + ' készül' : '') + '</span>';
   var desc = st ? '<div class="st-desc"><span class="st-em sm">' + (EMB[st.em] || I.scroll) + '</span><p class="small"><b>' + esc(st.lvl) + '</b> · ' + esc(st.tie || '') + '</p></div>' : '';
-  var items = '<div class="items">' + c.eps.map(stItem).join('') + '</div>';
+  var items = '<div class="items">' + c.slots.map(function (x) { return x.ph ? stPhItem(x) : stItem(x); }).join('') + '</div>';
   if (open) return '<section class="stage stchap"><div class="stage-h">' + head + '</div>' + desc + items + '</section>';
   return '<details class="stage stseason stchap"><summary class="stage-h">' + head + '<span class="st-chev">' + I.chev + '</span></summary>' + desc + items + '</details>';
 }
@@ -7155,9 +7183,9 @@ ROUTES.tortenet = function () {
   if (!STE.length) { go('olvasas'); return; }
   ST_BACK = 'tortenet';
   var s = stSeason(), cc = stCurCh(), m = stMap(), dn = STE.filter(function (e) { return m[e.id]; }).length, td = stToday();
-  var h = topBar('Folytatásos történet', STCH.length + ' fejezet · ' + STE.length + ' rész', 'olvasas') + '<div class="stack">';
-  h += '<section class="card key"><p class="small"><i class="plq" lang="pl">' + esc(s.t) + '</i> (' + esc(s.hu) + '). ' + esc(s.s) + ' Minden állomás egy fejezet; a részei az Úton is ott vannak, az állomás leckéi között.</p>'
-    + '<div class="row" style="margin-top:12px"><div class="bignum">' + dn + ' <small>/ ' + STE.length + ' rész</small></div></div>'
+  var h = topBar('Folytatásos történet', STCH.length + ' fejezet · ' + stAll() + ' rész, ebből ' + STE.length + ' kész', 'olvasas') + '<div class="stack">';
+  h += '<section class="card key"><p class="small"><i class="plq" lang="pl">' + esc(s.t) + '</i> (' + esc(s.hu) + '). ' + esc(s.s) + ' Minden állomás egy fejezet, tíz résszel; a kész részek az Úton is ott vannak, az állomás leckéi között. ' + (stPh() ? 'A ' + stAll() + ' részből ' + STE.length + ' kész, ' + stPh() + ' helyén még helykitöltő áll („készül”); az olvasás ezeket átugorja.' : '') + '</p>'
+    + '<div class="row" style="margin-top:12px"><div class="bignum">' + dn + ' <small>/ ' + STE.length + ' kész rész</small></div></div>'
     + (td ? '<a class="btn wide" style="margin-top:12px" href="#tortenet-' + td.id + '">' + (dn ? 'Itt tartasz: ' : 'Az első rész: ') + '<i class="plq" lang="pl">' + esc(td.t) + '</i></a><p class="tiny muted center" style="margin-top:8px">' + stLab(td) + ' · ' + esc(td.city) + ' · ' + esc(td.lvl) + '</p>'
       : '<p class="small" style="margin-top:10px">' + (dn >= STE.length ? stEndTxt() : 'A régi részek újraolvashatók, meghallgathatók.') + '</p>')
     + '</section>';
@@ -7219,7 +7247,7 @@ PARAM.tortenet = function (id) {
   /* v29: a felirat a kép alá került, hogy ne lógjon bele a rajzba */
   h += '<section class="bk-hero">' + (typeof stIm === 'function' ? stIm(e) : '') + '</section><header class="bk-cap"><span class="bk-k">' + esc(stLab(e)) + ' · ' + esc(e.city) + ' · ' + esc(e.lvl) + '</span><h2 class="bk-t" lang="pl">' + esc(e.t) + '</h2><span class="bk-hu">' + esc(e.hu) + '</span></header>';
   h += '<nav class="bk-nav" aria-label="Lapozás">' + (pvOk ? '<a class="bk-pg" href="#tortenet-' + pv.id + '" aria-label="Előző rész">' + I.chev + '</a>' : '<span class="bk-pg off" aria-hidden="true">' + I.chev + '</span>')
-    + '<span class="bk-pos"><span><b>' + (e.ck + 1) + '</b> / ' + chp.eps.length + ' · ' + (e.cn + 1) + '. fejezet: ' + esc(chp.city) + '</span><span class="bk-pb"><i style="width:' + Math.round(100 * (e.ck + 1) / chp.eps.length) + '%"></i></span></span>'
+    + '<span class="bk-pos"><span><b>' + (e.ck + 1) + '</b> / ' + ST_SLOTS + ' · ' + (e.cn + 1) + '. fejezet: ' + esc(chp.city) + '</span><span class="bk-pb"><i style="width:' + Math.round(100 * (e.ck + 1) / ST_SLOTS) + '%"></i></span></span>'
     + (nxOk ? '<a class="bk-pg nx" href="#tortenet-' + nx.id + '" aria-label="Következő rész">' + I.chev + '</a>' : '<span class="bk-pg nx off" aria-hidden="true">' + I.chev + '</span>') + '</nav>';
   h += '<section class="card bk-page">' + rdBar('t', id)
     + '<div id="rd" class="rdr rdp hidehu bk-text" style="margin-top:14px">' + main.map(row).join('') + (e.ch ? stChHtml(e) : '') + res.map(row).join('') + '</div>'
@@ -7227,7 +7255,7 @@ PARAM.tortenet = function (id) {
   if (e.g && e.g.length) h += '<section class="card bk-notes"><div class="eyebrow">Szószedet</div><div class="gloss">' + e.g.map(function (g) { return '<span class="pl" lang="pl" role="button" tabindex="0">' + esc(g[0]) + '</span><span>' + esc(g[1]) + '</span>'; }).join('') + '</div></section>';
   if (s === 'done') {
     var eb = !nx ? 'Vége' : newS ? 'Következő fejezet: ' + (nx.cn + 1) + '. ' + nx.city : nOpen ? 'A következő rész' : 'Holnap folytatódik';
-    h += '<section class="card bk-next">' + (nx && nOpen && typeof thumbBox === 'function' && ST_SP[nx.id] ? '<a class="bk-nim" href="#tortenet-' + nx.id + '">' + thumbBox({ sc: ST_SP[nx.id] }) + '</a>' : '') + '<div class="eyebrow">' + eb + '</div><p style="margin-top:6px">' + (e.next ? soft(esc(e.next)) : !nx ? stEndTxt() : newS ? 'A(z) ' + esc(chp.city) + ' fejezet véget ért. A következő állomás: ' + esc(nx.city) + ', ' + esc(nx.lvl) + '.' : '') + '</p>'
+    h += '<section class="card bk-next">' + (nx && nOpen && typeof thumbBox === 'function' && ST_SP[nx.id] ? '<a class="bk-nim" href="#tortenet-' + nx.id + '">' + thumbBox({ sc: ST_SP[nx.id] }) + '</a>' : '') + '<div class="eyebrow">' + eb + '</div><p style="margin-top:6px">' + (e.next ? soft(esc(e.next)) : !nx ? stEndTxt() : newS ? 'A(z) ' + esc(chp.city) + ' fejezet véget ért. A következő állomás: ' + esc(nx.city) + ', ' + esc(nx.lvl) + '.' : '') + (nx && stGap(e, nx) ? ' <span class="muted">(' + stGap(e, nx) + ' rész még készül közöttük, ezeket most átugrod.)</span>' : '') + '</p>'
       + (nx && nOpen ? '<a class="btn wide alt" style="margin-top:12px" href="#tortenet-' + nx.id + '">' + stLab(nx) + ': <i class="plq" lang="pl">' + esc(nx.t) + '</i></a>' : '') + (ST_BACK === 'ut' ? '<a class="btn wide" style="margin-top:10px" href="#ut">Tovább az Úton</a>' : '') + '</section>';
   }
   h += '</div><div class="cta"><button class="btn wide" data-a="stq" data-id="' + esc(id) + '">' + (s === 'done' ? 'Kérdések újra · ' : 'Elolvastam · ') + (e.x || []).length + ' kérdés</button></div>';
@@ -7662,7 +7690,7 @@ function libGroups() {
     toolRow({ h: 'hallas', i: I.ear, t: 'Hallás', s: 'szövegek füllel, valódi hangok, rádiók', k: 'hallasterem valodi hangok emberi hang radio podcast' }),
     toolRow({ h: 'kiejtes', i: I.mic, t: 'Kiejtés és beszéd', s: 'mondd ki, mondd utána, hangok és nyelvtörők', k: 'beszedterem kiejtes labor utanamondas shadowing hangterkep nyelvtoro mikrofon' })]);
   var OR = {
-    tortenet: typeof STE !== 'undefined' && STE.length ? toolRow({ h: 'tortenet', i: I.scroll, t: 'Folytatásos történet', s: 'az Út története: ' + STCH.length + ' fejezet, ' + STE.length + ' rész', k: 'tortenet fejezet' }) : '',
+    tortenet: typeof STE !== 'undefined' && STE.length ? toolRow({ h: 'tortenet', i: I.scroll, t: 'Folytatásos történet', s: 'az Út története: ' + STCH.length + ' fejezet, ' + stAll() + ' rész, ebből ' + STE.length + ' kész', k: 'tortenet fejezet' }) : '',
     olvaso: toolRow({ h: 'olvaso', i: I.book, t: 'Olvasmányok', s: nr + ' szöveg A1-től a klasszikusokig, és a lengyel–magyar kultúra', k: 'olvaso olvasmany proza klasszikus kultura' }),
     sajat: toolRow({ h: 'sajat', i: I.file, t: 'Saját szövegek', s: TX.length ? TX.length + ' szöveg a polcodon' : 'olvass bármit lengyelül' }),
     kanon: toolRow({ h: 'kanon', i: I.landmark, t: 'Kincstár', s: KANON.length + ' név, mű és hely, képekkel', k: 'kanon kincstar kultura' }),
