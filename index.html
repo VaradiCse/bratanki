@@ -2209,6 +2209,16 @@ details.stseason .st-desc{padding-top:10px}
 .cz-tx{margin:12px 0 4px;line-height:1.5}
 .cz-go{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .cz-go .btn svg{width:16px;height:16px}
+
+/* v37: szókártya-választó */
+.kc-sel{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.kc-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.kc-chip{min-height:38px;padding:6px 12px;border:1px solid var(--line);border-radius:19px;background:var(--card);color:var(--ink);font:500 14.5px/1.2 var(--f-ui);cursor:pointer;text-align:left}
+.kc-chip[aria-pressed="true"]{background:var(--indigo);border-color:var(--indigo);color:var(--card)}
+.kc-tg{margin-top:8px}
+.kc-tg summary{cursor:pointer;font-weight:600;font-size:14.5px;padding:6px 0;color:var(--ink)}
+.kc-sel .field{margin-bottom:12px}
+.s-shuf svg{width:20px;height:20px}
 </style>
 </head>
 <body>
@@ -3010,7 +3020,7 @@ function startSession(o) {
   if (typeof audPrefetch === 'function') { try { audPrefetch(items.slice(0, 10).map(function (x) { try { return sayOf(x); } catch (e) { return ''; } })); } catch (e) {} }
   SE = { o: o, q: items, i: 0, n: items.length, first: 0, ok: 0, xp: 0, wrong: [], st: null, quit: 0, combo: 0, best: 0, t0: Date.now() };
   el('sess').hidden = false;
-  el('sess').innerHTML = '<div class="s-top"><button class="iconbtn" data-a="s-quit" aria-label="Kilépés">' + I.x + '</button><div class="s-prog" id="s-prog"><i id="s-bar"></i></div><span class="s-combo" id="s-combo" hidden></span><span class="s-cnt" id="s-cnt"></span></div><div class="s-body" id="s-body"></div><div class="s-foot" id="s-foot"></div>';
+  el('sess').innerHTML = '<div class="s-top"><button class="iconbtn" data-a="s-quit" aria-label="Kilépés">' + I.x + '</button><div class="s-prog" id="s-prog"><i id="s-bar"></i></div><span class="s-combo" id="s-combo" hidden></span><span class="s-cnt" id="s-cnt"></span>' + (o.shuf ? '<button class="iconbtn s-shuf" data-a="s-shuf" aria-label="Keverés: a hátralévő kártyák összekeverése">' + I.shuffle + '</button>' : '') + '</div><div class="s-body" id="s-body"></div><div class="s-foot" id="s-foot"></div>';
   step();
 }
 function sBody(h) { var b = el('s-body'); b.innerHTML = h; b.scrollTop = 0; }
@@ -3667,7 +3677,9 @@ function mcWord(w, pool, dir) {
 }
 function allWords() { var o = []; for (var k in WORDS) o.push(WORDS[k]); return o; }
 ACT.learn = function (a) {
-  var dk = DECKS[a.getAttribute('data-id')], fresh = dk.w.filter(function (w) { return !S.srs[w[0]]; }).slice(0, 8);
+  var dk = DECKS[a.getAttribute('data-id')], fr0 = dk.w.filter(function (w) { return !S.srs[w[0]]; }), fresh;
+  if (typeof kcPickBal === 'function' && kcSet().o !== 'seq') { var fk = kcSpread(kcPickBal(shuffle(fr0.map(function (w) { return w[0]; })), 8)); fresh = fk.map(function (k) { return WORDS[k] || fr0.filter(function (w) { return w[0] === k; })[0]; }); }
+  else fresh = fr0.slice(0, 8);
   var pool = dk.w.length >= 5 ? dk.w : allWords(), items = [];
   [fresh.slice(0, 4), fresh.slice(4)].forEach(function (g) {
     if (!g.length) return;
@@ -3684,7 +3696,7 @@ ACT.learn = function (a) {
 ACT.revdeck = function (a) {
   var dk = DECKS[a.getAttribute('data-id')];
   var ks = dk.w.filter(function (w) { return S.srs[w[0]]; }).map(function (w) { return w[0]; });
-  startSession({ title: dk.t + ' · ismétlés', items: shuffle(ks).slice(0, 20).map(fcItem), kind: 'review' });
+  startSession({ title: dk.t + ' · ismétlés', items: (kcSet().o === 'seq' ? kcSeq(ks.slice(0, kcSet().n)) : kcOrder(kcPickBal(shuffle(ks), kcSet().n))).map(fcItem), kind: 'review', shuf: 1 });
 };
 
 function rwbHtml(s, id, si) {
@@ -3716,7 +3728,7 @@ ACT.togglehu = function () { var r = el('rd'); if (r) r.classList.toggle('hidehu
 
 /* ---------- Edzés ---------- */
 var GYM = { kinds: { gen: 1, acc: 1 }, mc: 0 };
-ACT.review = function () { startSession({ title: 'Szókártyák', items: dueCards().slice(0, 30).map(fcItem), kind: 'review' }); };
+ACT.review = function () { var d = dueCards(); startSession({ title: 'Szókártyák', items: (typeof kcOrder === 'function' ? kcOrder(kcPickBal(d, kcSet().n)) : d.slice(0, 30)).map(fcItem), kind: 'review', shuf: 1 }); };
 ACT.cram = function () { var ks = Object.keys(S.srs).filter(function (k) { return WORDS[k]; }); startSession({ title: 'Gyorskör', items: shuffle(ks).slice(0, 20).map(function (k) { var w = WORDS[k]; return Math.random() < 0.5 ? mcWord(w, allWords(), 1) : mcWord(w, allWords(), 0); }), kind: 'cram', again: ACT.cram }); };
 ACT.gymk = function (a) { var k = a.getAttribute('data-k'); GYM.kinds[k] = !GYM.kinds[k]; a.setAttribute('aria-pressed', GYM.kinds[k] ? 'true' : 'false'); };
 ACT.gymm = function (a) { GYM.mc = +a.getAttribute('data-m'); var b = a.parentNode.children; for (var i = 0; i < b.length; i++) b[i].setAttribute('aria-pressed', b[i] === a ? 'true' : 'false'); };
@@ -9327,7 +9339,11 @@ function kcNew(n) {
   return out;
 }
 ACT.kcnew = function () {
-  var fresh = kcNew(8); if (!fresh.length) { toast('Most nincs új szó: mindet tanulod már.'); return; }
+  var fresh = kcNew(24); if (!fresh.length) { toast('Most nincs új szó: mindet tanulod már.'); return; }
+  if (kcSet().o !== 'seq') { var fx = {}; fresh.forEach(function (w) { fx[w[0]] = w; }); var fo = fresh.filter(function (w) { return !WORDS[w[0]]; }).slice(0, 8);
+    fresh = kcSpread(kcPickBal(fresh.filter(function (w) { return WORDS[w[0]]; }).slice(0, 16).map(function (w) { return w[0]; }), 8)).map(function (k) { return fx[k]; });
+    if (fresh.length < 8) fresh = fresh.concat(fo.slice(0, 8 - fresh.length)); }
+  else fresh = fresh.slice(0, 8);
   fresh = fresh.map(function (w) { if (!WORDS[w[0]]) ownAdd(w[0], w[1], w[2], 1); return WORDS[w[0]] || w; });
   var pool = allWords(), items = [];
   [fresh.slice(0, 4), fresh.slice(4)].forEach(function (g) {
@@ -9344,13 +9360,173 @@ ACT.kcnew = function () {
 };
 ACT.kcgo = function () {
   var due = dueCards();
-  if (due.length) { startSession({ title: 'Szókártyák', items: due.slice(0, 30).map(fcItem), kind: 'review' }); return; }
+  var n = kcSet().n;
+  if (due.length) { startSession({ title: 'Szókártyák', items: kcOrder(kcPickBal(due, n)).map(fcItem), kind: 'review', shuf: 1 }); return; }
   var ks = Object.keys(S.srs).filter(function (k) { return WORDS[k]; });
   if (!ks.length) { ACT.kcnew(); return; }
-  startSession({ title: 'Szókártyák · gyakorlás', items: shuffle(ks).slice(0, 20).map(fcItem), kind: 'cram' });
+  startSession({ title: 'Szókártyák · gyakorlás', items: kcOrder(kcPickBal(shuffle(ks), n)).map(fcItem), kind: 'cram', shuf: 1 });
 };
 ACT.kcdir = function (a) { S.set.fcd = a.getAttribute('data-v'); touch(); var y = view.scrollTop; ROUTES.szotar(); view.scrollTop = y; };
 ACT.kcfz = function () { KC.fz = KC.fz ? 0 : 1; var y = view.scrollTop; ROUTES.szotar(); view.scrollTop = y; };
+/* ================= v37: Szókártyák – keverés és választó =================
+   A kártyák alapból keverve jönnek, és egy menetben nem kerül egymás mellé két szó ugyanabból a szoros sorból
+   (napok, hónapok, évszakok, számok, színek, családtagok). Indításkor választható: téma, szint, gyakoriság,
+   ismeretség vagy vegyes; a menet hossza (10/20/50) és a sorrend (keverve vagy paklin belül sorban).
+   A választást az app megjegyzi: S.set.kc = { m, t: [paklik], l, f, a, n, o }.
+   Az ismétlési rendszer (S.srs) és az irány (S.set.fcd) változatlan. */
+I.shuffle = svg('<path d="M4 7h3.5c2 0 3.2 1 4.3 2.8l2.4 4.4c1.1 1.8 2.3 2.8 4.3 2.8H20M4 17h3.5c1.4 0 2.4-.5 3.2-1.4M13.3 8.4c.8-.9 1.8-1.4 3.2-1.4H20M17 4l3 3-3 3M17 14l3 3-3 3"/>');
+var KC_SER = [
+  ['nap', /^(hétfő|kedd|szerda|csütörtök|péntek|szombat|vasárnap)(?![a-záéíóöőúüű])/],
+  ['hó', /^(január|február|március|április|május|június|július|augusztus|szeptember|október|november|december)(?![a-záéíóöőúüű])/],
+  ['évszak', /^(tavasz|nyár|ősz|tél)(?![a-záéíóöőúüű])/],
+  ['szám', /^(nulla|egy|kettő|két|három|négy|öt|hat|hét|nyolc|kilenc|tíz|tizen\S*|húsz\S*|huszon\S*|harminc\S*|negyven\S*|ötven\S*|hatvan\S*|hetven\S*|nyolcvan\S*|kilencven\S*|száz\S*|ezer\S*|millió\S*|milliárd\S*|első|második|harmadik|negyedik|ötödik|hatodik|hetedik|nyolcadik|kilencedik|tizedik|fél|negyed)(?![a-záéíóöőúüű])/],
+  ['szín', /^(piros|vörös|kék|zöld|sárga|fehér|fekete|szürke|barna|lila|narancs\S*|rózsaszín\S*|bordó|türkiz|színes|arany\S*|ezüst\S*)(?![a-záéíóöőúüű])/],
+  ['család', /^(anya|anyu|apa|apu|szülő\S*|testvér\S*|báty\S*|öcs\S*|nővér\S*|húg\S*|nagymama|nagyi|nagyapa|nagypapa|nagyszülő\S*|dédszülő\S*|unoka\S*|fiú|fia|lány|lánya|feleség|férj|nagybácsi|nagynéni|bácsi|néni|após|anyós|vő|meny|sógor\S*|keresztapa|keresztanya|család\S*|gyerek\S*|ikr\S*|iker)(?![a-záéíóöőúüű])/]
+];
+function kcSer(k) {
+  var w = WORDS[k]; if (!w) return '';
+  var g = String(w[1] || '').toLowerCase().replace(/^[\s(«„"]+/, '');
+  for (var i = 0; i < KC_SER.length; i++) if (KC_SER[i][1].test(g)) return KC_SER[i][0];
+  return '';
+}
+/* sorrend: keverés, aztán a szoros sorok széthúzása (mohó választás: ami nem ugyanabból a sorból jön, mint az előző) */
+function kcSpread(ks) {
+  var rest = ks.slice(), out = [], last = '';
+  while (rest.length) {
+    var cnt = {}, big = '', bn = 0;
+    rest.forEach(function (k) { var s = kcSer(k); if (s) { cnt[s] = (cnt[s] || 0) + 1; if (s !== last && cnt[s] > bn) { bn = cnt[s]; big = s; } } });
+    var j = -1;
+    /* ha egy sorból annyi maradt, hogy különben elfogynának a közéjük tehető szavak, azzal kell folytatni */
+    if (big && bn * 2 >= rest.length) { for (var t = 0; t < rest.length; t++) if (kcSer(rest[t]) === big) { j = t; break; } }
+    if (j < 0) for (var u = 0; u < rest.length; u++) { var q = kcSer(rest[u]); if (!q || q !== last) { j = u; break; } }
+    if (j < 0) j = 0;
+    var k = rest.splice(j, 1)[0]; out.push(k); last = kcSer(k);
+  }
+  return out;
+}
+function kcOrder(ks) { return kcSpread(shuffle(ks.slice())); }
+/* egy menetbe legfeljebb ennyi szó jöhet ugyanabból a sorból */
+function kcPickBal(ks, n) {
+  var out = [], per = {}, rest = [], cap = Math.max(2, Math.ceil(n / 5));
+  ks.forEach(function (k) { if (out.length >= n) return; var s = kcSer(k); if (s && (per[s] || 0) >= cap) { rest.push(k); return; } per[s] = (per[s] || 0) + 1; out.push(k); });
+  return out.concat(rest).slice(0, n);
+}
+function kcSet() {
+  var c = S.set.kc;
+  if (!c || typeof c !== 'object') c = S.set.kc = {};
+  if (!c.m) c.m = 'mix'; if (!Array.isArray(c.t)) c.t = [];
+  if (!c.l) c.l = 'st'; if (!c.f) c.f = 1000; if (!c.a) c.a = 'weak'; if (!c.n) c.n = 20; if (!c.o) c.o = 'mix';
+  return c;
+}
+/* témák: az Út paklijai, az alapszókincs tematikus paklijai, szakszókincs, szólások (a sorszámozott ezres paklik nem témák) */
+var KC_TG = [['s', 'Az Út témái'], ['f', 'Alapszókincs'], ['t', 'Szakszókincs'], ['i', 'Szólások']];
+function kcTopics(g) {
+  return Object.keys(DECKS).filter(function (id) {
+    var d = DECKS[id]; if (d.own || !d.w || !d.w.length) return false;
+    if (g === 'f') return /^f\d+$/.test(id) && d.g === 'k2';
+    return id.charAt(0) === g && /^\D\d+$/.test(id) && (g === 's' ? !d.f : !!d.f);
+  });
+}
+/* szint: az Út paklijainak szavai az állomásuk szintjét kapják, a többi a gyakorisági helye szerint */
+var KC_LV = ['A0', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'], KC_LVL = null, KC_DIX = null;
+function kcLvInit() {
+  if (KC_LVL) return;
+  KC_LVL = {}; KC_DIX = {};
+  var di = 0;
+  STAGES.forEach(function (st, si) {
+    var lv = String(st.lvl || '').split(/[–-]/)[0] || 'A1';
+    st.items.forEach(function (id) { var d = DECKS[id]; if (d && !d.own) d.w.forEach(function (w) { if (WORDS[w[0]] && !KC_LVL[w[0]]) KC_LVL[w[0]] = lv; }); });
+  });
+  var GL = { k2: 'B1', k3: 'B2', k4: 'B2', k5: 'C1', k6: 'C1', k7: 'C2', k8: 'C2', k9: 'C2', k10: 'C2', sz: 'C1', id: 'C1' };
+  Object.keys(DECKS).forEach(function (id) {
+    var d = DECKS[id]; if (!d || d.own) return; di++;
+    d.w.forEach(function (w, i) { if (!WORDS[w[0]]) return; if (KC_DIX[w[0]] === undefined) KC_DIX[w[0]] = di * 10000 + i;
+      if (KC_LVL[w[0]]) return;
+      var r = typeof rankOf === 'function' ? rankOf(w[0]) : -1;
+      KC_LVL[w[0]] = r >= 0 ? (r < 300 ? 'A1' : r < 1000 ? 'A2' : r < 2000 ? 'B1' : r < 4000 ? 'B2' : r < 7000 ? 'C1' : 'C2') : (GL[d.g] || 'B2');
+    });
+  });
+}
+function kcMine() {
+  var ci = typeof lvStage === 'function' ? lvStage() : curStage(), o = {};
+  STAGES.forEach(function (st, si) { if (si > ci) return; st.items.forEach(function (id) { var d = DECKS[id]; if (d && !d.own) d.w.forEach(function (w) { if (WORDS[w[0]]) o[w[0]] = 1; }); }); });
+  return Object.keys(o);
+}
+/* a választás szerinti szókészlet (kulcsok); fam módban a sorrend is számít */
+function kcPool(c) {
+  c = c || kcSet(); kcLvInit();
+  var all = Object.keys(WORDS);
+  if (c.m === 'topic') { var o = {}; c.t.forEach(function (id) { var d = DECKS[id]; if (d) d.w.forEach(function (w) { if (WORDS[w[0]]) o[w[0]] = 1; }); }); return Object.keys(o); }
+  if (c.m === 'lvl') return c.l === 'st' ? kcMine() : all.filter(function (k) { return KC_LVL[k] === c.l; });
+  if (c.m === 'freq') return all.filter(function (k) { var r = rankOf(k); return r >= 0 && r < c.f; });
+  if (c.m === 'fam') {
+    if (c.a === 'new') return all.filter(function (k) { return !S.srs[k]; }).sort(function (a, b) { var ra = rankOf(a), rb = rankOf(b); return (ra < 0 ? 1e9 : ra) - (rb < 0 ? 1e9 : rb); });
+    var d = dayNum();
+    return all.filter(function (k) { return S.srs[k]; }).sort(function (a, b) {
+      var A = S.srs[a], B = S.srs[b], pa = (A[4] || 0) * 3 + (A[2] < 230 ? 2 : 0) + (A[0] <= d ? 2 : 0), pb = (B[4] || 0) * 3 + (B[2] < 230 ? 2 : 0) + (B[0] <= d ? 2 : 0);
+      return pb - pa || (A[5] || 0) - (B[5] || 0);
+    });
+  }
+  return all;
+}
+function kcSeq(ks) { kcLvInit(); return ks.slice().sort(function (a, b) { return (KC_DIX[a] === undefined ? 9e9 : KC_DIX[a]) - (KC_DIX[b] === undefined ? 9e9 : KC_DIX[b]); }); }
+function kcBuild(c) {
+  c = c || kcSet();
+  var pool = kcPool(c), n = c.n, pick;
+  if (c.m === 'fam') pick = kcPickBal(c.a === 'new' ? pool.slice(0, n * 3) : pool.slice(0, n * 2), n);
+  else pick = kcPickBal(shuffle(pool.slice()), n);
+  return c.o === 'seq' ? kcSeq(pick) : kcSpread(shuffle(pick));
+}
+var KC_MODES = [['mix', 'Vegyes'], ['topic', 'Téma'], ['lvl', 'Szint'], ['freq', 'Gyakoriság'], ['fam', 'Ismeretség']];
+function kcChip(a, v, t, on, extra) { return '<button class="kc-chip" data-a="' + a + '" data-v="' + v + '" aria-pressed="' + (on ? 'true' : 'false') + '"' + (extra || '') + '>' + t + '</button>'; }
+function kcPanel() {
+  var c = kcSet(), h = '';
+  h += '<div class="field"><span class="lab">Mit gyakorolj?</span><div class="kc-chips">' + KC_MODES.map(function (m) { return kcChip('kcm', m[0], m[1], c.m === m[0]); }).join('') + '</div></div>';
+  if (c.m === 'topic') {
+    h += '<div class="field"><span class="lab">Témák · ' + (c.t.length ? c.t.length + ' kiválasztva' : 'pipálj ki egyet vagy többet') + '</span>';
+    KC_TG.forEach(function (g) {
+      var ids = kcTopics(g[0]); if (!ids.length) return;
+      var sel = ids.filter(function (id) { return c.t.indexOf(id) >= 0; }).length;
+      h += '<details class="kc-tg"' + (sel || g[0] === 's' ? ' open' : '') + '><summary>' + g[1] + (sel ? ' · ' + sel : '') + '</summary><div class="kc-chips">'
+        + ids.map(function (id) { return kcChip('kct', id, esc(DECKS[id].t), c.t.indexOf(id) >= 0); }).join('') + '</div></details>';
+    });
+    h += (c.t.length ? '<button class="linkbtn" data-a="kctclr">Kijelölés törlése</button>' : '') + '</div>';
+  }
+  if (c.m === 'lvl') h += '<div class="field"><span class="lab">Szint</span><div class="kc-chips">' + kcChip('kcl', 'st', 'Az eddigi állomásaim', c.l === 'st') + KC_LV.map(function (l) { return kcChip('kcl', l, l, c.l === l); }).join('') + '</div></div>';
+  if (c.m === 'freq') h += '<div class="field"><span class="lab">A leggyakoribb szavak közül</span><div class="kc-chips">' + [100, 500, 1000, 5000, 10000].map(function (f) { return kcChip('kcf', f, f === 10000 ? '10 000' : String(f), c.f === f); }).join('') + '</div></div>';
+  if (c.m === 'fam') h += '<div class="field"><span class="lab">Melyik szavak?</span><div class="kc-chips">' + kcChip('kca', 'weak', 'Elrontott és rég látott', c.a === 'weak') + kcChip('kca', 'new', 'Csak új szavak', c.a === 'new') + '</div></div>';
+  h += '<div class="field"><span class="lab">Kártyák egy menetben</span><div class="kc-chips">' + [10, 20, 50].map(function (n) { return kcChip('kcn', n, n, c.n === n); }).join('') + '</div></div>';
+  h += '<div class="field"><span class="lab">Sorrend</span><div class="kc-chips">' + kcChip('kco', 'mix', 'Keverve', c.o !== 'seq') + kcChip('kco', 'seq', 'Paklin belül sorban', c.o === 'seq') + '</div></div>';
+  var pn = kcPool(c).length, n = Math.min(c.n, pn);
+  h += '<button class="btn wide" data-a="kcstart"' + (n ? '' : ' disabled') + '>' + I.cards + (n ? 'Indítás · ' + n + ' kártya' : 'Nincs ilyen szó') + '</button>';
+  h += '<p class="tiny muted" style="margin-top:8px">' + (c.m === 'topic' && !c.t.length ? 'Válassz legalább egy témát.' : 'A válogatásban ' + pn + ' szó van.') + (c.m === 'freq' ? ' Csak azok a szavak, amelyeknek van gyakorisági adata.' : '') + (c.m === 'lvl' && c.l !== 'st' ? ' A szint becslés: az Út szavai az állomásuk szintjét kapják, a többi a gyakoriságát.' : '') + '</p>';
+  return h;
+}
+function kcRedraw() { var p = el('kc-panel'); if (p) p.innerHTML = kcPanel(); }
+ACT.kcm = function (a) { kcSet().m = a.getAttribute('data-v'); touch(); kcRedraw(); };
+ACT.kct = function (a) { var c = kcSet(), id = a.getAttribute('data-v'), i = c.t.indexOf(id); if (i >= 0) c.t.splice(i, 1); else c.t.push(id); touch(); kcRedraw(); };
+ACT.kctclr = function () { kcSet().t = []; touch(); kcRedraw(); };
+ACT.kcl = function (a) { kcSet().l = a.getAttribute('data-v'); touch(); kcRedraw(); };
+ACT.kcf = function (a) { kcSet().f = +a.getAttribute('data-v'); touch(); kcRedraw(); };
+ACT.kca = function (a) { kcSet().a = a.getAttribute('data-v'); touch(); kcRedraw(); };
+ACT.kcn = function (a) { kcSet().n = +a.getAttribute('data-v'); touch(); kcRedraw(); };
+ACT.kco = function (a) { kcSet().o = a.getAttribute('data-v'); touch(); kcRedraw(); };
+ACT.kcstart = function () {
+  var c = kcSet(), ks = kcBuild(c);
+  if (!ks.length) { toast(c.m === 'topic' ? 'Válassz legalább egy témát.' : 'Ebben a válogatásban nincs szó.'); return; }
+  var nm = { mix: 'vegyes', topic: 'téma szerint', lvl: c.l === 'st' ? 'az eddigi állomásaim' : c.l, freq: 'a leggyakoribb ' + c.f, fam: c.a === 'new' ? 'új szavak' : 'elrontott és rég látott' }[c.m];
+  startSession({ title: 'Szókártyák · ' + nm, items: ks.map(fcItem), kind: c.m === 'fam' && c.a === 'new' ? 'learn' : c.m === 'fam' ? 'review' : 'cram', shuf: 1, seq: c.o === 'seq' });
+};
+/* menet közben: a még hátralévő kártyák újrakeverése (az éppen látható marad) */
+ACT['s-shuf'] = function () {
+  if (!SE) return;
+  var cut = SE.i + 1, rest = SE.q.slice(cut);
+  if (rest.length < 2) { toast('Nincs mit keverni.'); return; }
+  var by = {}; rest.forEach(function (x) { var k = x.key || (x.w && x.w[0]) || Math.random(); (by[k] = by[k] || []).push(x); });
+  var order = kcSpread(shuffle(Object.keys(by)));
+  SE.q = SE.q.slice(0, cut).concat([].concat.apply([], order.map(function (k) { return by[k]; })));
+  toast('Összekeverve.');
+};
 ROUTES.szotar = function () {
   var all = Object.keys(WORDS).length, fq = deckList(true), pd = deckList(false), lc = learnedCount(), due = dueCards().length, dir = fcDir(), nw = kcNew(8);
   var h = topBar('Szókártyák', lc ? lc + ' szót tanulsz' + (due ? ' · ' + due + ' esedékes' : '') : 'Szavak kártyán, mindkét irányban', 'gyakorlas') + '<div class="stack">';
@@ -9358,8 +9534,9 @@ ROUTES.szotar = function () {
   /* kikérdezés */
   h += '<section class="card key kc-hero"><div class="kc-demo" aria-hidden="true"><div class="kc-c kc-a"><span' + (dir === 'hu' ? ' lang="pl"' : '') + '>' + (dir === 'hu' ? 'dziękuję' : 'köszönöm') + '</span></div><div class="kc-c kc-b"><span' + (dir === 'hu' ? '' : ' lang="pl"') + '>' + (dir === 'hu' ? 'köszönöm' : 'dziękuję') + '</span></div></div>'
     + '<div class="field"><span class="lab">Melyik oldalát lásd először?</span><div class="seg">' + FCD.map(function (d) { return '<button data-a="kcdir" data-v="' + d[0] + '" aria-pressed="' + (dir === d[0]) + '">' + d[1] + '</button>'; }).join('') + '</div></div>'
-    + '<button class="btn wide" data-a="kcgo">' + I.cards + (due ? 'Kikérdezés · ' + Math.min(due, 30) + ' kártya' : lc ? 'Gyakorlás · 20 kártya' : 'Kezdés az első szavakkal') + '</button>'
-    + '<p class="tiny muted" style="margin-top:8px">' + (due ? 'Ennyi kártya esedékes ma.' : lc ? 'Ma nincs esedékes kártyád; ez szabad gyakorlás a tanult szavaidból.' : 'Még nincs kártyád. Az első nyolc szóval indulsz.') + ' Koppints a kártyára, megfordul; utána jelöld, mennyire ment, és ehhez igazodik, mikor jön újra.</p></section>';
+    + (due ? '<button class="btn wide" data-a="kcgo">' + I.cards + 'Esedékes ismétlés · ' + Math.min(due, kcSet().n) + ' kártya</button><p class="tiny muted" style="margin:8px 0 4px">Ma ' + due + ' kártya esedékes. Koppints a kártyára, megfordul; utána jelöld, mennyire ment, és ehhez igazodik, mikor jön újra.</p>'
+      : !lc ? '<button class="btn wide" data-a="kcgo">' + I.cards + 'Kezdés az első szavakkal</button><p class="tiny muted" style="margin:8px 0 4px">Még nincs kártyád: az első nyolc szóval indulsz. Lent szabadon is válogathatsz.</p>' : '')
+    + '<div class="kc-sel" id="kc-panel">' + kcPanel() + '</div></section>';
   /* új szavak */
   if (nw.length) h += '<section class="card"><div class="eyebrow">Új szavak</div><p class="kc-prev">' + nw.slice(0, 8).map(function (w) { return '<span class="pl" lang="pl" role="button" tabindex="0">' + esc(w[0]) + '</span>'; }).join(' · ') + '</p>'
     + '<button class="btn wide alt" data-a="kcnew">' + nw.length + ' új szó tanulása</button><p class="tiny muted" style="margin-top:8px">Előbb azok a szavak jönnek, amelyek az Úton ott vannak, ahol tartasz; ha elfogytak, a lengyel gyakorisági lista következő szavai.</p>'
