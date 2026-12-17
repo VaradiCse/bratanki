@@ -349,7 +349,7 @@ body:not(.dict) .dictonly{display:none!important}
 @keyframes rise{0%{transform:translateY(14px);opacity:0}100%{transform:translateY(0);opacity:1}}
 .s-foot.ok,.s-foot.no{animation:rise .18s ease-out both}
 .opt.right,.syl.right{animation:pop .25s both}
-.opt.wrong,.syl.wrong,.sw-row.shake{animation:shake .35s both}
+.opt.wrong,.syl.wrong{animation:shake .35s both}
 .sum-n{animation:pop .5s cubic-bezier(.2,1.4,.4,1) both}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 8px;margin-top:10px}
 .stats div{display:flex;flex-direction:column}
@@ -373,20 +373,6 @@ body:not(.dict) .dictonly{display:none!important}
 .ladder .past .num{background:var(--good);border-color:var(--good);color:#fff}
 .ladder .cur .num{background:var(--karm);border-color:var(--karm);color:#fff}
 .ladder .cur{background:var(--indigo-soft)}
-.sw{max-width:420px;margin:0 auto}
-.sw-grid{display:flex;flex-direction:column;gap:6px;align-items:center}
-.sw-row{display:flex;gap:6px}
-.sw-t{width:48px;height:48px;border:2px solid var(--line);display:grid;place-items:center;font:600 28px/1 var(--f-pl);text-transform:uppercase;background:var(--card);border-radius:3px}
-.sw-t.on{border-color:var(--ink)}
-.sw-t.s2,.sw-k.s2{background:var(--good);border-color:var(--good);color:#fff}
-.sw-t.s1,.sw-k.s1{background:var(--tokaj-fill);border-color:var(--tokaj-fill);color:#1A1C1E}
-.sw-t.s0,.sw-k.s0{background:var(--muted);border-color:var(--muted);color:var(--card)}
-.sw-t[style]{animation:pop .3s both}
-.sw-msg{min-height:22px;text-align:center;font-size:14.5px;color:var(--karm);margin:8px 0}
-.sw-kr{display:flex;gap:5px;justify-content:center;margin-top:6px}
-.sw-k{flex:1;max-width:40px;height:46px;border:1px solid var(--line);background:var(--card);border-radius:4px;font:600 18px/1 var(--f-pl);padding:0;text-transform:uppercase}
-.sw-k.wide{max-width:76px;flex:2;font:600 14px/1 var(--f-ui);text-transform:none}
-.sw-k.go{background:var(--indigo);border-color:var(--indigo);color:var(--card)}
 .du-score{display:flex;align-items:center;justify-content:space-between;font-size:16px;min-height:30px}
 .du-score b{font-size:24px;font-variant-numeric:tabular-nums}
 .du-combo{font-size:13px;font-weight:600;color:var(--tokaj)}
@@ -1591,7 +1577,7 @@ details.stseason .st-desc{padding-top:10px}
 :root[data-theme="dark"] .btn.alt{background:transparent;box-shadow:none}
 :root[data-theme="dark"] .btn.quiet{background:var(--soft);border-color:transparent}
 :root[data-theme="dark"] .pl{border-bottom-color:rgba(246,168,147,.4)}
-:root[data-theme="dark"] .ladder .past .num,:root[data-theme="dark"] .lv.past .lv-i,:root[data-theme="dark"] .lvchip.top,:root[data-theme="dark"] .sw-t.s2,:root[data-theme="dark"] .sw-k.s2{color:#0D1512}
+:root[data-theme="dark"] .ladder .past .num,:root[data-theme="dark"] .lv.past .lv-i,:root[data-theme="dark"] .lvchip.top{color:#0D1512}
 :root[data-theme="dark"] .lv.cur .lv-i,:root[data-theme="dark"] .tr-b,:root[data-theme="dark"] .ladder .cur .num{color:#1B0A07}
 /* ---- egyszínű ikoncsempék ---- */
 .g,.r,.y,.o,.k{--gc:var(--tile-ink);--gs:var(--tile)}
@@ -2716,7 +2702,7 @@ function plSheet(text, ctx) {
 
 /* ---------- útválasztás ---------- */
 var ROUTES = {}, PARAM = {}, TABOV = '';
-function busyView() { return cur === 'tanar' || cur === 'labor' || cur === 'sajat' || cur === 'szoveg' || cur === 'slowko' || cur === 'szotar' || cur === 'meres' || cur === 'felfedezo' || cur === 'hallas' || cur === 'valodi' || cur === 'utana' || cur === 'kapocs' || cur === 'hallgat' || cur === 'vizsga' || cur === 'beszed' || cur === 'tortenet' || cur === 'kezm' || cur === 'naplo'; }
+function busyView() { return cur === 'tanar' || cur === 'labor' || cur === 'sajat' || cur === 'szoveg' || cur === 'szotar' || cur === 'meres' || cur === 'felfedezo' || cur === 'hallas' || cur === 'valodi' || cur === 'utana' || cur === 'kapocs' || cur === 'hallgat' || cur === 'vizsga' || cur === 'beszed' || cur === 'tortenet' || cur === 'kezm' || cur === 'naplo'; }
 function route() {
   var h = (location.hash || '#ma').slice(1), m;
   stopSpeak();
@@ -2730,7 +2716,7 @@ function route() {
 }
 function go(h) { if (location.hash === '#' + h) route(); else location.hash = h; }
 function setTabs() {
-  var map = { ma: 'ma', olvasas: 'olvasas', gyakorlas: 'gyakorlas', konyvtar: 'gyakorlas', ut: 'ut', lecke: 'ut', edzes: 'gyakorlas', kiejtes: 'gyakorlas', szokereso: 'gyakorlas', labor: 'gyakorlas', olvaso: 'olvasas', szolasok: 'olvasas', tanar: 'zseb', jatek: 'gyakorlas', szotar: 'gyakorlas', slowko: 'gyakorlas', zseb: 'zseb', kezm: 'zseb', haladas: 'ma', naplo: 'zseb', hz: 'zseb', sajat: 'olvasas', szoveg: 'olvasas', tarsoly: 'ma', meres: 'gyakorlas', felfedezo: 'gyakorlas', parok: 'gyakorlas', hallas: 'gyakorlas', valodi: 'gyakorlas', utana: 'gyakorlas', kapocs: 'gyakorlas', ragozo: 'gyakorlas', hallgat: 'gyakorlas', kanon: 'olvasas', kn: 'olvasas', nyelvtan: 'gyakorlas', nyk: 'gyakorlas', iras: 'olvasas', vizsga: 'gyakorlas', beszed: 'gyakorlas', tortenet: 'olvasas', hibaim: 'gyakorlas', utlevel: 'ut', varos: 'ut', naptar: 'olvasas', uzenetek: 'olvasas', uzenet: 'olvasas', torpek: 'olvasas', kepeslapok: 'olvasas', kepeslap: 'olvasas', szalak: 'olvasas', unnepek: 'olvasas', unnep: 'olvasas', konyha: 'olvasas', recept: 'olvasas', lamaniec: 'gyakorlas' };
+  var map = { ma: 'ma', olvasas: 'olvasas', gyakorlas: 'gyakorlas', konyvtar: 'gyakorlas', ut: 'ut', lecke: 'ut', edzes: 'gyakorlas', kiejtes: 'gyakorlas', szokereso: 'gyakorlas', labor: 'gyakorlas', olvaso: 'olvasas', szolasok: 'olvasas', tanar: 'zseb', jatek: 'gyakorlas', szotar: 'gyakorlas', zseb: 'zseb', kezm: 'zseb', haladas: 'ma', naplo: 'zseb', hz: 'zseb', sajat: 'olvasas', szoveg: 'olvasas', tarsoly: 'ma', meres: 'gyakorlas', felfedezo: 'gyakorlas', parok: 'gyakorlas', hallas: 'gyakorlas', valodi: 'gyakorlas', utana: 'gyakorlas', kapocs: 'gyakorlas', ragozo: 'gyakorlas', hallgat: 'gyakorlas', kanon: 'olvasas', kn: 'olvasas', nyelvtan: 'gyakorlas', nyk: 'gyakorlas', iras: 'olvasas', vizsga: 'gyakorlas', beszed: 'gyakorlas', tortenet: 'olvasas', hibaim: 'gyakorlas', utlevel: 'ut', varos: 'ut', naptar: 'olvasas', uzenetek: 'olvasas', uzenet: 'olvasas', torpek: 'olvasas', kepeslapok: 'olvasas', kepeslap: 'olvasas', szalak: 'olvasas', unnepek: 'olvasas', unnep: 'olvasas', konyha: 'olvasas', recept: 'olvasas', lamaniec: 'gyakorlas' };
   var a = document.querySelectorAll('#tabs a'), ti = -1;
   for (var i = 0; i < a.length; i++) {
     if (a[i].getAttribute('href') === '#' + ((cur === 'lecke' && TABOV) || map[cur] || '')) { a[i].setAttribute('aria-current', 'page'); ti = i; } else a[i].removeAttribute('aria-current');
@@ -4351,7 +4337,7 @@ function scoreHtml(p, tipp) {
   return '<div class="scores">' + lab.map(function (l) { var v = Math.max(0, Math.min(5, +p[l[0]] || 0)); return '<div class="row"><span class="small grow">' + l[1] + '</span><div class="bar" style="width:90px"><i style="width:' + (v * 20) + '%"></i></div><b class="small" style="width:28px;text-align:right">' + v + '/5</b></div>'; }).join('') + '</div>' + (tipp ? '<p class="small" style="margin-top:8px"><b>Merre tovább:</b> ' + fmtSafe(String(tipp)) + '</p>' : '');
 }
 
-/* ================= Játék és jutalom: hangok, rangok, kitüntetések, térkép, Słówko, szablyapárbaj ================= */
+/* ================= Játék és jutalom: hangok, rangok, kitüntetések, térkép, szablyapárbaj ================= */
 var AC = null;
 function tone(f, t0, d, type, v) {
   var o = AC.createOscillator(), g = AC.createGain();
@@ -4406,7 +4392,6 @@ var ICN = {
   gem: svg('<path d="M6 4h12l3 5-9 11L3 9zM3 9h18M9 4l-1.5 5 4.5 11 4.5-11L15 4"/>'),
   cal: svg('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/>'),
   note: svg('<path d="M5 4h10l4 4v12H5zM12 10v6M9 13h6"/>'),
-  tiles: svg('<rect x="3" y="8" width="8" height="8" rx="1.5"/><rect x="13" y="8" width="8" height="8" rx="1.5"/><path d="M5.5 14l1.500-4 1.500 4M15.500 10.500h3l-3 3h3"/>'.replace(/500/g, '5')),
   star: svg('<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.100 1 5.900L12 16.900l-5.200 2.800 1-5.900-4.300-4.100 5.900-.8z"/>'.replace(/00/g, ''))
 };
 var RANKS = [
@@ -4475,8 +4460,7 @@ function badgeList() {
     ['kn30', 'Kincskereső', 'Harminc megnézett darab a Kincstárból', kn >= 30, 'gem', 'o'],
     ['kn365', 'A teljes Kincstár', 'Mind a ' + knAll + ' darab megnézve', knAll > 0 && kn >= knAll, 'gem', 'o'],
     ['parb', 'Vívómester', 'Harminc pont egy szablyapárbajban', (r.duel || 0) >= 30, 'sabre', 'j'],
-    ['szk10', 'Szókereső', 'Tíz megoldott betűrács', ((r.gm || {}).szk || 0) >= 10, 'grid5', 'j'],
-    ['sw5', 'Szófejtő', 'Öt kitalált napi szó a Słówko játékban', (r.swn || 0) >= 5, 'tiles', 'j']
+    ['szk10', 'Szókereső', 'Tíz megoldott betűrács', ((r.gm || {}).szk || 0) >= 10, 'grid5', 'j']
   ]);
   return b;
 }
@@ -4500,7 +4484,6 @@ function qMark(x) {
 }
 function questCard() {
   var q = qToday(), row = function (ok, t, s) { return '<div class="quest' + (ok ? ' ok' : '') + '"><span class="qbox">' + (ok ? I.check : '') + '</span><span class="grow"><b>' + t + '</b><small>' + s + '</small></span></div>'; };
-  var sw = S.rec.sw && S.rec.sw.d === dayNum() && S.rec.sw.w;
   return '<section class="card"><div class="row"><div class="eyebrow grow">A mai három</div>' + (q.b ? '<span class="small" style="color:var(--good);font-weight:600">kész, +5 korty</span>' : '') + '</div>'
     + row(q.d, 'Ismétlés', 'a napi adag vagy a szókártyák') + row(q.l, 'Új anyag', 'egy lecke, nyolc új szó vagy egy olvasmány') + row(q.g, 'Játék', 'szablyapárbaj vagy rejtvény')
     + '<div class="row" style="margin-top:12px"><button class="btn sm alt grow" data-a="duel">Szablyapárbaj</button></div></section>';
@@ -4551,106 +4534,6 @@ ROUTES.tarsoly = function () {
   view.innerHTML = h + '</div>';
   checkBadges();
 };
-
-/* ---------- Słówko ---------- */
-var SW = { pool: null, g: null, valid: null, msg: '' };
-var SW_KEYS = ['wertyuiop', 'asdfghjkl', 'zcbnm', 'ąćęłńóśźż'];
-function swPool() {
-  if (SW.pool) return SW.pool;
-  var o = {}, re = /^[a-pr-uwyząćęłńóśźż]{5}$/, k;
-  for (k in WORDS) if (WORDS[k][3] !== 'own' && re.test(k)) o[k] = 1;
-  T.n.forEach(function (n) { if (re.test(n.l)) o[n.l] = 1; });
-  T.v.forEach(function (v) { if (re.test(v.l) && !v.r) o[v.l] = 1; });
-  T.a.forEach(function (a) { if (re.test(a.l)) o[a.l] = 1; });
-  SW.pool = Object.keys(o).sort();
-  return SW.pool;
-}
-function swValid(w) {
-  if (!SW.valid) { SW.valid = {}; if (typeof W5 !== 'undefined') W5.forEach(function (x) { SW.valid[x] = 1; }); swPool().forEach(function (x) { SW.valid[x] = 1; }); }
-  fxInit();
-  return !!(SW.valid[w] || FORMS[w]);
-}
-function swEval(g, a) {
-  var r = [0, 0, 0, 0, 0], left = {}, i;
-  for (i = 0; i < 5; i++) { if (g[i] === a[i]) r[i] = 2; else left[a[i]] = (left[a[i]] || 0) + 1; }
-  for (i = 0; i < 5; i++) if (!r[i] && left[g[i]]) { r[i] = 1; left[g[i]]--; }
-  return r;
-}
-function swStart(free) {
-  var pool = swPool(), d = dayNum();
-  SW.msg = '';
-  if (free) { SW.g = { free: 1, a: pick(pool), g: [], w: 0, cur: '' }; return; }
-  var st = S.rec.sw;
-  if (!st || st.d !== d || !st.a) { st = S.rec.sw = { d: d, a: pool[(d * 7919 + 13) % pool.length], g: [], w: 0 }; }
-  SW.g = { free: 0, a: st.a, g: st.g, w: st.w, cur: '' };
-}
-function swGridHtml() {
-  var g = SW.g, h = '';
-  for (var r = 0; r < 6; r++) {
-    var w = g.g[r], ev = w ? swEval(w, g.a) : null, cur = !w && r === g.g.length && !g.w ? g.cur : '';
-    h += '<div class="sw-row' + (SW.shake === r ? ' shake' : '') + '">';
-    for (var i = 0; i < 5; i++) h += '<span class="sw-t' + (ev ? ' s' + ev[i] : cur[i] ? ' on' : '') + '"' + (ev && SW.flip === r ? ' style="animation-delay:' + (i * 0.12) + 's"' : '') + '>' + ((w || cur)[i] || '') + '</span>';
-    h += '</div>';
-  }
-  return h;
-}
-function swKeysHtml() {
-  var g = SW.g, best = {};
-  g.g.forEach(function (w) { var ev = swEval(w, g.a); for (var i = 0; i < 5; i++) if (best[w[i]] === undefined || ev[i] > best[w[i]]) best[w[i]] = ev[i]; });
-  return SW_KEYS.map(function (row, ri) {
-    return '<div class="sw-kr">' + (ri === 2 ? '<button class="sw-k wide go" data-a="swk" data-k="enter">Mehet</button>' : '') + row.split('').map(function (k) { return '<button class="sw-k' + (best[k] !== undefined ? ' s' + best[k] : '') + '" data-a="swk" data-k="' + k + '">' + k + '</button>'; }).join('') + (ri === 2 ? '<button class="sw-k wide" data-a="swk" data-k="back" aria-label="Törlés">⌫</button>' : '') + '</div>';
-  }).join('');
-}
-function swEndHtml() {
-  var g = SW.g; dictInit();
-  var hu = DICT[g.a] || '';
-  return '<section class="card key" style="margin-top:14px"><div class="eyebrow">' + (g.w === 1 ? 'Megvan' + (g.free ? '' : ' · ' + g.g.length + '. próbára') : 'Ez volt a szó') + '</div><div class="row" style="margin-top:6px"><div class="grow"><div class="word pl" role="button" tabindex="0" lang="pl">' + g.a + '</div>' + (S.set.resp ? '<div class="resp">' + HU.resp(g.a).html + '</div>' : '') + '<div style="margin-top:4px">' + esc(hu) + '</div></div><button class="round sm aud" data-a="say" data-t="' + g.a + '" aria-label="Hallgasd">' + I.play + '</button></div>'
-    + '<button class="btn wide alt" style="margin-top:14px" data-a="swfree">Még egy szó · szabad játék</button>' + (g.free ? '' : '<p class="tiny muted" style="margin-top:8px">Holnap új napi szó jön. Eddig ' + (S.rec.swn || 0) + ' napi szót fejtettél meg.</p>') + '</section>';
-}
-function swDraw() {
-  var g = el('sw-grid'), k = el('sw-keys'), m = el('sw-msg');
-  if (!g) return;
-  g.innerHTML = swGridHtml();
-  m.textContent = SW.msg || '';
-  k.innerHTML = SW.g.w ? swEndHtml() : swKeysHtml();
-  SW.shake = -1; SW.flip = -1;
-}
-ROUTES.slowko = function () { location.replace('#gyakorlas'); return;
-  if (!SW.g || (!SW.g.free && (!S.rec.sw || S.rec.sw.d !== dayNum()))) swStart(false);
-  SW.shake = -1; SW.flip = -1;
-  view.innerHTML = topBar('Słówko', SW.g.free ? 'Szabad játék' : 'A nap szava hat próbából', 'gyakorlas')
-    + '<div class="sw"><p class="tiny muted center" style="margin:10px 0">Öt betűs lengyel szó. Zöld: jó helyen. Sárga: van benne, de máshol. Szürke: nincs benne.</p><div class="sw-grid" id="sw-grid"></div><div class="sw-msg" id="sw-msg" role="status"></div><div id="sw-keys"></div></div>';
-  swDraw();
-};
-function swKey(k) {
-  var g = SW.g; if (!g || g.w) return;
-  SW.msg = '';
-  if (k === 'back') g.cur = g.cur.slice(0, -1);
-  else if (k === 'enter') {
-    if (g.cur.length < 5) { SW.msg = 'Öt betű kell.'; SW.shake = g.g.length; }
-    else if (!swValid(g.cur)) { SW.msg = 'Ezt a szót nem ismerem. Próbálj másikat.'; SW.shake = g.g.length; snd('no'); }
-    else {
-      g.g.push(g.cur); SW.flip = g.g.length - 1;
-      if (g.cur === g.a) g.w = 1; else if (g.g.length >= 6) g.w = 2;
-      g.cur = '';
-      if (!g.free) { S.rec.sw.g = g.g; S.rec.sw.w = g.w; }
-      if (g.w === 1) { if (!g.free) S.rec.swn = (S.rec.swn || 0) + 1; addXp(g.free ? 2 : 5); snd('fin'); confetti(); }
-      else if (g.w === 2) snd('no'); else snd('tap');
-      if (g.w) { qMark('g'); badgeToast(); }
-      touch();
-    }
-  } else if (g.cur.length < 5) g.cur += k;
-  swDraw();
-}
-ACT.swk = function (a) { swKey(a.getAttribute('data-k')); };
-ACT.swfree = function () { swStart(true); ROUTES.slowko(); };
-document.addEventListener('keydown', function (e) {
-  if (cur !== 'slowko' || SE || !el('sheet').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
-  var k = e.key;
-  if (k === 'Enter') { e.preventDefault(); swKey('enter'); }
-  else if (k === 'Backspace') { e.preventDefault(); swKey('back'); }
-  else if (k && k.length === 1 && /[a-ząćęłńóśźż]/i.test(k)) swKey(k.toLowerCase());
-});
 
 /* ---------- Szablyapárbaj ---------- */
 var DU = null;
@@ -8201,7 +8084,7 @@ ACT.onbok = function () {
 })();
 
 /* ================= játékok: Rejtvény (emoji és kép vegyesen, a kánonból) és Szókereső (src/szokereso.js) =================
-   v18 óta az Edzés „Vizsga és játék” csoportjában, a Słówko és a Szablyapárbaj mellett. A közös gyakorlómotorral futnak, a hibák nem kerülnek a Hibáim közé. */
+   v18 óta az Edzés „Vizsga és játék” csoportjában, a Szablyapárbaj mellett. A közös gyakorlómotorral futnak, a hibák nem kerülnek a Hibáim közé. */
 I.dice = svg('<rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r="1.3" fill="currentColor" stroke="none"/><circle cx="9" cy="15" r="1.3" fill="currentColor" stroke="none"/>');
 I.smile = svg('<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.2c1.9 2.2 5.1 2.2 7 0"/><circle cx="9.3" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="14.7" cy="10" r="1" fill="currentColor" stroke="none"/>');
 I.photo = svg('<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M5 17l4.5-4.2 3.2 2.8 2.8-2.3L19.5 17"/>');
@@ -12329,7 +12212,6 @@ function merge(Rm) {
   for (k in rr) {
     var ra = rr[k], rb = S.rec[k];
     if (typeof ra === 'number') { if (ra > (rb || 0)) S.rec[k] = ra; }
-    else if (k === 'sw') { if (ra && (!rb || ra.d > rb.d || (ra.d === rb.d && (ra.g || []).length > (rb.g || []).length))) S.rec.sw = ra; }
     else if (ra && typeof ra === 'object' && !Array.isArray(ra)) {
       if (!rb || typeof rb !== 'object') S.rec[k] = Object.assign({}, ra);
       else for (var j in ra) { if (typeof ra[j] === 'number') { if (ra[j] > (rb[j] || 0)) rb[j] = ra[j]; } else if (!(j in rb)) rb[j] = ra[j]; }
@@ -16357,7 +16239,7 @@ Ep({ id: 'e10', city: 'Czarnolas', lvl: 'C2', t: 'Pod lipą', hu: 'A hársfa ala
   x: [['mc', 'Dlaczego nikt nie pytał, czy to ta sama lipa?', ['bo ważniejsze było to, co lipa symbolizuje', 'bo w muzeum wisiała tablica', 'bo lipę posadzono w zeszłym roku', 'bo Hania to potwierdziła'], ''],
     ['mc', 'Dlaczego Hania nie przyjmuje szabli?', ['bo ojciec podarował ją Węgrowi i tak ma zostać', 'bo jest za ciężka', 'bo nie lubi broni', 'bo szabla należy do muzeum'], ''],
     ['mc', 'Co Hania daje Bencemu?', ['manierkę, którą ma napełnić winem i wypić za obu mężczyzn', 'swój rysunek z dzieciństwa', 'list ojca', 'zdjęcie z Balatonboglár'], '']],
-  next: 'Folytatás: a második évad, «Pierścień Kingi». Tavasz van, Hania kilencvenhat éves, és még egy feladatot bíz Bencére.' });
+  next: 'Folytatás a következő részben: tavasz van, Hania kilencvenhat éves, és még egy feladatot bíz Bencére.' });
 
 /* v11: Poznań (B1) kibővítve: a «się», a „tud" négy arca, már és még, időhatározók, népnevek, fokozás a gyakorlatban, jókívánságok; két olvasmány, a poznańi tájszólás, egyetemi szókincs */
 
