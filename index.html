@@ -2172,7 +2172,7 @@ details.stseason .st-desc{padding-top:10px}
 .mx-scale text{font:600 7.5px var(--f-ui);fill:#1F2935}
 .mx-frame{fill:none;stroke:#1F2935;stroke-width:1.2;opacity:.55}
 .mx-hint{margin:7px 4px 0;font-size:12.5px;line-height:1.35;color:var(--muted)}
-.cz-card{padding:8px;overflow:hidden}.cz-hd{padding:6px 8px 10px}.cz-nm{margin:0;font:700 20px/1.25 var(--f-pl)}.cz-nmpl{display:inline-block;margin-top:4px;font:italic 500 15px/1.3 var(--f-pl);color:var(--muted)}.cz-ds{margin:12px 8px 6px;line-height:1.55}.cz-src{margin:4px 8px 0;font-size:11.5px;line-height:1.4;color:var(--muted)}.cz-src a{color:inherit}svg.cz .cz-t{font:700 44px var(--f-pl);letter-spacing:.14em;fill:#A8102A;paint-order:stroke;stroke:#FBF4E4;stroke-width:3px;stroke-linejoin:round}svg.cz .cz-s{font:italic 500 12.5px var(--f-pl);fill:#23261F;letter-spacing:.04em}svg.cz .cz-dist{font:700 15px var(--f-pl);letter-spacing:.3em;fill:#A8102A;paint-order:stroke;stroke:#F3E6C6;stroke-width:3px;stroke-linejoin:round;opacity:.78}svg.cz .cz-riv{font:italic 600 11px var(--f-pl);fill:#FBF4E4;letter-spacing:.12em;paint-order:stroke;stroke:#3E7F98;stroke-width:1.6px;stroke-linejoin:round}svg.cz .cz-geo{font:italic 600 9.6px var(--f-pl);fill:#3E4A2A;paint-order:stroke;stroke:#F3E6C6;stroke-width:2.4px;stroke-linejoin:round}svg.cz .cz-sm{font:600 8.4px var(--f-ui);fill:#23261F;paint-order:stroke;stroke:#F3E6C6;stroke-width:2.6px;stroke-linejoin:round}
+.cz-card{padding:8px;overflow:hidden}.cz-hd{padding:6px 8px 10px}.cz-nm{margin:0;font:700 20px/1.25 var(--f-pl)}.cz-nmpl{display:inline-block;margin-top:4px;font:italic 500 15px/1.3 var(--f-pl);color:var(--muted)}.cz-ds{margin:12px 8px 6px;line-height:1.55}.cz-src{margin:4px 8px 0;font-size:11.5px;line-height:1.4;color:var(--muted)}.cz-src a{color:inherit}.ma-srch{margin:0}#ma-hits .lib-hits{margin-top:10px}#ma-hits .lib-h small{display:block}svg.cz .cz-t{font:700 44px var(--f-pl);letter-spacing:.14em;fill:#A8102A;paint-order:stroke;stroke:#FBF4E4;stroke-width:3px;stroke-linejoin:round}svg.cz .cz-s{font:italic 500 12.5px var(--f-pl);fill:#23261F;letter-spacing:.04em}svg.cz .cz-dist{font:700 15px var(--f-pl);letter-spacing:.3em;fill:#A8102A;paint-order:stroke;stroke:#F3E6C6;stroke-width:3px;stroke-linejoin:round;opacity:.78}svg.cz .cz-riv{font:italic 600 11px var(--f-pl);fill:#FBF4E4;letter-spacing:.12em;paint-order:stroke;stroke:#3E7F98;stroke-width:1.6px;stroke-linejoin:round}svg.cz .cz-geo{font:italic 600 9.6px var(--f-pl);fill:#3E4A2A;paint-order:stroke;stroke:#F3E6C6;stroke-width:2.4px;stroke-linejoin:round}svg.cz .cz-sm{font:600 8.4px var(--f-ui);fill:#23261F;paint-order:stroke;stroke:#F3E6C6;stroke-width:2.6px;stroke-linejoin:round}
 .cz{display:block;width:100%;height:auto}
 .cz-t{font:700 44px var(--f-pl);letter-spacing:.14em;fill:#8C3A2C;paint-order:stroke;stroke:#FBF4E4;stroke-width:3px;stroke-linejoin:round}
 .cz-s{font:italic 500 12.5px var(--f-pl);fill:#1F2935;letter-spacing:.04em}
@@ -2239,6 +2239,13 @@ details.stseason .st-desc{padding-top:10px}
 <script>
 window.BRT_PWA=1;
 window.BRT_PWA_URL="https://varadicse.github.io/bratanki/";
+/* ===================== TESZTELŐI MÓD — EZ AZ EGYETLEN KAPCSOLÓSOR =====================
+   1 = a Beállításokban látszik a „Tesztelői mód: minden nyitva” kapcsoló, és alapból BE van kapcsolva.
+   0 = a kapcsoló rejtve, a mód kikapcsolva: minden zár úgy működik, mint eddig.            */
+var TESZTELOI_MOD = 1;
+/* a mód csak a zárakat oldja fel: nem jelöl semmit késznek, nem ad pontot, kitüntetést, pecsétet */
+function tOpen() { return TESZTELOI_MOD === 1 && !(typeof S !== 'undefined' && S && S.set && S.set.teszt === 0); }
+/* ======================================================================================== */
 /* ===== Magyar füllel: lengyel helyesírás → magyaros kiejtési átírás =====
    Tiszta függvények, DOM nélkül. HU.resp(szöveg) → {txt, html, words:[{syl:[..], stress}]}  */
 var HU = (function () {
@@ -3593,6 +3600,7 @@ function unlockedKinds() {
   if (d.k1) k.push('pron'); if (d.k3) k.push('stress'); if (d.n4) k.push('pres'); if (d.n5) k.push('acc'); if (d.n6) k.push('gen'); if (d.n7) k.push('num');
   if (d.n8) k.push('inst'); if (d.n9) k.push('loc', 'place'); if (d.n10) k.push('past'); if (d.n12) k.push('asp'); if (d.n13) k.push('fut'); if (d.n14) k.push('dat');
   if (d.n15) k.push('imp'); if (d.n20) k.push('cond');
+  if (tOpen()) return ['pron', 'stress', 'pres', 'acc', 'gen', 'num', 'inst', 'loc', 'place', 'past', 'asp', 'fut', 'dat', 'imp', 'cond'];
   return k;
 }
 function dailyItems() {
@@ -3975,6 +3983,7 @@ function seg(key, opts, curv) { return '<div class="seg">' + opts.map(function (
 ROUTES.beallitasok = function () {
   var m = audioMode(), st = audOn() ? 'Most a beépített felvételek szólnak; amihez nincs felvétel, ott ' + (m === 'dev' ? 'az eszköz hangja.' : m === 'claude' ? 'Claude hangja.' : 'nincs hang.') : m === 'dev' ? 'Most az eszköz lengyel hangja szól' + (AU.voice ? ' (' + esc(AU.voice.name) + ')' : '') + '.' : m === 'claude' ? 'Most Claude hangja szól.' : 'Most nincs elérhető lengyel hang.';
   var h = topBar('Beállítások', '', 'ma') + '<div class="stack">';
+  if (TESZTELOI_MOD === 1) h += '<section class="card key col"><div class="eyebrow">Tesztelés</div><div class="field"><span class="lab">Tesztelői mód: minden nyitva</span>' + seg('teszt', [[1, 'Be'], [0, 'Ki']], tOpen() ? 1 : 0) + '<p class="tiny muted">Bekapcsolva semmi sincs zárolva: a történet minden része, minden képeslap és üzenet, minden gyakorlótípus bármilyen sorrendben megnyitható. Semmit nem jelöl késznek, nem ad pontot, kitüntetést vagy pecsétet; a valódi haladásod érintetlen marad.</p></div></section>';
   h += '<section class="card key col"><div class="eyebrow">Napi idő</div>' + seg('napi', [[15, '15 perc'], [30, '30 perc'], [60, '60 perc']], napiLen()) + '<p class="tiny muted">A Főtér napi terve: 15 percnél ismétlés és új anyag, 30 percnél még egy naponta váltakozó blokk (hallás, olvasás, beszéd vagy a történet), 60 percnél mind a hat.</p>'
     + '<div class="field"><span class="lab">Napi cél kortyban</span>' + seg('goal', [[15, '15 korty'], [30, '30 korty'], [50, '50 korty'], [80, '80 korty']], S.goal) + '<p class="tiny muted">Egy korty egy elsőre jó válasz. 30 korty nagyjából tíz perc.</p></div></section>';
   h += '<section class="card col"><div class="eyebrow">Megjelenés</div><div class="field"><span class="lab">Világos vagy sötét</span>' + seg('theme', [['auto', 'Rendszer szerint'], ['light', 'Világos'], ['dark', 'Sötét']], S.set.theme || 'auto') + '</div>'
@@ -4911,6 +4920,7 @@ ACT.pxmine = function () {
   dictInit();
   var ws = [], k;
   for (k in S.srs) { var lk = wkey(k); if (pxOf(lk)) ws.push(lk); }
+  if (ws.length < 5 && tOpen()) { for (k in WORDS) { var lk2 = wkey(k); if (pxOf(lk2) && ws.indexOf(lk2) < 0) ws.push(lk2); if (ws.length >= 60) break; } }
   if (ws.length < 5) { toast('Előbb tanulj meg legalább öt ragozható szót.'); return; }
   var items = []; sample(ws, 10).forEach(function (l) { var it = pxItems(l, 1)[0]; if (it) { it.x = DICT[l] ? '«' + l + '» = ' + DICT[l] : ''; items.push(it); } });
   startSession({ title: 'A szavaim ragozása', items: items, kind: 'drill' });
@@ -7098,7 +7108,8 @@ function stRes(e) {
 /* a rész szövege úgy, ahogy most olvasható (a felolvasás és a szókártya is ezt használja) */
 function stVisible(e) { return stMain(e).concat(stRes(e)); }
 function stRowSrc(i) { var m = /^(.+)~v$/.exec(String(i)), k = m ? m[1] : i, e = STX[k] || STXA[k]; return e ? { tx: stVisible(e) } : null; }
-function tsStat(e) {
+function tsStat(e) { var s = tsStatReal(e); return (s === 'lock' || s === 'tomorrow') && tOpen() ? 'open' : s; }
+function tsStatReal(e) {
   var m = stMap();
   if (m[e.id]) return 'done';
   /* az első rész mindig nyitva van, a többi az előző elolvasása után */
@@ -7111,7 +7122,7 @@ function tsStat(e) {
 function stLeft(cn) { var m = stMap(); return STE.filter(function (e) { return !m[e.id] && (cn == null || e.cn === cn); }).length; }
 function stToday() {
   /* előbb az, ahol tartasz; különben a történet eleje */
-  var op = STE.filter(function (e) { return tsStat(e) === 'open'; }); if (!op.length) return null;
+  var op = STE.filter(function (e) { return tsStatReal(e) === 'open'; }); if (!op.length) return null;
   var started = op.filter(function (e) { return e.k > 0; });
   return started.length ? started[0] : op[0];
 }
@@ -7591,7 +7602,7 @@ ROUTES.ma = function () {
   var st = streak(), td = today(), g = greet(), goal = S.goal || 30, did = td > 0;
   var line = !S.xp ? 'Az első lecke öt perc. Kezdjük.' : st > 1 ? (did ? st + '. napja tanulsz egyhuzamban.' : st + ' napos a sorozatod, ma még nem tanultál.') : did ? 'Ma már tanultál. Szép munka.' : 'Ma még nem tanultál.';
   var h = '<div class="mtop">' + MARK + '<span class="mt-brand">Bratanki</span>' + goalChip(st, td, goal) + '<button class="iconbtn" data-a="go" data-h="beallitasok" aria-label="Beállítások">' + I.gear + '</button></div>'
-    + maHero(g, line) + '<div class="stack">';
+    + maHero(g, line) + '<div class="stack">' + maSearchBox();
   if (typeof onbCard === 'function' && onbNeeded()) h += onbCard();
   if (typeof napiCard === 'function') h += napiCard();
   h += '<div id="bkwarn">' + bkWarn() + '</div>';
@@ -7657,6 +7668,34 @@ function libIndex() {
   if (typeof HZ !== 'undefined') HZ.forEach(function (P) { add('Turistaszótár', P.t, P.s, 'hz-' + P.id, P.p.map(function (x) { return x[0] + ' ' + x[1]; }).join(' ')); });
   return (LIBX = o);
 }
+/* v48: kereső a Főtéren – egyszerre a szótárban, a leckékben, a történetben és a Kincstárban */
+function maSearchBox() { return '<label class="tsearch ma-srch">' + I.search + '<input id="ma-q" type="search" placeholder="Keresés: szótár, leckék, történet, Kincstár" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Keresés mindenhol"></label><div id="ma-hits" aria-live="polite"></div>'; }
+var MASX = null;
+function maStoryIx() {
+  if (MASX) return MASX;
+  MASX = (typeof STE === 'undefined' ? [] : STE).map(function (e) {
+    var tx = (e.tx || []).map(function (r) { return (r[0] || '') + ' ' + (r[1] || ''); }).join(' ');
+    return { e: e, tq: szFold(String(e.t || '').toLowerCase()), q: szFold((String(e.t || '') + ' ' + String(e.hu || '') + ' ' + String(e.city || '') + ' ' + tx).replace(/<[^>]*>/g, ' ').toLowerCase()) };
+  });
+  return MASX;
+}
+function maHits(q) {
+  var ws = [], zs = [], lx = [], st = [], seen = {};
+  for (var k in WORDS) { var w = WORDS[k], p = szFold(String(w[0]).toLowerCase());
+    if (p.indexOf(q) === 0 || szFold(String(w[1]).toLowerCase()).split(/[,;(] */).some(function (x) { return x.indexOf(q) === 0; })) { if (!seen[w[0]]) { seen[w[0]] = 1; ws.push(w); } }
+    if (ws.length >= 6) break; }
+  libIndex().forEach(function (x) { var sc = x.tq.indexOf(q) === 0 ? 3 : x.tq.indexOf(q) >= 0 ? 2 : x.q.indexOf(q) >= 0 ? 1 : 0; if (sc) lx.push([sc, x]); });
+  lx.sort(function (a, b) { return b[0] - a[0]; });
+  maStoryIx().forEach(function (x) { var sc = x.tq.indexOf(q) >= 0 ? 2 : x.q.indexOf(q) >= 0 ? 1 : 0; if (sc) st.push([sc, x.e]); });
+  st.sort(function (a, b) { return b[0] - a[0]; });
+  if (!ws.length && !lx.length && !st.length) return '<p class="small muted" style="margin:10px 6px 0">Nincs találat. Próbáld rövidebben, vagy ékezet nélkül.</p>';
+  var h = '<section class="card lib-hits"><div class="eyebrow">Találatok</div>';
+  h += ws.map(function (w) { return '<button class="lib-h" data-a="libw" data-w="' + esc(w[0]) + '"><span class="lib-k">Szótár</span><b><i class="plq" lang="pl">' + esc(w[0]) + '</i></b><small>' + esc(w[1]) + '</small></button>'; }).join('');
+  h += lx.slice(0, 10).map(function (r) { var x = r[1]; return '<a class="lib-h" href="#' + x.h + '"><span class="lib-k">' + x.k + '</span><b>' + soft(x.t) + '</b>' + (x.s ? '<small>' + esc(plain(x.s).replace(/<[^>]*>/g, '')) + '</small>' : '') + '</a>'; }).join('');
+  h += st.slice(0, 6).map(function (r) { var e = r[1], ok = tsStat(e) !== 'lock' && tsStat(e) !== 'tomorrow'; return ok ? '<a class="lib-h" href="#tortenet-' + e.id + '"><span class="lib-k">Történet · ' + esc(stLab(e)) + '</span><b><i class="plq" lang="pl">' + esc(e.t || '') + '</i></b><small>' + esc((e.hu || '') + (e.city ? ' · ' + e.city : '')) + '</small></a>' : '<div class="lib-h" aria-disabled="true"><span class="lib-k">Történet · ' + esc(stLab(e)) + '</span><b><i class="plq" lang="pl">' + esc(e.t || '') + '</i></b><small>az előző részek után nyílik</small></div>'; }).join('');
+  return h + '</section>';
+}
+document.addEventListener('input', function (e) { var t = e.target; if (!t || t.id !== 'ma-q') return; var q = szFold(t.value.trim().toLowerCase()), b = el('ma-hits'); if (b) b.innerHTML = q.length >= 2 ? maHits(q) : ''; });
 function libHits(q) {
   var res = [], ws = [];
   libIndex().forEach(function (x) { var sc = x.tq.indexOf(q) === 0 ? 3 : x.tq.indexOf(q) >= 0 ? 2 : x.q.indexOf(q) >= 0 ? 1 : 0; if (sc) res.push([sc, x]); });
@@ -12835,9 +12874,9 @@ var MSG_AV = { 'Máté': 'mate', 'Ola': 'ola', 'Kasia': 'kasia', 'Halina': 'babc
 var MSG_DAT = { 'Máté': 'Máténak', 'Ola': 'Olának', 'Kasia': 'Kasiának', 'Halina': 'Halina asszonynak', 'Tomek': 'Tomeknak', 'Ola i Máté': 'nekik' };
 var MSGQ = { busy: false, err: '' };
 function msgMap() { if (!S.msg || typeof S.msg !== 'object' || Array.isArray(S.msg)) S.msg = {}; return S.msg; }
-function msgOpen(m) { return typeof stMap === 'function' && !!stMap()[m.after]; }
+function msgOpenReal(m) { return typeof stMap === 'function' && !!stMap()[m.after]; } function msgOpen(m) { return msgOpenReal(m) || tOpen(); }
 function msgList() { return typeof MSGS === 'undefined' ? [] : MSGS.filter(msgOpen); }
-function msgUnread() { var M = msgMap(); return msgList().filter(function (m) { return !M[m.id]; }); }
+function msgUnread() { var M = msgMap(); return msgList().filter(function (m) { return !M[m.id] && msgOpenReal(m); }); }
 function msgAnsN() { var M = msgMap(), n = 0; for (var k in M) { var x = M[k]; if (x && (x.r != null || (x.a && x.a.length))) n++; } return n; }
 function msgById(id) { for (var i = 0; i < (typeof MSGS === 'undefined' ? 0 : MSGS.length); i++) if (MSGS[i].id === id) return MSGS[i]; return null; }
 /* arckép: a szereplő a saját jelenetéből, közelre vágva (arcvonások nélkül, ahogy a képeken) */
@@ -13101,11 +13140,11 @@ ROUTES.torpek = function () {
 var PC_TOD = ['dusk', 'day', 'dusk', 'dawn', 'dusk', 'day', 'day', 'dusk', 'day', 'day', 'dusk', 'dawn'];
 var PC_V = { 'Máté': 'm', 'Staszek': 'm', 'Tomek': 'm' };
 function pcMap() { if (!S.pcd || typeof S.pcd !== 'object' || Array.isArray(S.pcd)) S.pcd = {}; return S.pcd; }
-function pcOpen(i) { return i < STAGES.length && (stageDone(STAGES[i]) || i < curStage()); }
-function pcOpenN() { var n = 0; if (typeof PCARD !== 'undefined') for (var i = 0; i < PCARD.length; i++) if (pcOpen(i)) n++; return n; }
+function pcOpenReal(i) { return i < STAGES.length && (stageDone(STAGES[i]) || i < curStage()); } function pcOpen(i) { return pcOpenReal(i) || (tOpen() && i < STAGES.length); }
+function pcOpenN() { var n = 0; if (typeof PCARD !== 'undefined') for (var i = 0; i < PCARD.length; i++) if (pcOpenReal(i)) n++; return n; }
 /* a megérkezés napja: amikor először látjuk nyitva (ez kerül a bélyegzőre) */
-function pcStamp() { var M = pcMap(), ch = false; for (var i = 0; i < PCARD.length; i++) if (pcOpen(i) && !M[i]) { M[i] = { d: dayKey(), t: Date.now() }; ch = true; } if (ch) touch(); }
-function pcNew() { pcStamp(); var M = pcMap(), r = []; for (var i = 0; i < PCARD.length; i++) if (M[i] && !M[i].v && pcOpen(i)) r.push(i); return r; }
+function pcStamp() { var M = pcMap(), ch = false; for (var i = 0; i < PCARD.length; i++) if (pcOpenReal(i) && !M[i]) { M[i] = { d: dayKey(), t: Date.now() }; ch = true; } if (ch) touch(); }
+function pcNew() { pcStamp(); var M = pcMap(), r = []; for (var i = 0; i < PCARD.length; i++) if (M[i] && !M[i].v && pcOpenReal(i)) r.push(i); return r; }
 function pcSpec(i) { return ((typeof MA_SET !== 'undefined' && MA_SET[PCARD[i].st]) || 'ulica') + '|' + PC_TOD[i % PC_TOD.length]; }
 function pcDate(i) { var x = pcMap()[i], d = x && x.d ? x.d.split('-') : dayKey().split('-'); return d[2] + '.' + d[1] + '.' + d[0]; }
 function pcFront(i, lite) {
