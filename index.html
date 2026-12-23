@@ -1060,6 +1060,28 @@ button.nyt-sth[aria-expanded="true"] svg{transform:rotate(-90deg)}
 .nyt-now .textlink{display:inline}
 .nyt-due{display:inline-block;font-size:12.5px;font-weight:600;color:var(--tokaj);background:var(--tokaj-soft);border-radius:999px;padding:2px 9px;margin-top:6px}
 .nyt-row-p{display:block;font:500 15.5px/1.3 var(--f-pl);color:var(--pl);margin-top:1px}
+.kind.F,.item .kind.F{--hc:#C4122F;--hs:#FBE3E6;background:var(--hs);color:var(--hc)}
+:root[data-theme="dark"] .kind.F,:root[data-theme="dark"] .item .kind.F{--hc:#FF9AA8;--hs:#4A1820}
+.nyt-tk{display:inline-grid;place-items:center;width:18px;height:18px;margin-left:5px;vertical-align:-3px;color:var(--good)}
+.nyt-tk svg{width:16px;height:16px}
+.nyk-row .tick{color:var(--good)}
+.nyt-more{margin-top:14px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.nyt-more summary{display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 12px;cursor:pointer;list-style:none}
+.nyt-more summary::-webkit-details-marker{display:none}
+.nyt-more summary small{display:block;font-size:13.5px;color:var(--muted);margin-top:2px}
+.nyt-more summary svg{width:18px;height:18px;flex:none;color:var(--muted);transform:rotate(90deg)}
+.nyt-more[open] summary svg{transform:rotate(-90deg)}
+.nyt-more .items{border:0;border-top:1px solid var(--line);border-radius:0}
+.nyt-end p{margin:0 0 10px}
+.nyt-end.ok b svg{width:18px;height:18px;vertical-align:-3px;color:var(--good)}
+.nyt-end .btn+.btn{margin-top:10px}
+.nyt-pb{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:15px}
+.nyt-why{display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none}
+.nyt-why>svg{width:20px;height:20px;flex:none;color:#C4122F}
+.nyt-why>svg:last-child{color:var(--muted);width:17px;height:17px}
+:root[data-theme="dark"] .nyt-why>svg:first-child{color:#FF9AA8}
+.nyt-why>span:not(.nyt-tk){flex:1;min-width:0}
+.nyt-why small{display:block;color:var(--muted);font-size:14px}
 .sti-ny{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
 .sti-ny a{font-size:13.5px;padding:5px 10px;border-radius:999px;background:var(--soft);color:var(--ink);text-decoration:none}
 /* v16.6: Nyelvtankönyv */
@@ -2817,7 +2839,7 @@ function route() {
   var h = (location.hash || '#ma').slice(1), m;
   stopSpeak();
   if (ROUTES[h]) { cur = h; ROUTES[h](); }
-  else if ((m = /^lecke-([a-z0-9]+)$/.exec(h)) && itemById(m[1])) { cur = 'lecke'; vItem(m[1]); }
+  else if ((m = /^lecke-((?:f-)?[a-z0-9]+)$/.exec(h)) && itemById(m[1])) { cur = 'lecke'; vItem(m[1]); }
   else if ((m = /^([a-z]+)-([a-z0-9]+)$/.exec(h)) && PARAM[m[1]]) { cur = m[1]; PARAM[m[1]](m[2]); }
   else { cur = 'ma'; ROUTES.ma(); }
   setTabs();
@@ -2826,7 +2848,7 @@ function route() {
 }
 function go(h) { if (location.hash === '#' + h) route(); else location.hash = h; }
 function setTabs() {
-  var map = { magyarul: 'gyakorlas', mondatlift: 'gyakorlas', szocsaladok: 'gyakorlas', szocsalad: 'gyakorlas', ma: 'ma', olvasas: 'olvasas', gyakorlas: 'gyakorlas', konyvtar: 'gyakorlas', ut: 'ut', lecke: 'ut', edzes: 'gyakorlas', kiejtes: 'gyakorlas', szokereso: 'gyakorlas', labor: 'gyakorlas', olvaso: 'olvasas', szolasok: 'olvasas', tanar: 'zseb', jatek: 'gyakorlas', szotar: 'gyakorlas', zseb: 'zseb', kezm: 'zseb', haladas: 'ma', naplo: 'zseb', hz: 'zseb', sajat: 'olvasas', szoveg: 'olvasas', tarsoly: 'ma', meres: 'gyakorlas', felfedezo: 'gyakorlas', parok: 'gyakorlas', hallas: 'gyakorlas', valodi: 'gyakorlas', utana: 'gyakorlas', kapocs: 'gyakorlas', ragozo: 'gyakorlas', hallgat: 'gyakorlas', kanon: 'olvasas', kn: 'olvasas', nyelvtan: 'gyakorlas', nyk: 'gyakorlas', nyt: 'gyakorlas', iras: 'olvasas', vizsga: 'gyakorlas', beszed: 'gyakorlas', tortenet: 'olvasas', hibaim: 'gyakorlas', utlevel: 'ut', varos: 'ut', naptar: 'olvasas', uzenetek: 'olvasas', uzenet: 'olvasas', torpek: 'olvasas', kepeslapok: 'olvasas', kepeslap: 'olvasas', szalak: 'olvasas', unnepek: 'olvasas', unnep: 'olvasas', konyha: 'olvasas', recept: 'olvasas', lamaniec: 'gyakorlas' };
+  var map = { magyarul: 'gyakorlas', mondatlift: 'gyakorlas', szocsaladok: 'gyakorlas', szocsalad: 'gyakorlas', ma: 'ma', olvasas: 'olvasas', gyakorlas: 'gyakorlas', konyvtar: 'gyakorlas', ut: 'ut', lecke: 'ut', edzes: 'gyakorlas', kiejtes: 'gyakorlas', szokereso: 'gyakorlas', labor: 'gyakorlas', olvaso: 'olvasas', szolasok: 'olvasas', tanar: 'zseb', jatek: 'gyakorlas', szotar: 'gyakorlas', zseb: 'zseb', kezm: 'zseb', haladas: 'ma', naplo: 'zseb', hz: 'zseb', sajat: 'olvasas', szoveg: 'olvasas', tarsoly: 'ma', meres: 'gyakorlas', felfedezo: 'gyakorlas', parok: 'gyakorlas', hallas: 'gyakorlas', valodi: 'gyakorlas', utana: 'gyakorlas', kapocs: 'gyakorlas', ragozo: 'gyakorlas', hallgat: 'gyakorlas', kanon: 'olvasas', kn: 'olvasas', nyelvtan: 'olvasas', nyk: 'gyakorlas', nyt: 'olvasas', iras: 'olvasas', vizsga: 'gyakorlas', beszed: 'gyakorlas', tortenet: 'olvasas', hibaim: 'gyakorlas', utlevel: 'ut', varos: 'ut', naptar: 'olvasas', uzenetek: 'olvasas', uzenet: 'olvasas', torpek: 'olvasas', kepeslapok: 'olvasas', kepeslap: 'olvasas', szalak: 'olvasas', unnepek: 'olvasas', unnep: 'olvasas', konyha: 'olvasas', recept: 'olvasas', lamaniec: 'gyakorlas' };
   var a = document.querySelectorAll('#tabs a'), ti = -1;
   for (var i = 0; i < a.length; i++) {
     if (a[i].getAttribute('href') === '#' + ((cur === 'lecke' && TABOV) || map[cur] || '')) { a[i].setAttribute('aria-current', 'page'); ti = i; } else a[i].removeAttribute('aria-current');
@@ -3674,8 +3696,9 @@ function stItById(id) {
   var e = STX[m[1]]; if (!e) return null;
   return e._it || (e._it = { id: id, k: 'T', ep: e.id, t: e.t, s: 'Történet · ' + stLab(e) + ' · ' + e.hu, lvl: e.lvl });
 }
-function itemById(id) { return LES[id] || DECKS[id] || CULT[id] || READS[id] || stItById(id) || null; }
-var KIND = { K: 'Kiejtés', N: 'Nyelvtan', S: 'Szókincs', O: 'Kultúra', R: 'Olvasmány', T: 'Történet' };
+function itemById(id) { if (id.slice(0, 2) === 'f-') return nytItem(id.slice(2)); return LES[id] || DECKS[id] || CULT[id] || READS[id] || stItById(id) || null; }
+var KIND = { K: 'Kiejtés', N: 'Nyelvtan', S: 'Szókincs', O: 'Kultúra', R: 'Olvasmány', T: 'Történet', F: 'Nyelvtankönyv' };
+function lesN() { return Object.keys(S.done).filter(function (k) { return !/^fs?-/.test(k); }).length; }
 /* az állomás állandó sorszáma: a vizsgaeredmény, a pecsét és a jelvény ezen tárolódik, így új állomás beszúrása nem keveri össze */
 function stK(i) { var s = STAGES[i]; return s && s.xk ? +s.xk.slice(1) : i; }
 function stByName(n) { for (var i = 0; i < STAGES.length; i++) if (STAGES[i].name === n) return i; return -1; }
@@ -3683,9 +3706,10 @@ function indexWords() {
   for (var id in DECKS) DECKS[id].w.forEach(function (w) { if (!WORDS[w[0]]) WORDS[w[0]] = [w[0], w[1], w[2] || '', id]; });
 }
 function deckStat(dk) { var n = 0; dk.w.forEach(function (w) { if (S.srs[w[0]]) n++; }); return { n: n, all: dk.w.length }; }
-function isDone(it) { if (it.k === 'T') return !!(typeof stMap === 'function' && stMap()[it.ep]); if (it.k === 'S') { var s = deckStat(it); return s.n >= s.all; } return !!S.done[it.id]; }
+function isDone(it) { if (it.k === 'F') return nytDone(it.ch) || (it.fst !== undefined && NYF_BY[it.ch][4] < 0 && nytOldSt(it.fst)); if (it.k === 'T') return !!(typeof stMap === 'function' && stMap()[it.ep]); if (it.k === 'S') { var s = deckStat(it); return s.n >= s.all; } return !!S.done[it.id]; }
 function pathItems() { var o = []; STAGES.forEach(function (st, si) { st.items.forEach(function (id) { var it = itemById(id); if (it) { it.st = si; o.push(it); } }); }); return o; }
-function nextItem() { var a = pathItems(); for (var i = 0; i < a.length; i++) if (!isDone(a[i])) return a[i]; return null; }
+/* v56: ha egy fejezet leckéje már kész, a fejezet nem ránt vissza: előbb az állomás többi tétele jön, a végén pótolható */
+function nextItem() { var a = pathItems(), late = null; for (var i = 0; i < a.length; i++) { if (late && a[i].st !== late.st) return late; if (isDone(a[i])) continue; if (a[i].k === 'F' && LES[NYF_BY[a[i].ch][5]] && S.done[NYF_BY[a[i].ch][5]]) { late = late || a[i]; continue; } return a[i]; } return late; }
 
 /* ---------- Ma ---------- */
 function unlockedKinds() {
@@ -3728,6 +3752,7 @@ function partHtml(p) {
 function stageOf(id) { for (var i = 0; i < STAGES.length; i++) if (STAGES[i].items.indexOf(id) >= 0) return STAGES[i]; return null; }
 function vItem(id) {
   var it = itemById(id), st = stageOf(id), wr = it.k === 'R' && it.w === 1;
+  if (it.k === 'F') { NYT_BACK = 'ut'; location.replace('#nyt-' + it.ch); return; }
   if (it.k === 'T') { ST_BACK = 'ut'; location.replace('#tortenet-' + it.ep); return; }
   var back = wr ? 'iras' : it.k === 'O' || it.k === 'R' ? (st ? 'ut' : 'olvaso') : (it.f || it.own) ? 'szotar' : 'ut';
   TABOV = wr ? 'olvasas' : (it.f || it.own) ? 'gyakorlas' : ((it.k === 'O' || it.k === 'R') && !st) ? 'olvasas' : '';
@@ -3836,7 +3861,7 @@ ACT.gymm = function (a) { GYM.mc = +a.getAttribute('data-m'); var b = a.parentNo
 ACT.gymgo = function () {
   var ks = Object.keys(GYM.kinds).filter(function (k) { return GYM.kinds[k]; });
   if (!ks.length) { toast('Jelölj be legalább egy témát.'); return; }
-  startSession({ title: 'Ragozóterem', items: drill(ks, 10, !!GYM.mc), kind: 'drill', again: ACT.gymgo });
+  startSession({ title: 'Ragozás', items: drill(ks, 10, !!GYM.mc), kind: 'drill', again: ACT.gymgo });
 };
 ACT.missgo = function () {
   var oe = typeof oeItems === 'function' ? oeItems(8) : [], mi = shuffle(missItems()).slice(0, Math.max(4, 14 - oe.length));
@@ -4119,6 +4144,7 @@ ACT.reset2 = function () { var set = S.set; S = defaults(); S.set = set; S.rz = 
 function boot() {
   loadLocal();
   indexTables(); indexWords(); plusInit(); if (typeof stInit === 'function') stInit();
+  nytPlace(); nytOld();
   document.body.classList.toggle('audio', hasAudio());
   route();
   initAudio(); audInit(); if (typeof micState === 'function') micState(); if (typeof llInit === 'function') llInit(); initAI(); cloudInit(); if (typeof pwaBoot === 'function') pwaBoot();
@@ -4540,7 +4566,7 @@ function badgeList() {
   var st = streak(), ln = learnedCount(), r = S.rec || {}, gd = goalDays(), stl = typeof stLeft === 'function' && typeof stEps === 'function' && stEps().length > 0;
   var nrd = typeof rdKeys === 'function' ? rdKeys().length : 100, rdn = rdDoneN(), kn = knSeenN(), knAll = typeof KANON !== 'undefined' ? KANON.length : 365;
   var b = [
-    ['elso', 'Első lépés', 'Egy befejezett lecke', Object.keys(S.done).length >= 1, 'sprout', 'k'],
+    ['elso', 'Első lépés', 'Egy befejezett lecke', lesN() >= 1, 'sprout', 'k'],
     ['het', 'Egy hét', 'Hét nap egymás után', st >= 7, 'flame', 'k'],
     ['kethet', 'Két hét', 'Tizennégy nap egymás után', st >= 14, 'flame', 'k'],
     ['honap', 'Egy hónap', 'Harminc nap egymás után', st >= 30, 'flame', 'k'],
@@ -4638,7 +4664,7 @@ ROUTES.tarsoly = function () {
   h += '<section class="board rankb"><div class="board-h"><h3>Szinted</h3><span>' + (ri + 1) + ' / ' + RANKS.length + '</span></div><div class="rk-b"><div class="rk-top"><span class="rk-i">' + (ICN[r[1]] || '') + '</span><div><div class="rk-k">' + (ri + 1) + '. szint</div><div class="rk-n">' + r[2] + '</div></div></div><p class="rk-x rk-d">' + r[3] + '</p>'
     + (nx ? '<div class="rk-bar"><i style="width:' + Math.round(100 * (S.xp - r[0]) / (nx[0] - r[0])) + '%"></i></div><p class="rk-x">Még <b>' + (nx[0] - S.xp) + '</b> korty a következő szintig: <b>' + nx[2] + '</b>.</p>' : '<p class="rk-x">Ennél feljebb nincs.</p>') + '</div></section>';
   h += c2Card();
-  h += '<section class="card"><div class="eyebrow">Számok</div><div class="stats ic">' + [[streak(), 'nap egymás után', 'flame'], [learnedCount(), 'tanult szó', 'cards'], [Object.keys(S.done).length, 'kész lecke', 'check'], [S.xp, 'korty összesen', 'drop'], [r0.duel || 0, 'párbajrekord', 'sabre'], [r0.rd || 0, 'elolvasott saját szöveg', 'book']].map(function (s) { return '<div><i>' + badgeIcon(s[2]) + '</i><b>' + s[0] + '</b><span>' + s[1] + '</span></div>'; }).join('') + '</div>'
+  h += '<section class="card"><div class="eyebrow">Számok</div><div class="stats ic">' + [[streak(), 'nap egymás után', 'flame'], [learnedCount(), 'tanult szó', 'cards'], [lesN(), 'kész lecke', 'check'], [nytDoneN(), 'könyvfejezet', 'book'], [S.xp, 'korty összesen', 'drop'], [r0.duel || 0, 'párbajrekord', 'sabre'], [r0.rd || 0, 'elolvasott saját szöveg', 'book']].map(function (s) { return '<div><i>' + badgeIcon(s[2]) + '</i><b>' + s[0] + '</b><span>' + s[1] + '</span></div>'; }).join('') + '</div>'
     + '<div class="eyebrow" style="margin-top:16px">Az elmúlt tizenkét hét</div>' + heatmap() + '<p class="tiny muted" style="margin-top:6px">Minél zöldebb, annál teltebb volt aznap a pohár.</p></section>';
   h += '<section class="card"><div class="row"><div class="eyebrow grow">Mérföldkövek</div><span class="small muted">' + bl.filter(function (b) { return S.bad[b[0]] || b[3]; }).length + ' / ' + bl.length + '</span></div>'
     + BADGE_GRP.map(function (g) {
@@ -5030,7 +5056,7 @@ stageDone = function (st) { return _stageDone(st) || examPassed(STAGES.indexOf(s
 function stagePool(i, perDeck) {
   var out = [];
   STAGES[i].items.forEach(function (id) {
-    var it = itemById(id); if (!it || it.k === 'T') return;
+    var it = itemById(id); if (!it || it.k === 'T' || it.k === 'F') return;
     if (it.k === 'S') sample(it.w, perDeck || 3).forEach(function (w) { out.push(mcWord(w, it.w, Math.random() < 0.5)); });
     else exOf(it).forEach(function (e) { if (e.t !== 'he' && e.t !== 'di') out.push(e); });
   });
@@ -6932,7 +6958,7 @@ function lvIdx(l, hi) { l = String(l || ''); l = hi ? l.slice(-2) : l.slice(0, 2
 /* egy állomás akkor számít megtanultnak, ha a tételei négyötöde kész (a szópaklik sokáig nyitva maradnak) */
 function lvStage() {
   for (var i = 0; i < STAGES.length; i++) {
-    var its = STAGES[i].items.map(itemById).filter(Boolean), dn = its.filter(isDone).length;
+    var its = STAGES[i].items.map(itemById).filter(function (x) { return x && x.k !== 'F'; }), dn = its.filter(isDone).length;
     if (!its.length || dn / its.length < 0.75) return i;
   }
   return STAGES.length;
@@ -7621,10 +7647,10 @@ ROUTES.ut = function () {
       /* v29: a felirat és a jelvények a kép alatt, hogy ne takarják a rajzot */
       + '<span class="jr-row"><span class="jr-cap"><span class="stn-k">' + (i + 1) + '. állomás · ' + st.lvl + '</span><span class="stn-t">' + st.name + '</span><span class="stn-tie">' + st.tie + '</span></span>'
       + '<span class="jr-st">' + (done ? '<span class="jr-chip ok">' + I.check + 'Kész</span>' : i === ci ? '<span class="jr-chip cur">' + JR_TRAIN + 'Itt tartasz</span>' : '') + '<span class="jr-n">' + s.dn + ' / ' + s.n + '</span><span class="stn-v">' + I.down + '</span></span></span></button>';
-    if (open) h += '<div class="stn-b"><p class="stn-sub">' + fmt(st.sub) + '</p>' + stInfo(st, s) + '<div class="items">' + s.its.map(itemRow).join('') + examRow(i) + '</div></div>';
+    if (open) h += '<div class="stn-b"><p class="stn-sub">' + fmt(st.sub) + '</p>' + stInfo(st, s) + '<div class="items">' + s.its.map(itemRow).join('') + examRow(i) + '</div>' + nytMore(i) + '</div>';
     h += '</section>';
   });
-  h += '</div>' + (typeof NYK !== 'undefined' ? '<a class="card statline" href="#nyelvtan" style="margin-top:14px"><span class="grow"><b>Nyelvtankönyv</b> · a nyelvtan a történet nyomán, szereplők mesélik el</span><span class="go">' + I.chev + '</span></a>' : '') + '<p class="small muted" style="margin:14px 4px 0">Minden állomás nyitva van, semmit nem kell feloldani. A sorrend ajánlás: mindig a már ismert dologra épül a következő.</p>';
+  h += '</div>' + (typeof NYK !== 'undefined' ? '<a class="card statline" href="#nyelvtan" style="margin-top:14px"><span class="grow"><b>Nyelvtankönyv</b> · ' + nytDoneN() + ' / ' + NYF.length + ' fejezet megvan</span><span class="go">' + I.chev + '</span></a>' : '') + '<p class="small muted" style="margin:14px 4px 0">Minden állomás nyitva van, semmit nem kell feloldani. A sorrend ajánlás: mindig a már ismert dologra épül a következő.</p>';
   /* v23: a próbavizsga kártyája innen átkerült a Könyvtár Vizsga lapjára */
   view.innerHTML = h;
 };
@@ -7650,7 +7676,7 @@ function stBanner(st) {
 /* v16.5: az állomás bővebb leírása: mi van benne, mit tudsz a végén, és a város története */
 function stInfo(st, s) {
   var inf = typeof STAGE_INFO !== 'undefined' && STAGE_INFO[st.name]; if (!inf) return '';
-  var cnt = {}, ord = ['K', 'N', 'S', 'O', 'R'], parts = [], LAB = { K: 'kiejtés', N: 'nyelvtan', S: 'szópakli', O: 'kultúra', R: 'olvasmány' };
+  var cnt = {}, ord = ['F', 'K', 'N', 'S', 'O', 'R'], parts = [], LAB = { F: 'nyelvtankönyvi fejezet', K: 'kiejtés', N: 'nyelvtan', S: 'szópakli', O: 'kultúra', R: 'olvasmány' };
   s.its.forEach(function (it) { cnt[it.k] = (cnt[it.k] || 0) + 1; });
   ord.forEach(function (k) { if (cnt[k]) parts.push(cnt[k] + ' ' + LAB[k]); });
   var gr = s.its.filter(function (it) { return it.k === 'N'; }).map(function (it) { return plain(it.t); });
@@ -7658,7 +7684,7 @@ function stInfo(st, s) {
   if (inf.hist.length > 1) h += '<details class="sti-more"><summary>Olvasd tovább a történetet</summary>' + inf.hist.slice(1).map(function (p) { return '<p class="sti-p">' + fmt(p) + '</p>'; }).join('') + '</details>';
   h += '<h4>Mi lesz benne</h4><p class="sti-n"><b>' + s.n + ' tétel</b>: ' + parts.join(', ')
     + (cnt.T ? ', és a folytatásos történet ' + cnt.T + ' része' : '') + '. A végén állomásvizsga.</p>';
-  if (gr.length) h += '<p class="sti-g"><span>Nyelvtan:</span> ' + gr.map(esc).join(' · ') + '</p>' + (typeof nytStLinks === 'function' ? nytStLinks(st) : '');
+  if (gr.length) h += '<p class="sti-g"><span>Nyelvtan:</span> ' + gr.map(esc).join(' · ') + '</p>';
   h += '<h4>A végére</h4><ul class="sti-can">' + inf.can.map(function (c) { return '<li>' + fmt(c) + '</li>'; }).join('') + '</ul>';
   return h + '</div>';
 }
@@ -7760,7 +7786,7 @@ function libIndex() {
   if (typeof rdKeys === 'function') rdKeys().forEach(function (id) { var R = READS[id]; add('Olvasmány', R.t, (R.lvl ? R.lvl + ' · ' : '') + (R.s || ''), 'lecke-' + id); });
   if (typeof KANON !== 'undefined') KANON.forEach(function (e) { add('Kincstár', e[1], e[3], 'kn-' + knSlug(e[1]), e[2]); });
   if (typeof NYT !== 'undefined') NYT.forEach(function (c) { add('Nyelvtankönyv', c.t, c.p + ' · ' + plain(c.s), 'nyt-' + c.id, c.d.map(function (d) { return d.map(function (k) { return k.h; }).join(' '); }).join(' ')); });
-  if (typeof NYK !== 'undefined') NYK.forEach(function (c) { add('Nyelvtankönyv', c.t, c.s, 'nyk-' + c.id, c.sec.map(function (x) { return x[0]; }).join(' ')); });
+  if (typeof NYK !== 'undefined') NYK.forEach(function (c) { add('Táblázat', c.t, c.s, 'nyk-' + c.id, c.sec.map(function (x) { return x[0]; }).join(' ')); });
   if (typeof HZ !== 'undefined') HZ.forEach(function (P) { add('Turistaszótár', P.t, P.s, 'hz-' + P.id, P.p.map(function (x) { return x[0] + ' ' + x[1]; }).join(' ')); });
   return (LIBX = o);
 }
@@ -8193,7 +8219,7 @@ ROUTES.szocsaladok = function () {
   var h = topBar('Szócsaládok', SZCS.length + ' ige és rokonai, magyar párral', 'gyakorlas') + '<div class="stack">';
   h += '<section class="card key col"><p class="small" style="margin:0">' + szcsFmt('A lengyel igekötő ugyanazt csinálja, mint a magyar. «Pisałem list» = írtam a levelet (benne voltam); «napisałem list» = megírtam (kész lett). Ez a folyamatos és a befejezett igepár: ugyanaz a különbség, mint az „írtam” és a „megírtam” között.') + '</p>'
     + '<p class="small" style="margin:0">' + szcsFmt('A többi igekötő új jelentést ad, sokszor ugyanazt, amit a magyar: «podpisać» = aláír, «przepisać» = átír. Ezek már befejezett igék; ha folyamat kell, a lengyel megnyújtja a tövet: «podpisywać». A magyar ilyenkor hátraveti az igekötőt: „éppen írtam alá”. Ahol a két nyelv másképp gondolkodik, azt nem szépítem: a jel megmutatja.') + '</p>' + szcsLegend()
-    + (typeof NYK !== 'undefined' && NYK.some(function (c) { return c.id === 'aspektus'; }) ? '<a class="btn sm quiet" href="#nyk-aspektus">Bővebben a Nyelvtankönyvben: aspektus és igekötők</a>' : '') + '</section>';
+    + (typeof NYK !== 'undefined' && NYK.some(function (c) { return c.id === 'aspektus'; }) ? '<a class="btn sm quiet" href="#nyt-aspektus">Bővebben a Nyelvtankönyvben: az aspektus</a>' : '') + '</section>';
   h += '<div class="items">' + SZCS.map(function (f) {
     return '<a class="item" href="#szocsalad-' + f.id + '"><span class="grow"><span class="t"><i class="plq" lang="pl">' + esc(f.b) + ' · ' + esc(f.p) + '</i></span><span class="s">' + esc(f.hu) + ' · ' + esc(f.hp.split(',')[0]) + ' · ' + f.m.length + ' rokon</span></span><span class="go">' + I.chev + '</span></a>';
   }).join('') + '</div>';
@@ -8296,8 +8322,8 @@ function edzRec(od, miss) {
   var ci = curStage(), r = [];
   if (od || miss) r.push(['hibaim', I.fix, 'Hibáim', od ? od + ' saját hiba ma esedékes' : miss + ' rontott feladat vár']);
   var pool = ci <= 1 ? [['labor', I.wave, 'Kiejtés-labor', 'a betűk és a hangsúly helye'], ['kapocs', I.link, 'Kapocs', 'szavak, amelyeket már ismersz'], ['hallas', I.ear, 'Hallásterem', 'füllel, szöveg nélkül']]
-    : ci <= 4 ? [['ragozo', I.table, 'Ragozóterem', 'az esetek és az igék gyakorlása'], ['hallas', I.ear, 'Hallásterem', 'füllel, szöveg nélkül'], ['kapocs', I.link, 'Kapocs', 'ismerős szavak, hamis barátok']]
-    : [['beszed', I.mic, 'Beszédterem', 'felolvasás és szóbeli feladat'], ['vizsga', I.medal, 'Vizsgaszimulátor', 'hivatalos szerkezet, A1-től C2-ig'], ['ragozo', I.table, 'Ragozóterem', 'végtelen ragozási feladat']];
+    : ci <= 4 ? [['ragozo', I.table, 'Ragozás', 'az esetek és az igék gyakorlása'], ['hallas', I.ear, 'Hallásterem', 'füllel, szöveg nélkül'], ['kapocs', I.link, 'Kapocs', 'ismerős szavak, hamis barátok']]
+    : [['beszed', I.mic, 'Beszédterem', 'felolvasás és szóbeli feladat'], ['vizsga', I.medal, 'Vizsgaszimulátor', 'hivatalos szerkezet, A1-től C2-ig'], ['ragozo', I.table, 'Ragozás', 'végtelen ragozási feladat']];
   pool.forEach(function (x) { if (r.length < 3) r.push(x); });
   return '<section class="recs"><h3 class="rec-h">Most ezek illenek hozzád</h3><div class="rec-l">' + r.map(function (x) { return '<a class="rec" href="#' + x[0] + '"><span class="rec-i">' + x[1] + '</span><b>' + x[2] + '</b><small>' + x[3] + '</small></a>'; }).join('') + '</div></section>';
 }
@@ -8313,8 +8339,7 @@ function libGroups() {
     toolRow({ h: 'szocsaladok', i: I.users, t: 'Szócsaládok', s: SZCS.length + ' ige és rokonai: igekötők magyar párral', k: 'szocsalad igekoto kepzes aspektus befejezett folyamatos igepar' }),
     toolRow({ h: 'meres', i: I.gauge, t: 'Szókincsmérő', s: 'öt perc, becsült szókincs' })]);
   G.nyelvtan = toolGroup('Nyelvtan', 'r', [
-    typeof NYK !== 'undefined' ? toolRow({ h: 'nyelvtan', i: I.book, t: 'Nyelvtankönyv', s: (typeof NYT !== 'undefined' ? NYT.length : NYK.length) + ' fejezet a történet nyomán, a nullától a C2-ig', k: 'nyelvtan konyv kezikonyv tablazat eset ige' }) : '',
-    toolRow({ h: 'ragozo', i: I.table, t: 'Ragozás', s: 'esetek és igeidők: előbb a magyarázat, utána a gyakorlás', k: 'eset ige fonev ragozas ragozoterem' }),
+    toolRow({ h: 'ragozo', i: I.table, t: 'Ragozás', s: 'esetek és igeidők gyakorlása, és a táblázatok egy helyen', k: 'eset ige fonev ragozas ragozoterem tablazat' }),
     toolRow({ h: 'magyarul', i: I.alert, t: 'Magyarul gondolva', s: MG.length + ' tükörfordítási hiba: találd meg és javítsd ki', k: 'tukorforditas hiba magyar fejjel hungarizmus javitas' }),
     toolRow({ h: 'mondatlift', i: I.peaks, t: 'Mondatlift', s: ML.length + ' gondolat öt szinten, A1-től C1-ig', k: 'mondat lift szint udvarias valasztekos stilus regiszter' }),
     toolRow({ h: 'hibaim', i: I.fix, t: 'Hibáim', s: oe || miss ? (oe ? oe + ' saját hiba' + (od ? ', ' + od + ' ma esedékes' : '') : '') + (oe && miss ? ' · ' : '') + (miss ? miss + ' rontott feladat' : '') : 'a mondataid hibái és a rontott feladatok', b: od || '' })]);
@@ -8329,7 +8354,8 @@ function libGroups() {
     kanon: toolRow({ h: 'kanon', i: I.landmark, t: 'Kincstár', s: KANON.length + ' név, mű és hely, képekkel', k: 'kanon kincstar kultura' }),
     szolasok: toolRow({ h: 'szolasok', i: I.quote, t: 'Szólások', s: PROV.length + ' fordulat, kvízzel' }),
     iras: toolRow({ h: 'iras', i: I.pen, t: 'Íráskurzus', s: Object.keys(READS).filter(function (k) { return READS[k].w; }).length + ' műfaj az SMS-től az ajánlólevélig' }) };
-  G.olvasni = toolGroup('Olvasnivaló', 'korall', [OR.tortenet, OR.olvaso, OR.sajat]);
+  OR.konyv = toolRow({ h: 'nyelvtan', i: I.nyt, t: 'Nyelvtankönyv', s: nytDoneN() + ' / ' + NYF.length + ' fejezet megvan · a nyelvtan a történet nyomán', k: 'nyelvtan konyv kezikonyv eset ige szabaly' });
+  G.olvasni = toolGroup('Olvasnivaló', 'korall', [OR.tortenet, OR.konyv, OR.olvaso, OR.sajat]);
   G.kultura = toolGroup('Kultúra és írás', 'arany', [OR.kanon, OR.szolasok, OR.iras]);
   G.jatek = toolGroup('Vizsga és játék', 'k', [
     toolRow({ h: 'vizsga', i: I.medal, t: 'Vizsgaszimulátor', s: (typeof vzSummary === 'function' && vzSummary()) || 'A1-től C2-ig, hivatalos szerkezet' }),
@@ -8436,9 +8462,9 @@ ROUTES.nyelvtan = function () {
   var inp = el('nyk-q'); if (inp) inp.addEventListener('input', function () { NYKQ = inp.value; var l = el('nyk-list'); if (l) l.innerHTML = nykRows(); });
 };
 PARAM.nyk = function (id) {
-  var i = nykById(id); if (i < 0) { cur = 'nyelvtan'; ROUTES.nyelvtan(); return; }
+  var i = nykById(id); if (i < 0) { cur = 'ragozo'; ROUTES.ragozo(); return; }
   var c = NYK[i], pv = NYK[i - 1], nx = NYK[i + 1];
-  var h = topBar('Nyelvtankönyv', (i + 1) + '. fejezet', 'nyelvtan') + '<div class="stack lesson nyk">';
+  var h = topBar('Ragozás', 'Táblázatok · ' + (i + 1) + ' / ' + NYK.length, 'ragozo') + '<div class="stack lesson nyk">';
   h += '<div class="nyk-head"><h1>' + esc(c.t) + '</h1><p class="muted">' + esc(c.s) + '</p><p class="nyk-toc">' + c.sec.map(function (x, j) { return '<a href="#" data-a="nykgo" data-j="' + j + '">' + fmt(x[0]) + '</a>'; }).join('') + '</p></div>';
   c.sec.forEach(function (x, j) { h += '<section class="card' + (j === 0 ? ' key' : '') + '" id="nyk-s' + j + '"><h3>' + fmt(x[0]) + '</h3>' + x.slice(1).map(partHtml).join('') + '</section>'; });
   var its = c.rel.map(itemById).filter(Boolean);
@@ -8452,8 +8478,70 @@ ACT.nykgo = function (a, e) { if (e && e.preventDefault) e.preventDefault(); var
 // a könyv adata külön, csak az első használatkor feldolgozott blokkban van, hogy az app indulása ne lassuljon
 var NYT_RAW = null;
 Object.defineProperty(window, 'NYT', { configurable: true, get: function () { if (!NYT_RAW) NYT_RAW = JSON.parse(document.getElementById('nyt-data').textContent); return NYT_RAW; } });
+I.nyt = svg('<path d="M4 6c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1zM12 7v13M14.8 6v6l1.4-1.2 1.4 1.2V5.7M6.6 10.4c1-.2 2-.1 2.9.3M6.6 13.6c1-.2 2-.1 2.9.3"/>');
 var NYT_D = 0, NYT_G = {}, NYT_A = {}, NYT_EP = null;
 var NYT_DN = ['Elég ennyi', 'Kicsit több', 'A teljes igazság'], NYT_OK = ['Dobrze!', 'Tak jest.', 'Bardzo dobrze.', 'Świetnie!', 'No właśnie.'];
+// v56: rövid fejezetlista (az Úthoz nem kell a teljes könyvet beolvasni): [azonosító, cím, lengyel cím, állomás, mettől kell már (-1: kötelező), fő lecke, ki meséli]
+var NYF = [["hangok","Hogy mondják ki?","Żółty tramwaj, trzeci peron",0,-1,"k1","a hölgy"],["coto","Mi ez?","Co to jest? To jest plecak.",0,-1,"n1","a hölgy"],["jestem","Vagyok, van nekem","Jestem Węgrem. Mam plecak.",0,-1,"n2","a hölgy"],["pan","Ön, uram, hölgyem","Czy to pani plecak?",0,1,"n3","a hölgy"],["kerdes","Ki? Mi? Hol? Mikor?","Kto? Co? Gdzie? Kiedy?",0,1,"n2","a hölgy"],["milyen","Zöld hátizsák, sárga villamos","Zielony plecak, żółty tramwaj",0,1,"n1","a hölgy"],["ittott","Itt, ott, ez, az","Tu, tam, ten, tamten",0,2,"n1","a hölgy"],["esde","És, de, vagy, mert","I, a, ale, albo, bo, też",0,2,"n34","a hölgy"],["szeretek","Szeretek, akarok, tudok","Lubię, chcę, mogę",0,1,"n2","a hölgy"],["egyketto","Egy, kettő, három","Jeden, dwa, trzy",0,1,"n7","a hölgy"],["jelen","Mit csinál?","Znam, mówię, idę",1,-1,"n4","Staszek"],["targy","Kit? Mit?","Piję herbatę. Znam ten plecak.",1,-1,"n5","Staszek"],["niema","Nincs","Nie ma autobusu. Plecak Oli.",1,-1,"n6","Staszek"],["hol","Hol van?","W plecaku, na stole, w Krakowie",1,2,"n9","Staszek"],["hova","Hová? Honnan?","Do Krakowa, z Węgier, na pocztę",1,2,"n6","Staszek"],["hidegvan","Hideg van, esik, fázom","Jest zimno, pada, jest mi zimno",1,3,"n14","Staszek"],["hogyan","Lassan, hangosan, jól","Powoli, głośno, dobrze",1,2,"n26","Staszek"],["sok","Sok, kevés, egy üveg","Dużo, mało, butelka wody",1,2,"n7","Staszek"],["engem","Engem, téged, őt","Mnie, cię, go, ją",1,2,"n5","Staszek"],["gyakran","Mindig, néha, soha","Zawsze, czasem, nigdy",1,3,"n64","Staszek"],["kivel","Kivel? Mivel?","Kawa z mlekiem. Dwie godziny pociągiem.",2,-1,"n8","Kasia"],["mult","Mi történt?","Ola była tu wczoraj",2,-1,"n10","Kasia"],["moj","Enyém, tiéd, a sajátja","Mój, twój, swój",2,-1,"n11","Kasia"],["melleknevrag","A melléknév végig","Zielonego smoka, w małej ulicy",2,4,"n8","Kasia"],["hogybo","Azt hitte, hogy…","Myślała, że… Bo… Kiedy…",2,3,"n34","Kasia"],["volt","Volt, nem volt","Był, nie było, miał",2,3,"n10","Kasia"],["ezaz","Ez, az, olyan, ugyanaz","Ten, tamten, taki, ten sam",2,4,"n11","Kasia"],["melyik","Melyik? Milyen?","Który? Jaki?",2,4,"n23","Kasia"],["utba","Merre kell menni?","Prosto, w lewo, za rogiem",2,3,"n70","Kasia"],["megszolito","Kasiu! Panie Staszku!","Olu! Mamo! Panie Mateuszu!",2,5,"n37","Kasia"],["aspektus","Írtam vagy megírtam?","Robić – zrobić",3,-1,"n12","Halina"],["jovo","Mi lesz holnap?","Zadzwonię. Będę czekać.",3,-1,"n13","Halina"],["kinek","Kinek?","Zawieziesz Oli i Tomkowi",3,-1,"n14","Halina"],["felszolito","Egyél!","Jedz, jedz! Niech zadzwoni.",3,4,"n15","Halina"],["tetszik","Tetszik, ízlik, fáj","Podoba mi się, smakuje mi, boli mnie",3,4,"n14","Halina"],["parok","A húsz legfontosabb igepár","Brać – wziąć, mówić – powiedzieć",3,4,"n12","Halina"],["mert","Mert, ezért, miatt","Bo, dlatego, więc, przez",3,4,"n34","Halina"],["kinalas","Egyél még! Köszönöm, nem","Proszę, jeszcze trochę!",3,5,"n15","Halina"],["rokonok","Ola bátyja, a férjem gépe","Brat Oli, aparat męża",3,5,"n6","Halina"],["kicsinyites","Halinka, Oleńka, kawka","Kotek, domek, herbatka",3,6,"n26","Halina"],["megyjar","Megy vagy jár?","Idę, jadę, chodzę, jeżdżę",4,-1,"n16","Tomek"],["igekotok","Be, ki, át, el","Wyjść, przyjechać, odjechać",4,-1,"n17","Tomek"],["tobbes","Többen vannak","Polacy i Węgrzy. Krasnale wygrały.",4,-1,"n18","Tomek"],["szamok","Hány? Hányadik? Hánykor?","O osiemnastej. Trzy razy.",4,5,"n19","Tomek"],["nado","Na, do, w, nad: hová pontosan?","Na wyspę, do galerii, nad rzekę",4,5,"n16","Tomek"],["visz","Visz, hoz, vezet","Nieść, wieźć, prowadzić",4,5,"n16","Tomek"],["po","A «po» hat élete","Po mieście, po polsku, po chleb",4,6,"n9","Tomek"],["naptar","Napok, hónapok, évszakok","W sobotę, w maju, latem",4,5,"n19","Tomek"],["mindenki","Mindenki, minden, egész","Wszyscy, wszystko, cały, każdy",4,5,"n18","Tomek"],["kozben","Amikor, miközben, hirtelen","Kiedy, podczas gdy, nagle",4,5,"n12","Tomek"],["felteteles","Ha lenne…","Chciałbym. Chciałabym.",5,-1,"n20","Ola"],["zeby","Hogy…","Wiem, że… Chcę, żebyś…",5,-1,"n21","Ola"],["vonzatok","Mire vár? Miről gondolkodik?","Czekać na, myśleć o",5,-1,"n22","Ola"],["sie","Magam, magad, egymás","Uczę się. Zostaw sobie.",5,6,"n61","Ola"],["tud","Tudom, ismerem, értek hozzá","Wiem, znam, umiem, potrafię, mogę",5,6,"n62","Ola"],["ha","Ha…","Jeśli, jeżeli, gdyby, jak",5,6,"n20","Ola"],["kerdes2","Merre, minek, meddig?","Którędy, po co, jak długo",5,6,"n23","Ola"],["marmeg","Már, még, végre, csak","Już, jeszcze, wreszcie, dopiero, aż",5,6,"n63","Ola"],["ellentet","De, hanem, viszont, mégis","Ale, lecz, tylko, natomiast, jednak",5,7,"n34","Ola"],["igeifonev","Olvasás, várakozás, nevetés","Czytanie, czekanie, śmianie się",5,7,"n32","Ola"],["mikor","Mielőtt, amíg, amióta","Zanim, dopóki, odkąd",6,-1,"n64","Ola"],["irany","Alá, alatt, alól","Pod stół, pod stołem, spod stołu",6,-1,"n70","Ola"],["fokozas","Szebb, legszebb, túl szép","Piękniejszy, najpiękniejszy",6,-1,"n66","Ola"],["rovidnevmas","Add ide nekem!","Daj mi go! Powiem ci to.",6,7,"n28","Ola"],["olyanmint","Olyan, mint; mintha","Jak, taki jak, jakby",6,7,"n78","Ola"],["tul","Túl, elég, egyre, olyan…, hogy","Za, dość, coraz, tak…, że",6,7,"n66","Ola"],["kivan","Kívánok, gratulálok, köszönöm","Życzę, gratuluję, wszystkiego najlepszego",6,7,"n67","Ola"],["kezd","Elkezdeni, folytatni, abbahagyni","Zacząć, przestać, skończyć",6,7,"n12","Ola"],["nepek","Lengyel, lengyelül, Varsóból","Polak, polski, po polsku",6,7,"n65","Ola"],["nelkul","Nélkül, kivéve, helyett, együtt","Bez, oprócz, zamiast, razem z",6,8,"n77","Ola"],["igenevek","Közben, miután, zárva","Podnosząc, śpiący, zamknięty",7,-1,"n24","Ola"],["kell","Lehet, kell, szabad","Można, trzeba, wolno",7,-1,"n25","Ola"],["tobbesesetek","Sokaknak, sokakkal, sok helyen","Ludziom, z plecakami, na wyspach",7,-1,"n71","Ola"],["muveltetes","Csináltat, enged, hagy","Kazać, dać, pozwolić, zostawić",7,8,"n72","Ola"],["mire","Mire való? Kinek szól?","Do czego? Dla kogo? Na co?",7,8,"n73","Ola"],["hivatal","Hivatalban, bankban, orvosnál","Proszę wypełnić formularz",7,8,"n75","Ola"],["rovidmell","Kész, kíváncsi, biztos, megéri","Gotów, ciekaw, pewien, wart",7,9,"n74","Ola"],["szokott","Szokott, általában, meg-megfordul","Zwykle, bywać, mieć zwyczaj",7,9,"n64","Ola"],["egyikuk","Egyikük, a többség, a fele","Jeden z nich, większość, połowa",7,9,"n71","Ola"],["anelkul","Anélkül, hogy; ahelyett, hogy","Nie patrząc, bez pytania, zamiast czekać",7,8,"n24","Ola"],["szamnevrag","A szám is ragot kap","Po trzech godzinach, z dwoma plecakami",8,-1,"n27","Rasa"],["aki","Aki, amely, az, hogy","Która, z którego, to, co",8,-1,"n79","Rasa"],["senki","Senki, semmi, soha","Nikt nic nie wie",8,-1,"n28","Rasa"],["szerint","Szerint, miatt, ellenére","Według, z powodu, mimo, wbrew",8,9,"n77","Rasa"],["utaloszo","Az, hogy; arról, hogy; attól, hogy","To, że; o tym, że; od tego, czy",8,9,"n79","Rasa"],["velemeny","Szerintem igaza van, de…","Moim zdaniem ma rację, ale…",8,9,"n76","Rasa"],["hirek","A hírek nyelve","Jak podało radio, doszło do…",8,9,"n80","Rasa"],["evszazad","Évszázadok, évtizedek, dátumok","W szesnastym wieku, w latach osiemdziesiątych",8,9,"n81","Rasa"],["rovidites","Rövidítések, betűszók, jelek","Np., itd., ul., PKP",8,9,"n82","Rasa"],["udvarias","Lenne olyan kedves…","Czy byłby pan uprzejmy…",8,9,"n29","Rasa"],["aspektus2","Olvastam, elolvastam, olvasgattam","Czytałem, przeczytałem, poczytałem",9,-1,"n33","Ola"],["szenvedo","Megépítették, így szokás, zárva van","Zbudowano, mówi się, został otwarty",9,-1,"n36","Ola"],["fuggo","Hiszen, alighanem, azt mondta","Przecież, chyba, powiedziała, że",9,-1,"n53","Ola"],["esetek2","Az esetnek jelentése van","Chcieli chleba. Pachniało kawą.",9,10,"n37","Ola"],["logika","Ha már, amennyiben, hacsak nem","Skoro, o ile, chyba że, tym bardziej że",9,10,"n34","Ola"],["tukorszavak","Hamis barátok és hű tükrök","Fałszywi przyjaciele",9,10,"n31","Ola"],["igekoto2","Az igekötő mint jelentésgép","Na-, do-, roz-, prze-, od-, pod-",9,11,"n33","Ola"],["fonevkepzes","Fiatalság, barátság, okosság","-ość, -stwo, -izna, -ota",9,10,"n32","Ola"],["atvitt","Megy, jár, repül az idő","Jak leci? O co chodzi? Doszło do…",9,11,"n52","Ola"],["rendhagyo","A főnevek fenegyerekei","Tydzień, ksiądz, zwierzę, muzeum",9,10,"n49","Ola"],["nevek","A név is ragozódik","Oli Nowak, Kochanowskiego, Mátégo",10,-1,"n50","Ola"],["regiszter","Egy nyelv, négy öltözet","Szanowna Pani. Proszę. Słuchaj. Siema.",10,-1,"n41","Ola"],["hibak","A hibák, amelyeket mindenki elkövet","Tutaj brakuje jednego przecinka",10,-1,"n54","Ola"],["regi","Négyszázötven éves mondatok","Gościu, siądź pod mym liściem",10,11,"n38","Ola"],["helyesiras","Ó vagy u, rz vagy ż","Stół, bo stoły",10,11,"n39","Ola"],["igenevcsapda","Belépve kialudt a lámpa","Kto stanął pod lipą?",10,11,"n57","Ola"],["szleng","Ahogy egymás közt beszélnek","Spoko, ogarnę to",10,11,"n40","Ola"],["kiejtes2","Ahogy leírják, és ahogy mondják","Wódka, jabłko, zrobiliśmy",10,11,"n55","Ola"],["kepes","Mint a híd, amely két partról épül","Jak most, który buduje się z dwóch brzegów",10,11,"n38","Ola"],["idojatek","Jövő idő, amely most van","Tego panu nie powiem",10,11,"n51","Ola"],["szorend2","A mondat vége számít","Najmocniejszy jest Poznań",11,-1,"n43","Zielińska"],["ketely","Talán, csak nem, bárcsak","Oby, czyżby, a nuż",11,-1,"n58","Zielińska"],["atfogalmazas","Mondd el másképp","Po nocnym deszczu, zamiast powitania",11,-1,"n59","Zielińska"],["szokepzes","Egy szóból tíz","Pradziadek, cudzoziemiec, fotografka",11,12,"n32","Zielińska"],["kollokaciok","Melyik ige jár hozzá?","Popełnić błąd, odnieść sukces",11,12,"n46","Zielińska"],["szinonimak","Öreg, régi, volt, ókori","Stary, dawny, były, starożytny",11,12,"n45","Zielińska"],["szolasok","Nem az én cirkuszom","Nie mój cyrk, nie moje małpy",11,12,"n30","Halina"],["essze","Állítás, ellenérv, következtetés","Należy podkreślić, że…",11,12,"n44","Zielińska"],["igekepzes","Zöldül, őszül, rozsdásodik","Zielenieć, siwieć, rdzewieć",11,12,"n56","Zielińska"],["felirat","Fűre lépni tilos","Nie wchodzić, bo zniknę",11,11,"n48","Staszek"]], NYF_BY = {}, NYM = {"p19":"gyakran","p30":"ezaz","p28":"melyik","p48":"mindenki","p53":"sie","p54":"ellentet","p60":"mikor","p708":"fokozas","p709":"kivan","p702":"nepek","p808":"kell","p64":"szokott","p806":"anelkul","p902":"szamnevrag","p70":"aki","p67":"udvarias","p1009":"fuggo","p73":"esetek2","p1008":"tukorszavak","p1004":"igekoto2","p72":"atvitt","p79":"regi","p1106":"kiejtes2","p83":"essze","p5":"coto","p4":"esde","p7":"pan","p6":"ittott","p20":"engem","p27":"kivel","p29":"hogybo","p34":"aspektus","p38":"kinek","p33":"kicsinyites","p41":"igekotok","p45":"po","p55":"felteteles","p52":"zeby","p602":"marmeg","p57":"irany","p704":"olyanmint","p65":"igenevek","p68":"hirek","p66":"hirek","p75":"szenvedo","p78":"helyesiras","p1202":"ketely","p85":"atfogalmazas","p1205":"szokepzes","p10":"jestem","p9":"jestem","p8":"szeretek","p3":"kerdes","p11":"jelen","p15":"niema","p17":"hidegvan","p25":"mult","p31":"felszolito","p37":"jovo","p46":"megyjar","p49":"nado","p44":"igekotok","p42":"tobbes","p43":"szamok","p47":"kozben","p56":"tul","p62":"muveltetes","p63":"mire","p909":"senki","p908":"szerint","p1006":"aspektus2","p1002":"szenvedo","p1102":"szleng","p76":"igenevcsapda","p84":"szinonimak","p18":"targy","p23":"melleknevrag","p26":"volt","p22":"utba","p36":"mert","p59":"nelkul","p58":"irany","p71":"aspektus2","p1204":"szorend2","p1209":"szorend2","p16":"hova","p50":"visz","p51":"vonzatok","p77":"nevek","p80":"hibak","p82":"kollokaciok","p81":"igekepzes","p2":"milyen","p12":"hol","p61":"egyikuk","p69":"velemeny","p74":"logika","p24":"mult","p39":"tetszik","p35":"parok","p1105":"idojatek","p13":"hogyan","p1":"hangok"}, NYT_BACK = 'nyelvtan';
+NYF.forEach(function (f) { NYF_BY[f[0]] = f; });
+function nytDone(id) { return !!S.done['f-' + id]; }
+function nytDoneN(i) { return NYF.filter(function (f) { return (i === undefined || f[3] === i) && nytDone(f[0]); }).length; }
+function nytTick(id) { return nytDone(id) ? '<span class="nyt-tk" role="img" aria-label="megvan">' + I.check + '</span>' : ''; }
+function nytA(f) { return '<a class="textlink" href="#nyt-' + f[0] + '">' + esc(f[1]) + nytTick(f[0]) + '</a>'; }
+function nytItem(id) { var f = NYF_BY[id]; return f ? (f.it || (f.it = { id: 'f-' + id, k: 'F', ch: id, t: f[1], s: 'Nyelvtankönyv · ' + f[6] + ' meséli', fst: f[3] })) : null; }
+/* a kötelező fejezetek az Út tételei: közvetlenül a hozzájuk tartozó lecke előtt; ha az nincs az állomáson, az első nyelvtani lecke előtt */
+function nytPlace() {
+  NYF.forEach(function (f) {
+    if (f[4] >= 0) return; var a = STAGES[f[3]].items, id = 'f-' + f[0]; if (a.indexOf(id) >= 0) return;
+    var k = a.indexOf(f[5]); if (k < 0) for (k = 0; k < a.length && !(LES[a[k]] && LES[a[k]].k === 'N'); k++);
+    a.splice(k, 0, id);
+  });
+  UT_ST = null;
+  /* a fejezet „vissza” gombja a főoldalak után a könyv listájára visz */
+  ['ma', 'olvasas', 'gyakorlas', 'konyvtar', 'ragozo'].forEach(function (k) { var f = ROUTES[k]; ROUTES[k] = function () { NYT_BACK = 'nyelvtan'; f(); }; });
+}
+/* ami a fejezetek előtt már kész állomás volt, az kész marad: az állomás kap egy jelet, és a fejezetei nem húzzák vissza */
+function nytOldSt(i) { return !!S.done['fs-' + stK(i)]; }
+function nytOld(force) {
+  if (S.rec.fsv && !force) return;
+  STAGES.forEach(function (st, i) {
+    if (nytOldSt(i)) return; var its = st.items.map(itemById).filter(function (x) { return x && x.k !== 'F'; });
+    if (its.length && (its.every(isDone) || examPassed(i))) S.done['fs-' + stK(i)] = { n: 0, best: 0, t: 1 };
+  });
+  S.rec.fsv = 1;
+}
+function nytMark(id) {
+  if (nytDone(id)) return; markDone('f-' + id, 100); addXp(2); qMark('l'); if (typeof dayBump === 'function') dayBump('new'); badgeToast();
+}
+function nytEnd(c) {
+  var f = NYF_BY[c.id], ls = c.rel.filter(function (x) { return LES[x]; }), l = ls.filter(function (x) { return !isDone(LES[x]); })[0] || ls[0], nx = NYT[nytIx(c.id) + 1];
+  if (!nytDone(c.id)) return '<section class="card nyt-end"><p>Ha megoldod a feladatokat, a fejezet magától kész lesz. Ha már tudod, jelöld meg te.</p><button class="btn wide" data-a="nytmegvan">Megvan</button></section>';
+  return '<section class="card nyt-end ok"><p><b>' + I.check + ' Ez a fejezet megvan.</b></p>' + (l ? '<a class="btn wide" href="#lecke-' + l + '">Most gyakorold: ' + soft(LES[l].t) + '</a>' : '')
+    + (NYT_BACK === 'ut' ? '<a class="btn wide alt" href="#ut">Vissza az Útra</a>' : nx ? '<a class="btn wide alt" href="#nyt-' + nx.id + '">Következő fejezet: ' + esc(nx.t) + '</a>' : '') + '</section>';
+}
+ACT.nytmegvan = function () { var c = nytCur(); if (!c) return; nytMark(c.id); el('nyt-end').innerHTML = nytEnd(c); toast('Megvan: ' + c.t); };
+/* az állomás alja: a hét ráadásfejezet összecsukva; nem számítanak bele az állomásba */
+var NYT_MORE = {};
+function nytMore(i) {
+  var a = NYF.filter(function (f) { return f[3] === i && f[4] >= 0; }); if (!a.length) return '';
+  var dn = a.filter(function (f) { return nytDone(f[0]); }).length;
+  return '<details class="nyt-more" data-i="' + i + '"' + (NYT_MORE[i] ? ' open' : '') + '><summary><span class="grow"><b>Ha többet akarsz tudni</b><small>' + a.length + ' fejezet a Nyelvtankönyvből, nem számít bele az állomásba</small></span><span class="nyt-cnt">' + dn + ' / ' + a.length + '</span>' + I.chev + '</summary><div class="items">' + a.map(function (f) { return itemRow(nytItem(f[0])); }).join('') + '</div></details>';
+}
+document.addEventListener('toggle', function (e) { var t = e.target; if (t && t.classList && t.classList.contains('nyt-more')) NYT_MORE[t.getAttribute('data-i')] = t.open ? 1 : 0; }, true);
+var _itemRow56 = itemRow;
+itemRow = function (it) {
+  if (it.k !== 'F') return _itemRow56(it);
+  var f = NYF_BY[it.ch], dn = nytDone(it.ch), sub = f[4] >= 0 ? nytDueN(f[4]) : !dn && nytOldSt(f[3]) ? 'az állomás már kész, ezt ráérsz' : 'Nyelvtankönyv';
+  return '<a class="item' + (dn ? ' isdone' : '') + '" href="#lecke-' + it.id + '"><span class="kind F">' + I.nyt + '</span><span class="grow"><span class="t">' + esc(f[1]) + '</span><span class="s"><i class="plq" lang="pl">' + esc(f[2]) + '</i> · ' + sub + '</span></span>' + (dn ? '<span class="tick">' + I.check + '</span>' : '<span class="go">' + I.chev + '</span>') + '</a>';
+};
+function nytDueN(d) { return d > 11 ? 'a C2-höz kell' : NYT_TOL[d] + ' már kell'; }
+/* a történetrész végén: egy link a fejezethez, amelyik ebből a részből idéz */
+var _pt56 = PARAM.tortenet;
+PARAM.tortenet = function (id) {
+  _pt56(id); if (cur !== 'tortenet' || !NYM[id]) return; var f = NYF_BY[NYM[id]], b = view.querySelector('.bk-notes') || view.querySelector('.bk-page'); if (!b) return;
+  NYT_BACK = 'tortenet-' + id;
+  b.insertAdjacentHTML('afterend', '<a class="nyt-why" href="#nyt-' + f[0] + '">' + I.nyt + '<span><b>Miért így mondják?</b><small>' + esc(f[1]) + '</small></span>' + nytTick(f[0]) + I.chev + '</a>');
+};
 function nytIx(id) { for (var i = 0; i < NYT.length; i++) if (NYT[i].id === id) return i; return -1; }
 var NYT_TOL = ['Budapesttől', 'Zakopanétól', 'Krakkótól', 'Częstochowától', 'Wrocławtól', 'Poznańtól', 'Szczecintől', 'Gdańsktól', 'Vilniustól', 'Lublintól', 'Czarnolastól', 'Varsótól'];
 function nytDue(c) { return c.due === undefined ? '' : c.due > 11 ? 'a C2-höz kell' : NYT_TOL[c.due] + ' már kell'; }
@@ -8509,8 +8597,8 @@ function nytCur() { var m = /^nyt-([a-z0-9]+)$/.exec((location.hash || '').slice
 PARAM.nyt = function (id) {
   var i = nytIx(id); if (i < 0) { cur = 'nyelvtan'; ROUTES.nyelvtan(); return; }
   var c = NYT[i], st = STAGES[c.st], pv = NYT[i - 1], nx = NYT[i + 1];
-  var h = topBar('Nyelvtankönyv', st.name + ' · ' + (i + 1) + '. fejezet', 'nyelvtan') + '<div class="stack nyt">';
-  h += '<header class="nyt-hero"><span class="nyt-lab">' + esc(st.name) + ' · ' + esc(st.lvl) + ' · ' + esc(c.who[0]) + ' meséli</span><span class="nyt-lab">' + (c.due === undefined ? 'kell a továbblépéshez' : nytDue(c)) + '</span><h1>' + esc(c.t) + '</h1><p class="nyt-hp" lang="pl">' + esc(c.p) + '</p><p class="nyt-hs">' + esc(plain(c.s)) + '</p></header>';
+  var h = topBar('Nyelvtankönyv', st.name + ' · ' + (i + 1) + '. fejezet', NYT_BACK) + '<div class="stack nyt">';
+  h += '<header class="nyt-hero"><span class="nyt-lab">' + esc(st.name) + ' · ' + esc(st.lvl) + ' · ' + esc(c.who[0]) + ' meséli</span><span class="nyt-lab">' + (c.due === undefined ? 'kell a továbblépéshez' : nytDue(c)) + '</span>' + (nytDone(c.id) ? '<span class="nyt-lab">megvan ✓</span>' : '') + '<h1>' + esc(c.t) + '</h1><p class="nyt-hp" lang="pl">' + esc(c.p) + '</p><p class="nyt-hs">' + esc(plain(c.s)) + '</p></header>';
   h += '<section><h2>Emlékszel?</h2><p class="nyt-sub">Mondatok a történetből. Koppints rájuk a magyar jelentésért.</p>' + c.rem.map(function (r) {
     return '<div class="nyt-remw"><button class="nyt-rem" data-a="nytrem" aria-expanded="false"><span class="p" lang="pl">' + nytB(r[0]) + '</span><span class="h">' + esc(r[1]) + '</span><span class="src">' + nytSrc(r[2], c.st) + '</span></button>'
       + '<button class="nyt-say aud" data-a="say" data-t="' + nytAt(r[0].replace(/\*/g, '')) + '" aria-label="Hallgasd meg">' + I.play + '</button></div>';
@@ -8524,6 +8612,7 @@ PARAM.nyt = function (id) {
     + c.d.map(function (cards, d) { return '<div class="nyt-lv' + (d === NYT_D ? ' on' : '') + '" data-l="' + d + '">' + cards.map(nytCard).join('') + '</div>'; }).join('') + '</section>';
   h += '<section><h2>Próbáld ki</h2><p class="nyt-sub">' + c.q.length + ' rövid feladat a történet világából. A hiányzó részt kell eltalálni.</p><div id="nyt-quiz">' + nytQuiz(c) + '</div></section>';
   h += '<section><h2>Zsebkártya</h2><p class="nyt-sub">Az egész fejezet egy képernyőn, ismétléshez.</p><div class="nyt-pk"><h3>' + nytTx(c.pt) + '</h3><dl>' + c.pk.map(function (r) { return '<dt>' + nytTx(r[0]) + '</dt><dd lang="pl">' + esc(r[1]) + '</dd>'; }).join('') + '</dl></div></section>';
+  h += '<div id="nyt-end">' + nytEnd(c) + '</div>';
   var its = c.rel.map(itemById).filter(Boolean);
   if (its.length) h += '<h3 class="nyk-h">Gyakorold a leckékben</h3><div class="items">' + its.map(itemRow).join('') + '</div>';
   h += '<nav class="kn-nav">' + (pv ? '<a href="#nyt-' + pv.id + '">‹ ' + esc(pv.t) + '</a>' : '<span></span>') + (nx ? '<a href="#nyt-' + nx.id + '">' + esc(nx.t) + ' ›</a>' : '<span></span>') + '</nav></div>';
@@ -8540,12 +8629,13 @@ ACT.nytq = function (a) {
   var c = nytCur(); if (!c) return;
   var A = NYT_A[c.id] || (NYT_A[c.id] = {}), i = +a.getAttribute('data-q'), k = +a.getAttribute('data-k'), st = A[i] || (A[i] = { t: [], ok: false });
   if (st.ok) return; if (st.t.indexOf(k) < 0) st.t.push(k); if (k === 0) st.ok = true;
+  if (!nytDone(c.id) && c.q.every(function (q, j) { return A[j] && A[j].ok; })) { nytMark(c.id); el('nyt-end').innerHTML = nytEnd(c); }
   el('nyt-quiz').innerHTML = nytQuiz(c);
 };
 ACT.nytagain = function () { var c = nytCur(); if (!c) return; NYT_A[c.id] = {}; var q = el('nyt-quiz'); q.innerHTML = nytQuiz(c); view.scrollTop += q.getBoundingClientRect().top - view.getBoundingClientRect().top - 110; };
 var NYT_OPEN = null;  // nyitott állomások a listában (csak a memóriában)
 function nytRow(c) {
-  return '<a class="nyk-row" href="#nyt-' + c.id + '"><span class="nyk-n">' + (nytIx(c.id) + 1) + '</span><span class="grow"><b>' + esc(c.t) + '</b><span class="nyt-row-p" lang="pl">' + esc(c.p) + '</span><span class="nyk-s">' + esc(plain(c.s)) + ' · ' + esc(c.who[0]) + ' meséli</span>' + (c.due === undefined ? '' : '<span class="nyt-due">' + nytDue(c) + '</span>') + '</span><span class="go">' + I.chev + '</span></a>';
+  return '<a class="nyk-row" href="#nyt-' + c.id + '"><span class="nyk-n">' + (nytIx(c.id) + 1) + '</span><span class="grow"><b>' + esc(c.t) + '</b><span class="nyt-row-p" lang="pl">' + esc(c.p) + '</span><span class="nyk-s">' + esc(plain(c.s)) + ' · ' + esc(c.who[0]) + ' meséli</span>' + (c.due === undefined ? '' : '<span class="nyt-due">' + nytDue(c) + '</span>') + '</span>' + (nytDone(c.id) ? '<span class="tick">' + I.check + '</span>' : '<span class="go">' + I.chev + '</span>') + '</a>';
 }
 function nytRows() {
   var q = szFold(NYKQ.trim().toLowerCase()), h = '';
@@ -8553,9 +8643,9 @@ function nytRows() {
   STAGES.forEach(function (st, i) {
     var cs = NYT.filter(function (c) { return c.st === i && (!q || nytHay(c).indexOf(q) >= 0); }); if (!cs.length) return;
     var a = cs.filter(function (c) { return c.due === undefined; }), b = cs.filter(function (c) { return c.due !== undefined; }), now = q ? [] : nytNow(i), on = q || NYT_OPEN[i];
-    h += '<section class="nyt-stw"><button class="nyt-sth" data-a="nytst" data-i="' + i + '" aria-expanded="' + (on ? 'true' : 'false') + '"><span>' + esc(st.name) + '</span> <small>' + esc(st.lvl) + '</small><span class="nyt-cnt">' + (q ? cs.length + ' találat' : a.length + ' + ' + b.length) + '</span>' + I.chev + '</button>';
+    h += '<section class="nyt-stw"><button class="nyt-sth" data-a="nytst" data-i="' + i + '" aria-expanded="' + (on ? 'true' : 'false') + '"><span>' + esc(st.name) + '</span> <small>' + esc(st.lvl) + '</small><span class="nyt-cnt">' + (q ? cs.length + ' találat' : nytDoneN(i) + ' / ' + cs.length) + '</span>' + I.chev + '</button>';
     if (on) {
-      if (now.length) h += '<p class="nyt-now"><b>Mostanra ez is kell:</b> ' + now.map(function (x) { return '<a class="textlink" href="#nyt-' + x.id + '">' + esc(x.t) + '</a>'; }).join(' · ') + '</p>';
+      if (now.length) h += '<p class="nyt-now"><b>Mostanra ez is kell:</b> ' + now.map(function (x) { return nytA(NYF_BY[x.id]); }).join(' · ') + '</p>';
       if (a.length) h += '<h4 class="nyt-g">Ez kell a továbblépéshez</h4><div class="nyk-list">' + a.map(nytRow).join('') + '</div>';
       if (b.length) h += '<h4 class="nyt-g">Ha többet akarsz tudni</h4><div class="nyk-list">' + b.map(nytRow).join('') + '</div>';
     }
@@ -8568,13 +8658,13 @@ ACT.nytst = function (a) {
   var l = el('nyk-list'), y = a.getBoundingClientRect().top; l.innerHTML = nytList(); var b = l.querySelector('.nyt-sth[data-i="' + i + '"]'); if (b) { view.scrollTop += b.getBoundingClientRect().top - y; b.focus({ preventScroll: true }); }
 };
 function nytList() {
-  var a = nytRows(), q = szFold(NYKQ.trim().toLowerCase()), b = NYK.some(function (c) { return !q || nykHay(c).indexOf(q) >= 0; }) ? nykRows() : '';
-  return (a || '') + (b ? '<h3 class="nyt-sth">Táblázatok egy helyen</h3><p class="nyt-sub" style="margin:0 2px 8px;color:var(--muted);font-size:14.5px">A teljes ragozás és a szabályok témák szerint, a történettől függetlenül. Ide akkor gyere, ha gyorsan ki akarsz keresni valamit.</p><div class="nyk-list">' + b + '</div>' : '')
+  var a = nytRows(), q = szFold(NYKQ.trim().toLowerCase()), b = q ? NYK.filter(function (c) { return nykHay(c).indexOf(q) >= 0; }) : [];
+  return a + (b.length ? '<p class="nyt-now" style="margin-top:14px"><b>Táblázat a Ragozásnál:</b> ' + b.map(function (c) { return '<a class="textlink" href="#nyk-' + c.id + '">' + esc(c.t) + '</a>'; }).join(' · ') + '</p>' : '')
     || '<p class="muted" style="padding:12px">Nincs találat. Próbáld egy lengyel vagy magyar szóval: „múlt idő”, „birtokos”, «się».</p>';
 }
 ROUTES.nyelvtan = function () {
-  var h = topBar('Nyelvtankönyv', NYT.length + ' fejezet a történet nyomán', 'gyakorlas') + '<div class="stack">';
-  h += '<section class="card"><p style="margin:0">A nyelvtan itt a történetet követi. Minden fejezet néhány ismerős mondatból indul, egy szereplő meséli el, és három mélységben olvasható: az első mindig elég a továbbhaladáshoz. A végén kipróbálhatod, és kapsz egy zsebkártyát.</p><p style="margin:10px 0 0">Állomásonként három fejezet kell a továbblépéshez. A többit ráérsz később, de mindegyikre rá van írva, melyik állomástól számít már arra a történet.</p></section>';
+  var h = topBar('Nyelvtankönyv', nytDoneN() + ' / ' + NYF.length + ' fejezet megvan', 'olvasas') + '<div class="stack">'; NYT_BACK = 'nyelvtan';
+  h += '<section class="card"><p style="margin:0">A nyelvtan itt a történetet követi. Minden fejezet néhány ismerős mondatból indul, egy szereplő meséli el, és három mélységben olvasható: az első mindig elég a továbbhaladáshoz. A végén kipróbálhatod, és kapsz egy zsebkártyát.</p><p style="margin:10px 0 0">Állomásonként három fejezet kell a továbblépéshez. A többit ráérsz később, de mindegyikre rá van írva, melyik állomástól számít már arra a történet.</p><div class="nyt-pb"><div class="bar grow"><i style="width:' + Math.round(100 * nytDoneN() / NYF.length) + '%"></i></div><b>' + nytDoneN() + ' / ' + NYF.length + '</b></div></section>';
   h += '<label class="tsearch">' + I.search + '<input id="nyk-q" type="search" placeholder="Keresés: eset, múlt idő, się…" value="' + nytAt(NYKQ) + '" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Keresés a Nyelvtankönyvben"></label>';
   h += '<div id="nyk-list">' + nytList() + '</div></div>';
   view.innerHTML = h;
@@ -8582,16 +8672,13 @@ ROUTES.nyelvtan = function () {
 };
 var nykLinks54 = nykLinks;
 nykLinks = function (lid) {
-  var cs = NYT.filter(function (c) { return c.rel.indexOf(lid) >= 0; }), old = nykLinks54(lid);
-  if (!cs.length) return old;
-  var mine = cs.map(function (c) { return '<a class="textlink" href="#nyt-' + c.id + '">' + esc(c.t) + ' · ' + esc(c.who[0]) + ' meséli</a>'; }).join('');
-  return old ? old.replace('</div>', '</div>' + mine) : '<section class="card nyk-ref"><div class="eyebrow">A Nyelvtankönyvben</div>' + mine + '</section>';
+  NYT_BACK = 'lecke-' + lid;
+  var cs = NYT.filter(function (c) { return c.rel.indexOf(lid) >= 0; }), old = nykLinks54(lid).replace('A Nyelvtankönyvben', 'Táblázat a Ragozásnál');
+  return (cs.length ? '<section class="card nyk-ref"><div class="eyebrow">A Nyelvtankönyvben</div>' + cs.map(function (c) { return nytA(NYF_BY[c.id]); }).join('') + '</section>' : '') + old;
 };
-function nytStLinks(st) {
-  var i = STAGES.indexOf(st), cs = NYT.filter(function (c) { return c.st === i; });
-  function row(t, a) { return a.length ? '<p class="sti-g"><span>' + t + '</span></p><p class="sti-ny">' + a.map(function (c) { return '<a href="#nyt-' + c.id + '">' + esc(c.t) + '</a>'; }).join('') + '</p>' : ''; }
-  return row('Nyelvtankönyv, ez kell a továbblépéshez:', cs.filter(function (c) { return c.due === undefined; })) + row('Mostanra ez is kell:', nytNow(i)) + row('Ha többet akarsz tudni:', cs.filter(function (c) { return c.due !== undefined; }));
-}
+/* v56: a táblázatos fejezetek a Ragozás oldalán */
+var _rg56 = ROUTES.ragozo;
+function nykAll() { return '<section class="nyk-all"><h3 class="tg-h">Táblázatok egy helyen</h3><p class="small muted" style="margin:0 2px 8px">A teljes ragozás és a szabályok témák szerint. Ide akkor gyere, ha gyorsan ki akarsz keresni valamit.</p><div class="nyk-list">' + NYK.map(function (c, i) { return '<a class="nyk-row" href="#nyk-' + c.id + '"><span class="nyk-n">' + (i + 1) + '</span><span class="grow"><b>' + esc(c.t) + '</b><span class="nyk-s">' + esc(c.s) + '</span></span><span class="go">' + I.chev + '</span></a>'; }).join('') + '</div></section>'; }
 /* ================= v22: Ragozás (régen: Ragozóterem) =================
    Minden téma saját lapot kap: előbb a rövid magyarázat (mikor kell, miért így, hogyan képezzük), utána a gyakorlás.
    A „szavaim ragozása" kikerült. A feladatokat ugyanaz a generátor adja (drill), mint eddig. */
@@ -8686,6 +8773,7 @@ ROUTES.ragozo = function () {
   });
   flush();
   var done = Object.keys(seen).filter(function (k) { return RG_BY[k]; });
+  h += nykAll();
   if (done.length > 1) h += '<section class="card"><div class="eyebrow">Vegyes gyakorlás</div><p class="small muted" style="margin:6px 0 0">Tíz feladat abból a ' + done.length + ' témából, amelyet már gyakoroltál.</p>' + rgModeSeg() + '<button class="btn wide" style="margin-top:14px" data-a="rgmix">Vegyes kör indítása</button></section>';
   view.innerHTML = h + '</div>';
 };
@@ -9700,7 +9788,7 @@ function lvUt() {
   var v = 0, prev = 0, i, st = null, its = [], dn = 0;
   for (i = 0; i < STAGES.length; i++) {
     st = STAGES[i]; var end = st.lve != null ? st.lve : LV_END[st.lvl] != null ? LV_END[st.lvl] : prev;
-    its = st.items.map(itemById).filter(Boolean); dn = its.filter(isDone).length;
+    its = st.items.map(itemById).filter(function (x) { return x && x.k !== 'F'; }); dn = its.filter(isDone).length;
     if (its.length && dn >= its.length) { v = end; prev = end; continue; }
     v = prev + (end - prev) * (its.length ? dn / its.length : 0);
     return { v: v, i: i, st: st, left: its.length - dn };
@@ -9729,7 +9817,7 @@ function wkStat(off) {
   var ks = wkDays(off), H = histObj(), r = { k: 0, act: 0, les: 0, nw: 0, lis: 0, spk: 0, days: ks, per: [] };
   ks.forEach(function (k) { var v = S.days[k] || 0; r.k += v; if (v > 0) r.act++; r.per.push(v); var h = H[k] || {}; r.nw += (H[k] && H[k].nw) || 0; r.lis += h.lis || 0; r.spk += h.spk || 0; });
   var t0 = new Date(ks[0] + 'T00:00:00').getTime(), t1 = new Date(ks[6] + 'T23:59:59').getTime();
-  for (var id in S.done) { var t = S.done[id] && S.done[id].t; if (t >= t0 && t <= t1) r.les++; }
+  for (var id in S.done) { if (/^fs?-/.test(id)) continue; var t = S.done[id] && S.done[id].t; if (t >= t0 && t <= t1) r.les++; }
   return r;
 }
 function wkErrs() {
@@ -13554,6 +13642,7 @@ function kaStrip() {
   merge = function (Rm) {
     _m(Rm);
     if (!Rm || Rm.v !== 1) return;
+    if (!S.rec.fsv || !(Rm.rec && Rm.rec.fsv)) nytOld(true);
     ['msg', 'dw', 'pcd', 'szl', 'un', 'rc', 'lam'].forEach(function (f) {
       var r = Rm[f]; if (!r || typeof r !== 'object' || Array.isArray(r)) return;
       if (!S[f] || typeof S[f] !== 'object' || Array.isArray(S[f])) S[f] = {};
@@ -14703,10 +14792,10 @@ function bkRead(code) {
   });
 }
 function bkApply(o) {
-  var c0 = Object.keys(S.srs).length, l0 = Object.keys(S.done).length;
+  var c0 = Object.keys(S.srs).length, l0 = lesN();
   merge(o.S); if (o.TX && o.TX.length) txMerge(o.TX);
   touch(); saveLocal(); txStore();
-  return [Object.keys(S.srs).length - c0, Object.keys(S.done).length - l0];
+  return [Object.keys(S.srs).length - c0, lesN() - l0];
 }
 function bkStamp() { S.rec.bk = Date.now(); touch(); }
 function copyText(s, box) {
@@ -15664,7 +15753,7 @@ L({ id: 'n12', t: 'Az aspektus', s: 'Amit a magyar igekötő már megtanított n
       { tb: [['Folyamatos', 'Befejezett', 'Magyarul'], ['«pisać»', '«napisać»', 'ír – megír'], ['«czytać»', '«przeczytać»', 'olvas – elolvas'], ['«robić»', '«zrobić»', 'csinál – megcsinál'], ['«jeść»', '«zjeść»', 'eszik – megeszik'], ['«pić»', '«wypić»', 'iszik – megiszik'], ['«płacić»', '«zapłacić»', 'fizet – kifizet'], ['«uczyć się»', '«nauczyć się»', 'tanul – megtanul']] },
       { mf: 'Az angol és a francia anyanyelvűek évekig szenvednek ezzel. Neked megvan: a magyar igekötős ige nagyjából a lengyel befejezett ige. «Pisałem list.» = Levelet írtam. «Napisałem list.» = Megírtam a levelet. Mivel a lengyelben nincs névelő, az aspektus a határozottságból is átvesz valamit, pont ahogy a magyar fordítás mutatja.' }],
     ['Nem mindig előtag', { tb: [['Folyamatos', 'Befejezett', 'Magyarul'], ['«kupować»', '«kupić»', 'vásárol – megvesz'], ['«dawać»', '«dać»', 'ad – odaad'], ['«otwierać»', '«otworzyć»', 'nyit – kinyit'], ['«zamykać»', '«zamknąć»', 'zár – bezár'], ['«wstawać»', '«wstać»', 'kel – felkel'], ['«brać»', '«wziąć»', 'vesz – elvesz'], ['«mówić»', '«powiedzieć»', 'beszél – megmond'], ['«widzieć»', '«zobaczyć»', 'lát – meglát']] },
-      'Néha képzőcsere, néha teljesen más tő. Ezeket párban érdemes megtanulni; a Ragozóteremben külön gyakorolhatod.'],
+      'Néha képzőcsere, néha teljesen más tő. Ezeket párban érdemes megtanulni; a Ragozásnál külön gyakorolhatod.'],
     ['Mikor melyik', { ex: [['Czytałem książkę dwie godziny.', 'Két órán át olvastam a könyvet. (időtartam)'], ['Codziennie piję kawę.', 'Mindennap iszom kávét. (szokás)'], ['Przeczytałem książkę.', 'Elolvastam a könyvet. (kész)'], ['Kiedy czytałem, zadzwonił telefon.', 'Amikor éppen olvastam, megszólalt a telefon.']] },
       { mf: 'Finomság: a magyarban a hátravetett igekötő folyamatot jelez. „Éppen mentem át az úton, amikor…" = «Przechodziłem przez ulicę, kiedy…» (folyamatos). „Átmentem az úton." = «Przeszedłem przez ulicę.» (befejezett).' },
       'Tagadásnál is megy a párhuzam: «Nie czytałem tej książki.» = Nem olvastam. «Nie przeczytałem tej książki.» = Nem olvastam el.']
