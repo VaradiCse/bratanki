@@ -2614,7 +2614,7 @@ body.kr .jr-leg.next .jr-veh{background:var(--act);color:#FFF9EC}
 body.kr .jr-veh{border-radius:7px}
 /* ----- a lecke ----- */
 body.kr .kr-lh{display:flex;align-items:stretch;gap:14px;padding:0 0 0 0;overflow:hidden;min-height:104px}
-body.kr .kr-lp{flex:none;width:118px;background:url(k/ny-1.webp) 91% 88%/318% auto}
+body.kr .kr-lp{flex:none;width:118px;background-repeat:no-repeat}
 :root[data-theme="dark"] body.kr .kr-lp{filter:brightness(.84) saturate(.96)}
 body.kr .kr-lh .grow{align-self:center;padding:12px 0}
 body.kr .kr-lh b{display:block;font:700 20px/1.2 var(--f-pl)}
@@ -2746,6 +2746,25 @@ body.kr .sc-l,body.kr .nyt-mm{border-radius:6px}
 body.kr .card div>.pl{overflow-wrap:break-word}
 @media (max-width:419px){body.kr .mtile{padding:11px 12px 11px 14px;grid-template-columns:24px minmax(0,1fr);column-gap:8px}body.kr .mtile .tr-i{width:24px}body.kr .mtile .tr-i svg{width:22px;height:22px}body.kr .mtile b{font-size:15.5px}}
 @media (max-width:345px){body.kr .mtile{padding-inline:10px;column-gap:6px}body.kr .mtile b{font-size:13.5px}}
+/* v79: az Útlevél mint kilyukasztott vonatjegy */
+.vj{background:var(--card);border:1px solid var(--edge);border-radius:7px;overflow:hidden;box-shadow:var(--shadow-1)}
+.vj-f{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--redb);color:#FFF4DF;padding:12px 18px}
+.vj-f b{font:700 22px/1.1 var(--f-pl)}.vj-f span{font-size:14.5px}
+.vj-l{position:relative;padding:5px 0}
+.vj-s{position:relative;width:100%;display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:14px;align-items:center;min-height:50px;padding:7px 18px;border:0;border-bottom:1.5px dashed var(--perf);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.vj-s i{width:24px;height:24px;border-radius:50%;border:2px solid var(--perf)}
+.vj-s.k i{background:var(--paper);border-color:transparent;box-shadow:inset 1px 3px 4px rgba(30,8,6,.62),0 0 0 1px var(--edge)}
+.vj-n{font-size:16.5px}.vj-s.k .vj-n{font-weight:700}
+.vj-n em{display:flex;white-space:nowrap;align-items:center;gap:4px;font:500 13px/1.3 var(--f-ui);color:var(--tokaj)}.vj-n em svg{width:14px;height:14px}
+.vj-s small{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.vj-s .vj-d{color:var(--good);border:1.5px solid currentColor;border-radius:3px;padding:2px 7px;transform:rotate(-3deg);font-weight:600}
+.vj-s.most{background:var(--soft)}.vj-s.most i{border-color:var(--redb)}
+.vj-s:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.vj-s::before,.vj-s::after{content:"";position:absolute;bottom:-9px;width:17px;height:17px;border-radius:50%;background:var(--paper);border:1px solid var(--edge);box-sizing:border-box;z-index:1}
+.vj-s::before{left:-9.500px}.vj-s::after{right:-9.500px}
+.vj-s:not(:nth-child(4n))::before,.vj-s:not(:nth-child(4n))::after,.vj-s:last-child::before,.vj-s:last-child::after{display:none}
+.vj-s:last-child{border-bottom:0}
+.vj-v{height:30px;margin:4px 18px 16px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 5px,var(--ink) 5px 6px,transparent 6px 10px,var(--ink) 10px 13px,transparent 13px 15px)}
 /* v77: Lektor mód */
 .lk-box{display:flex;flex-direction:column;gap:14px}
 body.kr .lk-seg{padding:0 2px}
@@ -2775,6 +2794,33 @@ body.kr .lk-seg i.most{box-shadow:0 0 0 2px var(--paper),0 0 0 3.5px var(--red)}
 .lk-l small{display:block;margin-top:3px;font-size:14px;color:var(--muted)}
 .lk-t{flex:none;width:84px;padding:5px 4px;border-radius:4px;background:var(--soft);font-size:13.5px;font-weight:600;text-align:center}
 .lk-t.jo{background:var(--act);color:#FFF9EC}.lk-t.hibas{background:var(--redb);color:#FFF9EC}.lk-t.nem{background:var(--gold);color:var(--gold-ink)}
+/* v79: Képaláírás */
+.ka-box{gap:14px}
+body.kr .ka-box .kr-seg{padding:0 2px}
+body.kr .ka-box .kr-seg i.x{background:var(--redb)}
+.card.ka-lap{padding-top:12px}
+.ka-kep{border-radius:4px;overflow:hidden;margin:0 -6px 14px;background:var(--soft);box-shadow:0 0 0 1px var(--edge)}
+.ka-kep svg{display:block;width:100%;aspect-ratio:16/9;height:auto}
+:root[data-theme="dark"] .ka-kep svg{filter:brightness(.88) saturate(.96)}
+.ka-ker{font:700 20px/1.25 var(--f-pl);margin:0}
+.ka-hu{margin:0 0 10px;font-size:16px}
+.ka-val{display:flex;flex-direction:column;gap:9px}
+.ka-val button{min-height:52px;padding:11px 15px;border:1.5px solid var(--line);border-radius:11px;background:var(--card);color:var(--ink);font:500 18px/1.35 var(--f-pl);text-align:left;cursor:pointer}
+.ka-val button.jo{background:var(--act);border-color:var(--act);color:#FFF9EC;font-weight:700}
+.ka-val button.ro{background:var(--karm-soft);border-color:var(--karm);color:var(--wrong-ink)}
+.ka-val button.el{color:var(--muted)}
+.ka-sor{display:flex;flex-wrap:wrap;gap:7px;align-items:center;min-height:58px;padding:8px 9px;border:1.5px dashed var(--perf);border-radius:7px;background:var(--soft)}
+.ka-sor.jo{border:1.5px solid var(--act)}.ka-sor.ro{border:1.5px solid var(--karm)}
+.ka-dar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 14px}
+.ka-sor button,.ka-dar button{min-height:44px;padding:7px 13px;border:1.5px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:600 18px/1.25 var(--f-pl);cursor:pointer}
+.ka-dar button:disabled{opacity:.28;cursor:default}
+.ka-val button:focus-visible,.ka-sor button:focus-visible,.ka-dar button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.ka-ert{margin-top:15px;padding-top:14px;background:repeating-linear-gradient(90deg,var(--perf) 0 5px,transparent 5px 10px) left top/100% 1.5px no-repeat}
+.ka-ert>b{display:block;font:700 20px/1.25 var(--f-pl)}
+.ka-ert.jo>b{color:var(--good)}.ka-ert.ro>b{color:var(--red)}
+.ka-ert p{margin:6px 0 0;font-size:18px}.ka-ert p.small{font-size:15.5px;color:var(--muted)}
+.ka-ert .textlink{display:inline-block;padding:9px 0;font-size:15px}
+.ka-ert .btn{margin-top:6px}
 </style>
 </head>
 <body>
@@ -3289,7 +3335,7 @@ function route() {
 }
 function go(h) { if (location.hash === '#' + h) route(); else location.hash = h; }
 function setTabs() {
-  var map = { tablazatok: 'gyakorlas', ellenorizendo: 'gyakorlas', lektor: 'gyakorlas', magyarul: 'gyakorlas', mondatlift: 'gyakorlas', szocsaladok: 'gyakorlas', szocsalad: 'gyakorlas', ma: 'ma', olvasas: 'olvasas', gyakorlas: 'gyakorlas', konyvtar: 'gyakorlas', ut: 'ut', lecke: 'ut', edzes: 'gyakorlas', kiejtes: 'gyakorlas', szokereso: 'gyakorlas', labor: 'gyakorlas', olvaso: 'olvasas', szolasok: 'olvasas', szolasjatek: 'olvasas', tanar: 'zseb', jatek: 'gyakorlas', szotar: 'gyakorlas', zseb: 'zseb', kezm: 'zseb', haladas: 'ma', naplo: 'zseb', hz: 'zseb', sajat: 'olvasas', szoveg: 'olvasas', tarsoly: 'ma', meres: 'gyakorlas', felfedezo: 'gyakorlas', parok: 'gyakorlas', hallas: 'gyakorlas', valodi: 'gyakorlas', utana: 'gyakorlas', kapocs: 'gyakorlas', ragozo: 'gyakorlas', hallgat: 'gyakorlas', kanon: 'olvasas', kn: 'olvasas', nyelvtan: 'olvasas', nyk: 'gyakorlas', nyt: 'olvasas', tejossz: 'olvasas', iras: 'olvasas', vizsga: 'gyakorlas', beszed: 'gyakorlas', tortenet: 'olvasas', hibaim: 'gyakorlas', utlevel: 'ut', varos: 'ut', naptar: 'olvasas', uzenetek: 'olvasas', uzenet: 'olvasas', torpek: 'olvasas', kepeslapok: 'olvasas', kepeslap: 'olvasas', szalak: 'olvasas', unnepek: 'olvasas', unnep: 'olvasas', konyha: 'olvasas', recept: 'olvasas', lamaniec: 'gyakorlas' };
+  var map = { tablazatok: 'gyakorlas', ellenorizendo: 'gyakorlas', lektor: 'gyakorlas', kepalairas: 'gyakorlas', magyarul: 'gyakorlas', mondatlift: 'gyakorlas', szocsaladok: 'gyakorlas', szocsalad: 'gyakorlas', ma: 'ma', olvasas: 'olvasas', gyakorlas: 'gyakorlas', konyvtar: 'gyakorlas', ut: 'ut', lecke: 'ut', edzes: 'gyakorlas', kiejtes: 'gyakorlas', szokereso: 'gyakorlas', labor: 'gyakorlas', olvaso: 'olvasas', szolasok: 'olvasas', szolasjatek: 'olvasas', tanar: 'zseb', jatek: 'gyakorlas', szotar: 'gyakorlas', zseb: 'zseb', kezm: 'zseb', haladas: 'ma', naplo: 'zseb', hz: 'zseb', sajat: 'olvasas', szoveg: 'olvasas', tarsoly: 'ma', meres: 'gyakorlas', felfedezo: 'gyakorlas', parok: 'gyakorlas', hallas: 'gyakorlas', valodi: 'gyakorlas', utana: 'gyakorlas', kapocs: 'gyakorlas', ragozo: 'gyakorlas', hallgat: 'gyakorlas', kanon: 'olvasas', kn: 'olvasas', nyelvtan: 'olvasas', nyk: 'gyakorlas', nyt: 'olvasas', tejossz: 'olvasas', iras: 'olvasas', vizsga: 'gyakorlas', beszed: 'gyakorlas', tortenet: 'olvasas', hibaim: 'gyakorlas', utlevel: 'ut', varos: 'ut', naptar: 'olvasas', uzenetek: 'olvasas', uzenet: 'olvasas', torpek: 'olvasas', kepeslapok: 'olvasas', kepeslap: 'olvasas', szalak: 'olvasas', unnepek: 'olvasas', unnep: 'olvasas', konyha: 'olvasas', recept: 'olvasas', lamaniec: 'gyakorlas' };
   var a = document.querySelectorAll('#tabs a'), ti = -1;
   for (var i = 0; i < a.length; i++) {
     if (a[i].getAttribute('href') === '#' + ((cur === 'lecke' && TABOV) || map[cur] || '')) { a[i].setAttribute('aria-current', 'page'); ti = i; } else a[i].removeAttribute('aria-current');
@@ -4512,7 +4558,7 @@ ACT.mic = function (a) {
 };
 
 /* v38: képi stíluskalauz („részletes utazási plakát”) – minden új rajz ehhez igazodik */
-var STILUS = "<p class=\"small\"><b>Rétegek.</b> Minden kép három síkból áll. Előtér: a szereplő, pad, lámpa, lomb vagy fenyő keretezi a képet. Középtér: a helyszín fő épülete vagy tája, pontos, felismerhető formával. Háttér: távoli város vagy hegyek, halványabb és hűvösebb színnel. A síkok között párasáv ad mélységet.</p><p class=\"small\"><b>Fények.</b> Egy fényforrás, egy irány: a nap vagy a hold mindig látszik. Minden tömegnek van világos és árnyékos oldala, a figurák és tárgyak vetett árnyéka a fénnyel ellentétes irányba dől. Este és éjjel az ablakok és lámpák világítanak: fényudvar körülöttük, fénytócsa a földön.</p><p class=\"small\"><b>Paletta.</b> Meleg plakátszínek: krém, okker, téglavörös, palakék, fenyőzöld. A napszak egyetlen szűrővel hangolja át őket: a hajnal rózsás, a nappal tiszta, az alkony narancs és lila, az éj mélykék meleg fényekkel, az eső szürkéskék. Az ég színátmenet, nem sávos. Tiszta fekete és tiszta fehér nincs.</p><p class=\"small\"><b>Részletesség.</b> Az épületeken párkány, ablakkeret, boltív, szobor; a talajon távlatban sűrűsödő kockakő vagy rét. Minden képen van élet: járókelők, madarak, lámpa, pad, jármű. A fő motívum körül marad levegő. Halk papírszemcse és a sarkok felé enyhe sötétülés fogja össze a képet.</p><p class=\"small\"><b>Szereplők.</b> Mindig ugyanazok, ugyanúgy. Máté: piros dzseki, farmer, zöld hátizsák, barna haj, keze a pánton. Kinga: zöld kabát, sárga sál, fényképezőgép. Kasia: piros barett, türkiz kabát. Staszek: góralkalap, fehér posztókabát, fokos. A nagymama: piros pöttyös kendő, kosár. Bence: sötétkék kabát, piros sál, aktatáska. Egyszerű arc (szem, szemöldök, száj); a járókelők kicsik, arc nélkül.</p><p class=\"small\"><b>Tiltások.</b> A képen nincs szöveg, betű vagy szám (táblán és cégéren is csak csíkok). Semmi nem lóg ki a keretből. A villamosnak nincs fekete kereke: kötény takarja. Nincs fénykép és nincs valódi ember képmása. Bem nem szerepel az Út képein. A kép nem lehet nehezebb a korábbinál: az ismétlődő elemek egyszer vannak megrajzolva.</p>";
+var STILUS = "<p class=\"small\"><b>Alapötlet.</b> Egy vonatút, amelyen valaki szerelmes lett. Romantikus hang, egy csipet iróniával.</p><p class=\"small\"><b>Színek.</b> Piros, fenyőzöld, csontfehér, arany. A címek betűje Półtawski Nowy, a folyó szövegé Signika.</p><p class=\"small\"><b>Forma.</b> Minden kártya vonatjegy: kétoldalt kis kivágás, köztük szaggatott tépővonal, felül piros él. A fő gomb zöld jegy.</p><p class=\"small\"><b>Nyitókép.</b> Kilátás a vonatablakból: elöl az asztalon a jegy, a tea, a fényképezőgép és a zöld hátizsák, mellettük az állomás apró emléke. A táj állomásonként más. Az Úton viszont mindig a város saját képe látszik.</p><p class=\"small\"><b>Rétegek és fények.</b> Előtér, középtér, háttér, a távolság felé halványabb színekkel. Egy fényforrás, minden tömegnek van világos és árnyékos oldala. Este az ablakok és a lámpák világítanak. Finom szemcse fogja össze a képet.</p><p class=\"small\"><b>Szereplők.</b> Mindig ugyanazok, ugyanúgy: Máté piros dzsekiben, Kinga zöld kabátban és sárga sállal, nála a fényképezőgép.</p><p class=\"small\"><b>Tiltások.</b> A képen nincs cím vagy felirat. Semmi nem lóg ki a keretből. Nincs valódi ember képmása. Bem nem szerepel az Út képein. Lapos, üres rajz nincs.</p>";
 /* ---------- Beállítások ---------- */
 function seg(key, opts, curv) { return '<div class="seg">' + opts.map(function (o) { return '<button data-a="set" data-k="' + key + '" data-v="' + o[0] + '" aria-pressed="' + (String(curv) === String(o[0])) + '">' + o[1] + '</button>'; }).join('') + '</div>'; }
 ROUTES.beallitasok = function () {
@@ -8140,7 +8186,7 @@ function goalChip(st, td, goal) {
 function greet() { var h = new Date().getHours(); return h >= 18 || h < 4 ? ['Dobry wieczór!', 'Jó estét!'] : ['Dzień dobry!', 'Jó napot!']; }
 ROUTES.ma = function () {
   var st = streak(), td = today(), g = greet(), goal = S.goal || 30, did = td > 0;
-  var line = !S.xp ? 'Az első lecke öt perc. Kezdjük.' : st > 1 ? (did ? st + '. napja tanulsz egyhuzamban.' : st + ' napos a sorozatod, ma még nem tanultál.') : did ? 'Ma már tanultál. Szép munka.' : 'Ma még nem tanultál.';
+  var line = !S.xp ? 'Az első lecke öt perc. Beszállás!' : st > 1 ? (did ? st + '. napja vagy úton, egyhuzamban.' : st + ' napja vagy úton, ma még nem szálltál fel.') : did ? 'Ma már utaztál egyet. Szép menet volt.' : 'Ma még a peronon állsz.';
   var h = '<div class="mtop">' + MARK + '<span class="mt-brand">Bratanki</span>' + goalChip(st, td, goal) + '<button class="iconbtn" data-a="go" data-h="beallitasok" aria-label="Beállítások">' + I.gear + '</button></div>'
     + maHero(g, line) + '<div class="stack">' + maSearchBox();
   if (typeof onbCard === 'function' && onbNeeded()) h += onbCard();
@@ -8804,7 +8850,8 @@ function libGroups() {
     toolRow({ h: 'vizsga', i: I.medal, t: 'Vizsgaszimulátor', s: (typeof vzSummary === 'function' && vzSummary()) || 'A1-től C2-ig, hivatalos szerkezet' }),
     toolRow({ a: 'duel', i: I.swords, t: 'Szablyapárbaj', s: S.rec.duel ? 'rekordod: ' + S.rec.duel + ' pont' : 'hatvan másodperc' }),
     typeof ACT.rejt === 'function' ? toolRow({ a: 'rejt', i: I.photo, t: 'Rejtvény', s: gmBest('rejt') ? 'rekordod: ' + gmBest('rejt') + ' / 10' : 'kép és emoji vegyesen: mit rejt? tíz kérdés a Kincstárból', k: 'emoji kep foto jatek rejtveny' }) : '',
-    typeof ROUTES.szokereso === 'function' ? toolRow({ h: 'szokereso', i: I.grid5, t: 'Szókereső', s: (S.rec.gm || {}).szk ? 'megoldott rácsok: ' + S.rec.gm.szk : 'betűrács a tanult szavaidból, óra nélkül', k: 'szokereso racs jatek betu' }) : '']);
+    typeof ROUTES.szokereso === 'function' ? toolRow({ h: 'szokereso', i: I.grid5, t: 'Szókereső', s: (S.rec.gm || {}).szk ? 'megoldott rácsok: ' + S.rec.gm.szk : 'betűrács a tanult szavaidból, óra nélkül', k: 'szokereso racs jatek betu' }) : '',
+    toolRow({ h: 'kepalairas', i: I.felirat, t: 'Képaláírás', s: kaN() ? kaN() + ' / ' + KAL.length + ' kép megvan' : 'kép a történetből: melyik felirat illik alá?', k: 'kepalairas felirat kep tortenet mondat jatek' })]);
   return G;
 }
 function libSearch(ph) {
@@ -9600,7 +9647,7 @@ function passCheck() {
   S.pass = S.pass || {};
   var nw = [];
   STAGES.forEach(function (st, i) { if (!S.pass[stK(i)] && stageDone(st)) { S.pass[stK(i)] = passDate(st, i); nw.push(st.name); } });
-  if (nw.length) { touch(); setTimeout(function () { toast('Új pecsét az útlevélben: ' + nw.join(', ')); snd('fin'); }, 700); }
+  if (nw.length) { touch(); setTimeout(function () { toast('A kalauz kilyukasztotta a jegyedet: ' + nw.join(', ')); snd('fin'); }, 700); }
 }
 function passLine() {
   var n = passN();
@@ -26050,9 +26097,84 @@ ROUTES.ellenorizendo = function () {
   _ell77();
   var p = view.querySelector('.stack>p'); if (p) p.insertAdjacentHTML('afterend', '<a class="btn wide" href="#lektor">Lektor mód</a>');
 };
+/* ---------- v79: Képaláírás – az app saját gyakorlója ----------
+   KAL: [történetrész, állomás, rész sorszáma, felirat darabokban, magyarul, [feliratok, amelyek erre a képre is igazak lehetnének]].
+   Az 1–5. állomás képeihez választani kell; a 6.-tól, és amit egyszer már eltaláltál, azt össze kell rakni. S.rec.ka = { rész: hányszor sikerült }. */
+var KAL = [["p1",0,1,"Przed dworcem|stoi|żółty|tramwaj.","A pályaudvar előtt egy sárga villamos áll.",[13]],["p2",0,2,"Na ławce|jest|plecak.","A padon van egy hátizsák.",[3,13]],["p5",0,5,"Na ławce|jest|małe|zdjęcie.","A padon van egy kis fénykép.",[3,13]],["p6",0,6,"Jest noc,|a na niebie|świeci|księżyc.","Éjszaka van, és az égen süt a hold.",[0,13]],["p8",0,8,"W pokoju|jest lampa,|dywan|i dużo książek.","A szobában van egy lámpa, egy szőnyeg és sok könyv.",[3,13]],["p11",1,1,"Na szczytach|leży|jeszcze|śnieg.","A csúcsokon még hó van.",[2]],["p14",1,4,"Kuchnia jest duża.|W piecu|pali się|ogień.","A konyha nagy. A kályhában ég a tűz.",[3,13]],["p15",1,5,"Na stole|w kuchni|leży|list.","A konyhában az asztalon egy levél van.",[6]],["p17",1,7,"Po jeziorze|pływają|białe|żaglówki.","A tavon fehér vitorlások úsznak.",[5,24]],["p18",1,8,"Po południu|pada|deszcz.","Délután esik az eső.",[5]],["p21",2,1,"Na Rynku|stoi|biały koń|z dorożką.","A Főtéren egy fehér ló áll, konflissal.",[47,55]],["p23",2,3,"Dziewczyna|ma rude włosy|i czerwony|beret.","A lánynak vörös haja és piros svájcisapkája van.",[34]],["p27",2,7,"Pod zamkiem|stał|smok|z żelaza.","A vár alatt egy vassárkány állt.",[8,13,40]],["p28",2,8,"Jest wieczór|i w oknach|palą się|światła.","Este van, és az ablakokban égnek a fények.",[3,11]],["p29",2,9,"Na ceglanych|ścianach|tańczyły|kolorowe|światła.","A téglafalakon színes fények táncoltak.",[3,13]],["p31",3,1,"Na wzgórzu|stoi|biały klasztor|z wysoką|wieżą.","A dombon fehér kolostor áll, magas toronnyal.",[40]],["p34",3,4,"Przed domem|rosną|wysokie|słoneczniki.","A ház előtt magas napraforgók nőnek.",[]],["p35",3,5,"Na stole|stoi|talerz|pierogów.","Az asztalon egy tányér pirog áll.",[6]],["p37",3,7,"Słońce|już zachodzi,|a babcia|stoi|w ogrodzie.","Már lemegy a nap, és a nagymama a kertben áll.",[13,16]],["p40",3,10,"Máté|jedzie|pociągiem|sam.","Máté egyedül utazik a vonaton.",[5]],["p42",4,2,"Mały krasnal|z brązu|stoi|na placu.","Egy kis bronztörpe áll a téren.",[45]],["p43",4,3,"Máté|jest sam|w sali|pełnej|obrazów.","Máté egyedül van egy képekkel teli teremben.",[]],["p44",4,4,"Tomek|ma żółtą kurtkę|i niebieską|czapkę.","Tomeknek sárga dzsekije és kék sapkája van.",[]],["p46",4,6,"Kinga i Máté|stoją|nad rzeką|o zachodzie|słońca.","Kinga és Máté a folyónál állnak naplementekor.",[8,13]],["p47",4,7,"Na ławce|leży|stary|aparat|fotograficzny.","A padon egy régi fényképezőgép hever.",[8,13]],["p52",5,4,"Przed białym|ratuszem|stoją|Kinga i Máté.","A fehér városháza előtt Kinga és Máté áll.",[15]],["p602",5,2,"Nocnym|pociągiem|jadą|tylko|we dwoje.","Az éjszakai vonaton csak kettesben utaznak.",[3,5,13]],["p53",5,6,"Kelnerka|w białym fartuchu|stoi|obok Mátégo.","Egy fehér kötényes pincérnő áll Máté mellett.",[34]],["p54",5,8,"Dwaj koledzy|stoją|na ulicy|pełnej|kolorowych|kamienic.","Két barát áll egy színes házakkal teli utcán.",[13]],["p55",5,10,"Jest noc|i Máté|jest sam|w pokoju.","Éjszaka van, és Máté egyedül van a szobában.",[3,4,13]],["p57",6,3,"W porcie|widać|czerwony dźwig|i biały|statek.","A kikötőben egy piros darut és egy fehér hajót látni.",[8,15,25,36]],["p702",6,2,"Starsza pani|w fartuchu|jedzie|z Mátém|pociągiem.","Egy kötényes idős hölgy utazik Mátéval a vonaton.",[5]],["p709",6,9,"Kinga i Máté|stoją|w pokoju|obok wysokiej|lampy.","Kinga és Máté a szobában áll, egy magas lámpa mellett.",[4,9]],["p708",6,8,"Nad rzeką|jest już ciemno,|świecą|tylko|latarnie.","A folyónál már sötét van, csak a lámpák világítanak.",[3,8,13]],["p60",6,10,"W kawiarni|podłoga|jest w czarno-białą|kratkę.","A kávézóban fekete-fehér kockás a padló.",[]],["p61",7,1,"O świcie|niebo nad morzem|robi się|różowe.","Hajnalban a tenger fölött rózsaszín lesz az ég.",[8,38]],["p62",7,3,"Nad wodą|stoi|stary|drewniany|żuraw.","A vízparton egy régi fadaru áll.",[8,30,45]],["p63",7,5,"Babcia|w czerwonej chustce|ogląda|z Mátém|obrazy.","A piros kendős nagymama Mátéval nézi a képeket.",[]],["p806",7,6,"Za plażą|widać|latarnię morską|w biało-czerwone|pasy.","A strand mögött egy piros-fehér csíkos világítótorony látszik.",[8]],["p808",7,8,"Wieczorem|Kinga i Máté|są sami|w kawiarni.","Este Kinga és Máté kettesben van a kávézóban.",[3,13,34,48]],["p67",8,3,"Na zielonym|wzgórzu|stoi|czerwona wieża|z flagą.","A zöld dombon piros torony áll, zászlóval.",[15]],["p66",8,1,"Babcia i Máté|idą|nocą|pustą|drogą.","A nagymama és Máté éjjel egy üres úton megy.",[3,13,50,53]],["p908",8,8,"Na stole|czeka|tort|ze świeczkami.","Az asztalon gyertyás torta vár.",[6]],["p902",8,2,"O świcie|Máté|czeka|sam|na peronie.","Hajnalban Máté egyedül vár a peronon.",[]],["p69",8,7,"W galerii|są we troje:|Kasia,|Máté i Kinga.","A galériában hárman vannak: Kasia, Máté és Kinga.",[11]],["p72",9,3,"Kinga i Máté|stoją|przed bramą|z czerwonej|cegły.","Kinga és Máté egy vörös téglás kapu előtt áll.",[]],["p1002",9,2,"Za oknem|pociągu|słońce|chowa się|za górami.","A vonat ablakán túl a nap a hegyek mögé bújik.",[5,13,26]],["p1004",9,4,"Dorożka|z białym koniem|czeka|na turystów|obok kościoła.","A fehér lovas konflis turistákra vár a templom mellett.",[10,55]],["p74",9,7,"Jest noc,|a za oknem kawiarni|świeci|księżyc.","Éjszaka van, és a kávézó ablakán túl süt a hold.",[3,13,34,39]],["p75",9,10,"W nocy|Kinga|jest sama|w pokoju.","Éjjel Kinga egyedül van a szobában.",[3,4,13]],["p76",10,1,"Wzdłuż|prostej drogi|rosną|wysokie|topole.","Az egyenes út mentén magas nyárfák nőnek.",[1]],["p77",10,3,"Obok białego|dworu|rośnie|ogromna,|stara lipa.","A fehér udvarház mellett egy hatalmas, öreg hársfa nő.",[25]],["p78",10,4,"O zachodzie|słońca|biały dwór|robi się|różowy.","Naplementekor a fehér udvarház rózsaszínre vált.",[13,25,51]],["p1109",10,9,"Idą|we dwoje|pustą drogą,|a nad nimi|świeci księżyc.","Kettesben mennek az üres úton, és fölöttük süt a hold.",[3,13,50]],["p1106",10,6,"W muzeum|jest ich troje:|Kinga,|Máté|i starsza pani.","A múzeumban hárman vannak: Kinga, Máté és egy idős hölgy.",[]],["p82",11,3,"Na placu|przed zamkiem|stoi|wysoka|kolumna.","A vár előtti téren egy magas oszlop áll.",[]],["p83",11,6,"Mimo deszczu|ktoś|wyprowadza|psa|na spacer.","Az eső ellenére valaki kutyát sétáltat.",[9,55]],["p84",11,8,"Babcia|stoi|razem z nimi|na peronie.","A nagymama együtt áll velük a peronon.",[]],["p1207",11,7,"Na dworze|jest szaro,|a Máté|został sam|w domu.","Kint szürkeség van, Máté pedig egyedül maradt otthon.",[4,9]],["p85",11,10,"Na wystawie,|obok wielkich obrazów,|stoi|małe|zdjęcie.","A kiállításon, a nagy képek mellett, egy kis fénykép áll.",[2,13]]];
+var KA = null;
+function kaRec() { if (!S.rec.ka || typeof S.rec.ka !== 'object' || Array.isArray(S.rec.ka)) S.rec.ka = {}; return S.rec.ka; }
+function kaPl(x) { return x[3].replace(/\|/g, ' '); }
+function kaN() { var r = kaRec(); return KAL.filter(function (x) { return r[x[0]]; }).length; }
+function kaImg(id) { return '<div class="ka-kep"><svg viewBox="0 0 320 180" role="img" aria-label="Kép a történetből">' + scnSvg(String(ST_SP[id])) + '</svg></div>'; }
+function kaNew() {
+  var r = kaRec(), mx = tOpen() ? 11 : Math.max(1, curStage() + 1), idx = KAL.map(function (x, i) { return i; }).filter(function (i) { return KAL[i][1] <= mx; });
+  var uj = idx.filter(function (i) { return !r[KAL[i][0]]; }).slice(0, 14), regi = shuffle(idx.filter(function (i) { return r[KAL[i][0]]; })).sort(function (a, b) { return r[KAL[a][0]] - r[KAL[b][0]]; });
+  var q = shuffle(uj).slice(0, 10); q = q.concat(regi.slice(0, 10 - q.length));
+  KA = { q: q.map(function (i) {
+    var x = KAL[i], rak = x[1] >= 5 || !!r[x[0]], o = { i: i, rak: rak };
+    if (rak) { var n = x[3].split('|').length, s; do { s = shuffle(x[3].split('|').map(function (c, k) { return k; })); } while (n > 2 && s.every(function (k, j) { return k === j; })); o.s = s; o.v = []; }
+    else o.o = shuffle([i].concat(shuffle(KAL.map(function (y, k) { return k; }).filter(function (k) { return k !== i && x[5].indexOf(k) < 0 && KAL[k][1] <= Math.max(4, x[1] + 1); })).slice(0, 2)));
+    return o;
+  }), i: 0, ok: 0 };
+}
+function kaDraw() {
+  var g = KA, n = g.q.length, veg = g.i >= n;
+  var h = topBar('Képaláírás', veg ? 'Vége' : (g.i + 1) + '. kép, összesen ' + n, 'gyakorlas') + '<div class="stack ka-box"><div class="kr-seg" aria-hidden="true">' + g.q.map(function (q) { return '<i class="' + (q.d ? (q.jo ? 'k' : 'x') : '') + '"></i>'; }).join('') + '</div>';
+  if (veg) {
+    h += '<section class="card col"><h3>' + (g.ok === n ? 'Minden csatlakozást elértél.' : g.ok * 2 >= n ? 'Megérkeztél, pár perc késéssel.' : 'Ez zötyögős út volt.') + '</h3><p>' + g.ok + ' képhez találtad meg elsőre a feliratot a ' + n + ' közül. Eddig ' + kaN() + ' / ' + KAL.length + ' kép van meg.</p><button class="btn wide" data-a="ka-uj">Új kör</button><a class="btn wide alt" href="#gyakorlas">Vissza a gyakorláshoz</a></section></div>';
+    view.innerHTML = h; return;
+  }
+  var q = g.q[g.i], x = KAL[q.i], c = x[3].split('|');
+  h += '<section class="card ka-lap">' + kaImg(x[0]) + '<p class="ka-ker kr-tl">' + (q.rak ? 'Rakd össze a feliratot.' : 'Melyik felirat illik a képre?') + '</p>';
+  if (q.rak) {
+    h += '<p class="small muted ka-hu">' + esc(x[4]) + '</p><div class="ka-sor' + (q.d ? (q.jo ? ' jo' : ' ro') : '') + '" lang="pl" aria-label="A felirat">' + (q.v.length ? q.v.map(function (k, j) { return '<button data-a="ka-ki" data-j="' + j + '"' + (q.d ? ' disabled' : '') + '>' + esc(c[k]) + '</button>'; }).join('') : '<span class="muted small" lang="hu">Koppints a darabokra sorban.</span>') + '</div>';
+    if (!q.d) h += '<div class="ka-dar" lang="pl">' + q.s.map(function (k) { return '<button data-a="ka-be" data-k="' + k + '"' + (q.v.indexOf(k) >= 0 ? ' disabled' : '') + '>' + esc(c[k]) + '</button>'; }).join('') + '</div><button class="btn wide" data-a="ka-ell"' + (q.v.length === c.length ? '' : ' disabled') + '>Ellenőrzés</button>';
+  } else {
+    h += '<div class="ka-val">' + q.o.map(function (k) { return '<button lang="pl" data-a="ka-v" data-k="' + k + '" class="' + (q.d ? (k === q.i ? 'jo' : k === q.d - 1 ? 'ro' : 'el') : '') + '"' + (q.d ? ' disabled' : '') + '>' + esc(kaPl(KAL[k])) + '</button>'; }).join('') + '</div>';
+  }
+  if (q.d) h += '<div class="ka-ert ' + (q.jo ? 'jo' : 'ro') + '" role="status"><b>' + q.sz + '</b><p><span class="pl" lang="pl" role="button" tabindex="0">' + esc(kaPl(x)) + '</span></p>' + (q.rak ? '' : '<p class="small">' + esc(x[4]) + '</p>') + '<a class="textlink" href="#tortenet-' + x[0] + '">' + (x[1] + 1) + '. fejezet, ' + x[2] + '. rész</a><button class="btn wide" id="ka-kov" data-a="ka-kov">' + (g.i === n - 1 ? 'Eredmény' : 'Következő kép') + '</button></div>';
+  view.innerHTML = h + '</section></div>';
+}
+function kaKesz(q, jo) {
+  q.jo = jo; q.sz = pick(jo ? GOOD : BAD); var r = kaRec(), id = KAL[q.i][0];
+  if (jo) { KA.ok++; r[id] = Math.min(9, (r[id] || 0) + 1); addXp(1); }
+  snd(jo ? 'ok' : 'no'); touch(); kaDraw(); if (canSay(kaPl(KAL[q.i]))) speak(kaPl(KAL[q.i]));
+  var b = el('ka-kov'); if (b) try { b.focus({ preventScroll: true }); b.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+}
+ACT['ka-v'] = function (a) { var q = KA && KA.q[KA.i]; if (!q || q.d) return; var k = +a.getAttribute('data-k'); q.d = k + 1; kaKesz(q, k === q.i); };
+ACT['ka-be'] = function (a) { var q = KA && KA.q[KA.i], y = view.scrollTop; if (!q || q.d) return; var k = +a.getAttribute('data-k'); if (q.v.indexOf(k) < 0) q.v.push(k); kaDraw(); view.scrollTop = y; };
+ACT['ka-ki'] = function (a) { var q = KA && KA.q[KA.i], y = view.scrollTop; if (!q || q.d) return; q.v.splice(+a.getAttribute('data-j'), 1); kaDraw(); view.scrollTop = y; };
+ACT['ka-ell'] = function () { var q = KA && KA.q[KA.i]; if (!q || q.d) return; q.d = 1; kaKesz(q, q.v.every(function (k, j) { return k === j; })); };
+ACT['ka-kov'] = function () { if (!KA) return; stopSpeak(); KA.i++; if (KA.i >= KA.q.length) dayFromSession({ kind: 'prov' }); kaDraw(); view.scrollTop = 0; };
+ACT['ka-uj'] = function () { kaNew(); kaDraw(); view.scrollTop = 0; };
+ROUTES.kepalairas = function () { kaNew(); kaDraw(); };
+I.felirat = svg('<rect x="3" y="3.500" width="18" height="12" rx="1.500"/><path d="M6 12.500l4-4 3 3 2-2 3 3M6 19h12"/>');
+/* ---------- v79: a Karakterlap belső része: nyitóképek állomásonként, szintnevek, hangnem, kilyukasztott jegy ---------- */
+GOOD = ['Pontosan érkezett.', 'Menetrend szerint.', 'Zöld a jelzés, mehetsz.', 'Jó vágányon vagy.', 'Érvényes jegy, jó utat!', 'Valaki már integet a peronról.'];
+BAD = ['Két perc késés. Nézzük meg újra.', 'Rossz vágány. Ide még visszajövünk.', 'Ez most lemaradt a peronon.', 'Egy megállóval túlmentél.', 'A kalauz felvonta a szemöldökét.', 'Integettek, csak nem neked.'];
+['Peronon álló', 'Jegyváltó', 'Felszálló', 'Ablaknál ülő', 'Átszálló', 'Ingázó', 'Bérletes', 'Gyorsvonatos', 'Hálókocsis', 'Kalauz', 'Menetrendismerő', 'Állomásfőnök'].forEach(function (n, i) { RANKS[i][2] = n; });
+/* a látvány helye a képen (a lecke fejlécének kivágásához) */
+var KR_FOK = [[870, 640], [370, 440], [770, 370], [404, 370], [410, 410], [422, 380], [470, 520], [410, 540], [800, 380], [840, 430], [352, 440], [392, 420]];
+var KR_ALT = ['havas hegyek, faház, tó', 'Zakopane télen: a Giewont, fatornyos ház, felvonó', 'Krakkó: a Wawel a Visztula fölött', 'Częstochowa: a Jasna Góra tornya és egy pipacsos mező', 'Wrocław: a dómsziget tornyai és a lámpás híd este', 'Poznań: a városháza és a színes házak a Warta partján', 'Szczecin: palotasor, kikötői daruk, nagy vitorlás', 'Gdańsk: a fadaru és egy régi hajó a Motława vizén', 'Vilnius: a Gediminas-torony és hőlégballonok', 'Lublin: a fehér vár és az óváros holdfényben', 'Czarnolas: udvarház és egy hatalmas hársfa', 'Varsó: óváros, felhőkarcolók és a Visztula este'];
+function krImg(i) { return 'k/ny-' + (i + 1) + '.webp'; }
+function krCrop(i) { var f = KR_FOK[i], W = 380, H = 285; return 'background:url(' + krImg(i) + ') ' + Math.max(0, Math.min(100, (f[0] / 1200 * W - 59) / (W - 118) * 100)).toFixed(1) + '% ' + Math.max(0, Math.min(100, (f[1] / 900 * H - 52) / (H - 104) * 100)).toFixed(1) + '%/' + W + 'px auto'; }
+passLine = function () {
+  var n = passN();
+  return '<a class="card passline" href="#utlevel"><span class="pl-i">' + I.pass + '</span><span class="grow"><b>Útlevél</b><span class="small muted">' + (n ? n + ' / ' + STAGES.length + ' lyuk a jegyeden' : 'a jegyed: minden kész állomásnál kilyukasztják') + '</span></span><span class="go">' + I.chev + '</span></a>';
+};
+ROUTES.utlevel = function () {
+  passCheck();
+  var n = passN(), ci = curStage();
+  var h = topBar('Útlevél', STAGES.length + ' állomásból ' + n + ' kész', 'ut') + '<div class="stack"><section class="vj"><div class="vj-f"><b>Vonatjegy</b><span>' + esc(STAGES[0].name) + ' – ' + esc(STAGES[STAGES.length - 1].name) + '</span></div><div class="vj-l">'
+    + STAGES.map(function (st, i) {
+      var s = stStat(st), done = stageDone(st), ex = typeof examPassed === 'function' && examPassed(i);
+      return '<button class="vj-s' + (done ? ' k' : '') + (!done && i === ci ? ' most' : '') + '" data-a="passgo" data-i="' + i + '" aria-label="' + (i + 1) + '. állomás, ' + esc(st.name) + (done ? ', kész' : ', ' + s.dn + ' tétel kész a ' + s.n + ' közül') + '"><i></i><span class="vj-n">' + esc(st.name) + (ex ? '<em>' + I.star + 'vizsga megvan</em>' : '') + '</span>' + (done ? '<small class="vj-d">' + passDay((S.pass && S.pass[stK(i)]) || passDate(st, i)) + '</small>' : '<small>' + s.dn + ' / ' + s.n + '</small>') + '</button>';
+    }).join('') + '</div><div class="vj-v" aria-hidden="true"></div></section><p class="small muted" style="margin:0 4px">A kalauz akkor lyukasztja ki a jegyedet, amikor az állomás minden leckéje és paklija kész. Az állomásvizsga csillagot ad mellé. Egy állomásra koppintva odajutsz.</p></div>';
+  view.innerHTML = h;
+};
 /* ---------- v75: a Karakterlap szerinti külső – minden képernyőn ---------- */
 (function () {
-  var IMG = 'k/ny-1.webp', IK = '<span class="kr-ik" aria-hidden="true"></span>';
+  var IK = '<span class="kr-ik" aria-hidden="true"></span>';
   /* egyetlen jelkép mindenhol: a zöld hátizsák; az oldalképek fölött a fejléc tömör, a cím csak egyszer szerepel */
   MARK = IK;
   var _tb = topBar; topBar = function () { return _tb.apply(this, arguments).replace(' ov"', '"'); };
@@ -26062,7 +26184,7 @@ ROUTES.ellenorizendo = function () {
   maHero = function (g, line) {
     var ci = curStage(), st = STAGES[ci], nx = typeof nextItem === 'function' ? nextItem() : null;
     var go = nx ? '<a class="mh-go" href="#lecke-' + nx.id + '"><span class="kr-gt"><span class="mh-gk">' + (S.xp ? 'Folytasd az Úton' : 'Kezdd itt') + '</span><span class="mh-gt">' + soft(nx.t) + '</span></span><span class="mh-ga">' + I.chev + '</span></a>' : '';
-    return '<section class="kr-hero"><img src="' + IMG + '" width="1200" height="900" alt="Kilátás egy vonatablakból: havas hegyek, faház, tó; az asztalon vonatjegy, tea, fényképezőgép és zöld hátizsák" fetchpriority="high" decoding="async"></section>'
+    return '<section class="kr-hero"><img src="' + krImg(ci) + '" width="1200" height="900" alt="Kilátás egy vonatablakból. ' + KR_ALT[ci] + '; az asztalon vonatjegy, tea, fényképezőgép és zöld hátizsák" fetchpriority="high" decoding="async"></section>'
       + '<div class="kr-gr"><span class="mh-st">' + (ci + 1) + '. állomás · ' + esc(st.name) + '</span><p class="hello"><span class="pl" lang="pl" role="button" tabindex="0">' + g[0] + '</span></p><p class="hello-hu">' + g[1] + ' ' + line + '</p>' + go + '</div>';
   };
   /* a következő történetrész jegye: ugyanoda visz, mint a Történet csempe */
@@ -26095,7 +26217,7 @@ ROUTES.ellenorizendo = function () {
   vItem = function (id) {
     _vi(id);
     var it = itemById(id), st = stageOf(id), p = view.querySelector('.lesson>p.muted');
-    if (p) p.outerHTML = !it || !st || !it.s ? p.outerHTML : '<section class="card kr-lh"><span class="kr-lp" aria-hidden="true"></span><span class="grow"><small>' + (STAGES.indexOf(st) + 1) + '. állomás · ' + esc(st.name) + '</small><b>' + fmt(it.s) + '</b></span><span class="kr-lc" aria-hidden="true"><i></i></span></section>';
+    if (p) p.outerHTML = !it || !st || !it.s ? p.outerHTML : '<section class="card kr-lh"><span class="kr-lp" aria-hidden="true" style="' + krCrop(STAGES.indexOf(st)) + '"></span><span class="grow"><small>' + (STAGES.indexOf(st) + 1) + '. állomás · ' + esc(st.name) + '</small><b>' + fmt(it.s) + '</b></span><span class="kr-lc" aria-hidden="true"><i></i></span></section>';
     each('.lesson>.card>h3:first-child,.lesson>.card>.eyebrow:first-child', tl);
   };
   if (cur) route();
