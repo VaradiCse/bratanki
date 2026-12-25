@@ -2594,9 +2594,6 @@ body.kr .passline b{font:700 19px/1.2 var(--f-pl)}
 body.kr .stn.jr{border-radius:7px;overflow:hidden}
 body.kr .stn.jr.cur{box-shadow:var(--shadow-1);border-color:var(--edge);border-top-color:var(--redb)}
 body.kr .stn.jr .jr-pic,body.kr .stn.jr:not(.open) .jr-pic{border-radius:0}
-body.kr .jr-pic.kr-p1{aspect-ratio:4/3;background:#7C1526}
-body.kr .jr-pic.kr-p1 img{width:100%;height:100%;object-fit:cover;object-position:50% 78%;display:block}
-:root[data-theme="dark"] body.kr .jr-pic.kr-p1 img{filter:brightness(.84) saturate(.96)}
 body.kr .jr-bar{background:rgba(36,16,14,.45);height:6px}
 body.kr .jr-bar i,body.kr .stn.jr.done .jr-bar i{background:var(--gold)}
 body.kr .stn.jr .stn-t{font-weight:700;font-size:29px}
@@ -25905,7 +25902,6 @@ var KR_LES = 'n1';
   ROUTES.ut = function () {
     _ut();
     var mk = view.querySelector('.crumb .mark'); if (mk) mk.outerHTML = IK;
-    var p = view.querySelector('#stage-0 .jr-pic'); if (p) { var th = p.querySelector('.thumb'); if (th) th.outerHTML = '<img src="' + IMG + '" width="1200" height="900" alt="" loading="lazy" decoding="async">'; p.classList.add('kr-p1'); }
     each('.passline,.statline', function (x) { x.classList.add('kr-sz'); });
   };
   var _vi = vItem;
